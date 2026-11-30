@@ -431,3 +431,82 @@ jobs:
           else
             cargo publish --locked --dry-run
           fi
+
+  # Google Play: тот же выпуск — AAB ключом загрузки (не ключом выпуска:
+  # подпись для телефонов ставит Play своей копией нашего ключа, Play App
+  # Signing). Отправляет `packaging/play.sh` — curl и jq, сторонних действий
+  # нет; ключа сервисного аккаунта тоже: вход — Workload Identity Federation
+  # по OIDC-токену GitHub (поэтому `id-token: write`). Дорожка — переменная
+  # PLAY_TRACK окружения `play`: пусто — AAB только собирается, `alpha` —
+  # закрытый тест, `production` — все. Заметки — «What's new» того же
+  # выпуска, что видит F-Droid (`changelogs/<versionCode>.txt`, до 500 знаков).
+  # Идёт после релиза на GitHub, как и crates.io: не собралось что-то одно —
+  # в магазин не уходит ничего. Ручной запуск собирает AAB и сверяет заметки,
+  # но не отправляет.
+  play:
+    name: Google Play
+    needs: [version, publish]
+    if: ${{ !cancelled() && needs.version.result == 'success' && (needs.publish.result == 'success' || github.ref_type != 'tag') }}
+    runs-on: ubuntu-latest
+    environment: play
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the pinned Rust and NDK
+        run: |
+          (cd android && rustup toolchain install)
+          ndk=$(sed -n 's/^ *ndkVersion = "\(.*\)"/\1/p' android/app/build.gradle.kts)
+          test -n "$ndk" || { echo "::error::no ndkVersion in android/app/build.gradle.kts"; exit 1; }
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$ndk" > /dev/null
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: The release notes for this version
+        run: |
+          code=$(sed -n 's/^ *versionCode = \([0-9]*\)$/\1/p' android/app/build.gradle.kts)
+          notes="fastlane/metadata/android/en-US/changelogs/$code.txt"
+          test -f "$notes" || { echo "::error::no $notes"; exit 1; }
+          length=$(jq -Rrs 'rtrimstr("\n") | length' "$notes")
+          test "$length" -le 500 ||
+            { echo "::error::$notes is $length characters; Google Play takes 500"; exit 1; }
+          echo "PLAY_NOTES=$notes" >> "$GITHUB_ENV"
+      - name: The upload key from the secrets
+        env:
+          KEYSTORE: ${{ secrets.PLAY_UPLOAD_KEYSTORE_BASE64 }}
+          PASSWORD: ${{ secrets.PLAY_UPLOAD_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE" ] || [ -z "$PASSWORD" ]; then
+            echo "::error::PLAY_UPLOAD_KEYSTORE_BASE64 and PLAY_UPLOAD_KEYSTORE_PASSWORD are not set in the play environment"
+            exit 1
+          fi
+          dir="$RUNNER_TEMP/upload"
+          mkdir -p "$dir"
+          printf '%s' "$KEYSTORE" | base64 -d > "$dir/upload.jks"
+          printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=upload\n' \
+            "$dir/upload.jks" "$PASSWORD" > "$dir/upload.properties"
+          echo "BREVIER_SIGNING=$dir/upload.properties" >> "$GITHUB_ENV"
+      - name: Build the bundle
+        working-directory: android
+        run: ./gradlew --no-daemon bundleRelease -Pabis=arm64-v8a
+      - name: Name it after the version
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          mkdir -p dist
+          cp android/app/build/outputs/bundle/release/app-release.aab "dist/brevier-$VERSION-arm64.aab"
+          echo "PLAY_BUNDLE=dist/brevier-$VERSION-arm64.aab" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aab
+          path: dist/*.aab
+          if-no-files-found: error
+      - name: Send it to Google Play
+        if: github.ref_type == 'tag' && vars.PLAY_TRACK != ''
+        env:
+          GCP_WORKLOAD_IDENTITY_PROVIDER: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          GCP_SERVICE_ACCOUNT: ${{ vars.GCP_SERVICE_ACCOUNT }}
+          PLAY_TRACK: ${{ vars.PLAY_TRACK }}
+        run: packaging/play.sh "$PLAY_BUNDLE" "$PLAY_TRACK" "$PLAY_NOTES"

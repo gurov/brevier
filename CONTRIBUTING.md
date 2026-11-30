@@ -259,6 +259,16 @@ list in `Cargo.toml` keeps the corpus, the Android app, the site and the packagi
 the crate; `cargo package --list` shows what goes in. A published version can be yanked
 but never replaced.
 
+Then it sends the same version to Google Play (`packaging/play.sh`): an app bundle signed
+with the upload key (Play signs the APKs for phones with its copy of the release key), on
+the track named by the `PLAY_TRACK` variable of the `play` environment, with the store
+changelog as its release notes — no longer than 500 characters, which the job checks. No
+service account key is kept either: Google accepts GitHub's OIDC token for tags of this
+repository through Workload Identity Federation and lends a token of a service account
+that may only release. With `PLAY_TRACK` empty, or on a manual run, the bundle is built
+and kept as an artifact, but not sent. A version code sent to Play is spent, even if the
+release is then withdrawn.
+
 ## License
 
 Contributions are licensed as the project is: MIT OR Apache-2.0, at the user's option. The
