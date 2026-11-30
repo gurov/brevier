@@ -22,6 +22,17 @@
 //! тон — целый набор со своей краской, ссылкой и приглушённым, и каждый
 //! держит AA: с цветом из палитры это обещание пропало бы. Светлая и тёмная
 //! тема помнят каждая свою бумагу. Высокий контраст — над всеми тонами.
+//!
+//! Свои цвета (#67) — файлом, а не палитрой в настройках: тот, кому мало
+//! готовых тонов, хочет свою схему целиком (Catppuccin, Solarized), а набирать
+//! семнадцать цветов по одному в окне и на телефоне — мука. Файл `colors.tsv`
+//! рядом с `settings.tsv`, разделы `[light]` и `[dark]`, строка — имя и цвет;
+//! каждый раздел — ещё один тон своей темы, «Your colours». Не названное
+//! выводится: нейтральное (полка, подложка кода, линейки, приглушённое) —
+//! смесью бумаги и краски, цветное (ссылка, подсветка кода, заметки) — из
+//! нашего тона той же темы. AA своему набору мы не обещаем, но говорим, где
+//! он ниже (`Own::notes`): решает читатель, а не мы. Высокий контраст —
+//! по-прежнему над ним.
 
 /// Найденное поиском. Цвета одни на обе темы и оба контраста: подсветка
 /// обязана читаться везде, а жёлтый маркер узнаётся без объяснений.
@@ -55,15 +66,26 @@ pub enum Paper {
     Sepia,
     /// Чёрный — для экранов OLED: там чёрное не светится вовсе.
     Black,
+    /// Цвета читателя из `colors.tsv` (#67); есть в выборе, пока у темы есть
+    /// свой раздел в файле.
+    Own,
 }
 
 impl Paper {
     pub const LIGHT: [Paper; 4] = [Paper::Usual, Paper::White, Paper::Grey, Paper::Sepia];
     pub const DARK: [Paper; 3] = [Paper::Usual, Paper::Grey, Paper::Black];
 
-    /// Тона на выбор в этой теме.
-    pub fn choices(dark: bool) -> &'static [Paper] {
-        if dark { &Self::DARK } else { &Self::LIGHT }
+    /// Тона на выбор в этой теме: свои цвета — последними, если они есть.
+    pub fn choices(dark: bool) -> Vec<Paper> {
+        let mut out = if dark {
+            Self::DARK.to_vec()
+        } else {
+            Self::LIGHT.to_vec()
+        };
+        if own(dark).is_some() {
+            out.push(Paper::Own);
+        }
+        out
     }
 
     /// Имя в `settings.tsv` и в ответе ядра телефону.
@@ -75,12 +97,19 @@ impl Paper {
             Paper::Grey => "grey",
             Paper::Sepia => "sepia",
             Paper::Black => "black",
+            Paper::Own => "own",
         }
     }
 
-    /// Чужой теме тон не достаётся: «sepia» в тёмной — опечатка.
+    /// Чужой теме тон не достаётся: «sepia» в тёмной — опечатка. Свои цвета
+    /// читаются и без файла: сломал его на минуту — выбор не пропадает,
+    /// а бумага пока наша (`colors`).
     pub fn from_name(name: &str, dark: bool) -> Option<Paper> {
-        Self::choices(dark)
+        if name == "own" {
+            return Some(Paper::Own);
+        }
+        let choices: &[Paper] = if dark { &Self::DARK } else { &Self::LIGHT };
+        choices
             .iter()
             .copied()
             .find(|paper| paper.name(dark) == name)
@@ -95,11 +124,13 @@ impl Paper {
             Paper::Grey => "Grey",
             Paper::Sepia => "Sepia",
             Paper::Black => "Black",
+            Paper::Own => "Your colours",
         }
     }
 }
 
 /// Краски одной темы. Собраны в одном месте, потому что меняются вместе.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Colors {
     pub paper: &'static str,
     pub ink: &'static str,
@@ -134,14 +165,301 @@ pub fn colors(theme: Theme) -> Colors {
             Paper::White => WHITE,
             Paper::Grey => GREY,
             Paper::Sepia => SEPIA,
+            Paper::Own => own(false).unwrap_or(IVORY),
             Paper::Usual | Paper::Black => IVORY,
         },
         (true, false) => match theme.dark_paper {
             Paper::Grey => DARK_GREY,
             Paper::Black => BLACK,
+            Paper::Own => own(true).unwrap_or(WARM),
             Paper::Usual | Paper::White | Paper::Sepia => WARM,
         },
     }
+}
+
+/// Имя файла своих цветов рядом с `settings.tsv`.
+pub const OWN_FILE: &str = "colors.tsv";
+
+/// С чего начать свой файл: оба раздела с нашими цветами целиком — правь
+/// то, что хочешь, остальное можно и стереть: оно выведется.
+pub fn starter() -> String {
+    let mut out = String::from(
+        "# Brevier's colours, yours to change. One colour per line: a name, then\n\
+         # #rrggbb. [light] is a paper of the light theme, [dark] of the dark one;\n\
+         # delete a section you do not want. A line you delete is worked out from\n\
+         # the paper and the ink (shelf, panel, rule, chosen, touched, dim, comment)\n\
+         # or taken from Brevier's own paper (the rest). Brevier reads the file\n\
+         # again whenever you save it; choose \"Your colours\" under Paper.\n",
+    );
+    for (name, c) in [("light", IVORY), ("dark", WARM)] {
+        out.push_str(&format!("\n[{name}]\n"));
+        let values = [
+            c.paper,
+            c.ink,
+            c.link,
+            c.dim,
+            c.shelf,
+            c.panel,
+            c.keyword,
+            c.literal,
+            c.number,
+            c.comment,
+            c.rule,
+            c.chosen,
+            c.touched,
+            c.note,
+            c.note_rule,
+        ];
+        for (field, value) in FIELDS.iter().zip(values) {
+            out.push_str(&format!("{field:<10} {value}\n"));
+        }
+    }
+    out
+}
+
+/// Свои цвета, прочитанные из файла, и что о них сказать читателю.
+#[derive(Debug, Clone, Default)]
+pub struct Own {
+    light: Option<Colors>,
+    dark: Option<Colors>,
+    /// Строки, которых мы не поняли, и текст ниже AA — по-английски,
+    /// для настроек.
+    pub notes: Vec<String>,
+}
+
+impl Own {
+    /// Разбирает `colors.tsv`. Что не понято — в `notes`, остальное берётся:
+    /// одна опечатка не отменяет весь набор.
+    pub fn parse(text: &str) -> Own {
+        let mut notes = Vec::new();
+        let mut sections: [Option<Vec<(&'static str, String)>>; 2] = [None, None];
+        let mut current: Option<usize> = None;
+        for (number, line) in text.lines().enumerate() {
+            let line = line.trim();
+            let number = number + 1;
+            // `#` в начале строки — примечание; цвет после имени его не путает.
+            if line.is_empty() || line.starts_with('#') || line.starts_with(';') {
+                continue;
+            }
+            if line.starts_with('[') {
+                match line.trim_matches(|c| c == '[' || c == ']').trim() {
+                    "light" => current = Some(0),
+                    "dark" => current = Some(1),
+                    other => {
+                        current = None;
+                        notes.push(format!(
+                            "Line {number}: “[{other}]” — the sections are [light] and [dark]."
+                        ));
+                    }
+                }
+                if let Some(at) = current {
+                    sections[at].get_or_insert_with(Vec::new);
+                }
+                continue;
+            }
+            let Some(at) = current else {
+                notes.push(format!(
+                    "Line {number}: a colour before [light] or [dark] belongs to neither."
+                ));
+                continue;
+            };
+            let mut words = line.split_whitespace();
+            let (Some(name), Some(value)) = (words.next(), words.next()) else {
+                notes.push(format!(
+                    "Line {number}: a name and a colour, like “paper #1e1e2e”."
+                ));
+                continue;
+            };
+            let Some(field) = field_name(name) else {
+                notes.push(format!(
+                    "Line {number}: “{name}” is not one of Brevier's colours ({}).",
+                    FIELDS.join(", ")
+                ));
+                continue;
+            };
+            let Some(hex) = hex_colour(value) else {
+                notes.push(format!(
+                    "Line {number}: “{value}” is not a colour; write it as #rrggbb."
+                ));
+                continue;
+            };
+            if let Some(list) = sections[at].as_mut() {
+                list.retain(|(known, _)| *known != field);
+                list.push((field, hex));
+            }
+        }
+        let [light, dark] = sections;
+        let light = light.map(|named| fill(&named, IVORY));
+        let dark = dark.map(|named| fill(&named, WARM));
+        for (theme, colors) in [("light", &light), ("dark", &dark)] {
+            if let Some(colors) = colors {
+                notes.extend(low_contrast(colors).into_iter().map(|(what, ratio)| {
+                    format!(
+                        "In [{theme}], {what} reads at {ratio:.1}:1; 4.5:1 is the least that WCAG asks for."
+                    )
+                }));
+            }
+        }
+        Own { light, dark, notes }
+    }
+
+    pub fn has(&self, dark: bool) -> bool {
+        if dark {
+            self.dark.is_some()
+        } else {
+            self.light.is_some()
+        }
+    }
+}
+
+/// Имена строк файла, в том порядке, в каком их перечисляет подсказка.
+const FIELDS: [&str; 15] = [
+    "paper",
+    "ink",
+    "link",
+    "dim",
+    "shelf",
+    "panel",
+    "keyword",
+    "literal",
+    "number",
+    "comment",
+    "rule",
+    "chosen",
+    "touched",
+    "note",
+    "note-rule",
+];
+
+fn field_name(name: &str) -> Option<&'static str> {
+    let name = name
+        .trim_end_matches([':', '='])
+        .to_ascii_lowercase()
+        .replace('_', "-");
+    FIELDS.iter().copied().find(|field| *field == name)
+}
+
+/// `#rgb`, `#rrggbb` (и без решётки) в `#rrggbb` строчными.
+fn hex_colour(value: &str) -> Option<String> {
+    let hex = value.trim_start_matches('#');
+    if !hex.chars().all(|c| c.is_ascii_hexdigit()) {
+        return None;
+    }
+    let hex = match hex.len() {
+        3 => hex.chars().flat_map(|c| [c, c]).collect::<String>(),
+        6 => hex.to_owned(),
+        _ => return None,
+    };
+    Some(format!("#{}", hex.to_ascii_lowercase()))
+}
+
+/// Набор из названного читателем; прочее — смесью бумаги и краски или
+/// из нашего тона `base`. Строки живут до конца процесса (`Colors` — из
+/// `&'static str`, как у готовых тонов): файл перечитывается, только когда
+/// меняется, и набор — полторы сотни байт.
+fn fill(named: &[(&'static str, String)], base: Colors) -> Colors {
+    let get = |field: &str| {
+        named
+            .iter()
+            .find(|(name, _)| *name == field)
+            .map(|(_, hex)| hex.clone())
+    };
+    let paper = get("paper").unwrap_or_else(|| base.paper.to_owned());
+    let ink = get("ink").unwrap_or_else(|| base.ink.to_owned());
+    // Доли — как у нашей слоновой кости и тёплой тёмной: полка и подложка
+    // чуть темнее бумаги, линейка заметна, приглушённое — на две трети к краске.
+    let mixed = |field: &str, share: f64| get(field).unwrap_or_else(|| mix(&paper, &ink, share));
+    let kept = |field: &str, ours: &str| get(field).unwrap_or_else(|| ours.to_owned());
+    let dim = mixed("dim", 0.63);
+    let leak = |text: String| -> &'static str { Box::leak(text.into_boxed_str()) };
+    Colors {
+        shelf: leak(mixed("shelf", 0.04)),
+        panel: leak(mixed("panel", 0.05)),
+        rule: leak(mixed("rule", 0.14)),
+        chosen: leak(mixed("chosen", 0.10)),
+        touched: leak(mixed("touched", 0.05)),
+        comment: leak(get("comment").unwrap_or_else(|| dim.clone())),
+        dim: leak(dim),
+        link: leak(kept("link", base.link)),
+        keyword: leak(kept("keyword", base.keyword)),
+        literal: leak(kept("literal", base.literal)),
+        number: leak(kept("number", base.number)),
+        note: leak(kept("note", base.note)),
+        note_rule: leak(kept("note-rule", base.note_rule)),
+        paper: leak(paper),
+        ink: leak(ink),
+    }
+}
+
+/// `share` пути от `from` к `to`, по каналам sRGB.
+fn mix(from: &str, to: &str, share: f64) -> String {
+    let (a, b) = (rgb(from), rgb(to));
+    let channel =
+        |i: usize| (f64::from(a[i]) + (f64::from(b[i]) - f64::from(a[i])) * share).round() as u8;
+    format!("#{:02x}{:02x}{:02x}", channel(0), channel(1), channel(2))
+}
+
+/// Текст своего набора, что ниже AA, — те же пары, что сверяет тест готовых тонов.
+fn low_contrast(c: &Colors) -> Vec<(&'static str, f64)> {
+    let pairs = [
+        ("the text", c.ink, c.paper),
+        ("a link", c.link, c.paper),
+        ("muted text", c.dim, c.paper),
+        ("the text on the shelf", c.ink, c.shelf),
+        ("the text in code", c.ink, c.panel),
+        ("a keyword in code", c.keyword, c.panel),
+        ("a string in code", c.literal, c.panel),
+        ("a number in code", c.number, c.panel),
+        ("a comment in code", c.comment, c.panel),
+        ("the text on a note", c.ink, c.note),
+    ];
+    pairs
+        .into_iter()
+        .map(|(what, fore, back)| (what, contrast(fore, back)))
+        .filter(|(_, ratio)| *ratio < 4.5)
+        .collect()
+}
+
+/// Относительная яркость по WCAG 2.
+fn luminance(hex: &str) -> f64 {
+    let channel = |byte: u8| {
+        let c = f64::from(byte) / 255.0;
+        if c <= 0.040_45 {
+            c / 12.92
+        } else {
+            ((c + 0.055) / 1.055).powf(2.4)
+        }
+    };
+    let [r, g, b] = rgb(hex);
+    0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b)
+}
+
+/// Контраст двух цветов по WCAG 2: от 1 до 21.
+pub fn contrast(a: &str, b: &str) -> f64 {
+    let (a, b) = (luminance(a), luminance(b));
+    (a.max(b) + 0.05) / (a.min(b) + 0.05)
+}
+
+/// Свои цвета процесса: одни на все окна и вкладки, как и настройки.
+static OWN: std::sync::RwLock<Option<Own>> = std::sync::RwLock::new(None);
+
+/// Ставит свои цвета (`None` — файла нет). Дальше `colors` и `Paper::choices`
+/// видят их; кто рисует, перерисовывается сам.
+pub fn set_own(own: Option<Own>) {
+    if let Ok(mut slot) = OWN.write() {
+        *slot = own;
+    }
+}
+
+/// Что сказать о своих цветах в настройках; `None` — файла нет.
+pub fn own_notes() -> Option<Vec<String>> {
+    OWN.read().ok()?.as_ref().map(|own| own.notes.clone())
+}
+
+fn own(dark: bool) -> Option<Colors> {
+    let slot = OWN.read().ok()?;
+    let own = slot.as_ref()?;
+    if dark { own.dark } else { own.light }
 }
 
 const IVORY: Colors = Colors {
@@ -343,25 +661,6 @@ pub fn rgb(hex: &str) -> [u8; 3] {
 mod tests {
     use super::*;
 
-    /// Относительная яркость по WCAG 2.
-    fn luminance(hex: &str) -> f64 {
-        let channel = |byte: u8| {
-            let c = f64::from(byte) / 255.0;
-            if c <= 0.040_45 {
-                c / 12.92
-            } else {
-                ((c + 0.055) / 1.055).powf(2.4)
-            }
-        };
-        let [r, g, b] = rgb(hex);
-        0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b)
-    }
-
-    fn contrast(a: &str, b: &str) -> f64 {
-        let (a, b) = (luminance(a), luminance(b));
-        (a.max(b) + 0.05) / (a.min(b) + 0.05)
-    }
-
     /// Каждая тема с каждым своим тоном бумаги (#53) и оба контраста.
     fn themes() -> Vec<Theme> {
         let mut out = Vec::new();
@@ -464,11 +763,77 @@ mod tests {
         }
         for dark in [false, true] {
             for paper in Paper::choices(dark) {
-                assert_eq!(Paper::from_name(paper.name(dark), dark), Some(*paper));
+                assert_eq!(Paper::from_name(paper.name(dark), dark), Some(paper));
             }
         }
         assert_eq!(Paper::from_name("sepia", true), None);
         assert_eq!(Paper::from_name("black", false), None);
         assert_eq!(Paper::from_name("grey", true), Some(Paper::Grey));
     }
+
+    /// Свой набор (#67): названное берётся как есть, `#abc` — полным цветом,
+    /// нейтральное выводится из бумаги и краски, цветное — из нашего тона.
+    #[test]
+    fn own_colours_fill_what_is_not_named() {
+        let own = Own::parse(
+            "# Mocha-like\n[dark]\npaper  #1e1e2e\nink\t#CDD6F4\nlink #89b4fa\nnote_rule: #a6e3a1\n",
+        );
+        assert!(own.has(true) && !own.has(false));
+        let c = own.dark.unwrap();
+        assert_eq!(
+            (c.paper, c.ink, c.link, c.note_rule),
+            ("#1e1e2e", "#cdd6f4", "#89b4fa", "#a6e3a1")
+        );
+        assert_eq!(c.keyword, WARM.keyword);
+        assert_eq!(c.comment, c.dim);
+        // Приглушённое — между бумагой и краской, ближе к краске.
+        let dim = contrast(c.dim, c.paper);
+        assert!(dim > 4.5 && dim < contrast(c.ink, c.paper), "{dim}");
+        assert_eq!(hex_colour("#AbC").as_deref(), Some("#aabbcc"));
+        assert_eq!(hex_colour("12345"), None);
+        assert_eq!(hex_colour("#ggghhh"), None);
+    }
+
+    #[test]
+    fn own_colours_say_what_they_did_not_take() {
+        let own = Own::parse(
+            "paper #fff\n[light]\nbackground #fff\nink blue\n[sepia]\nink #000\n[light]\nink #fafafa\n",
+        );
+        let notes = own.notes.join("\n");
+        assert!(notes.contains("Line 1:"), "{notes}");
+        assert!(notes.contains("“background”"), "{notes}");
+        assert!(notes.contains("“blue”"), "{notes}");
+        assert!(notes.contains("[sepia]"), "{notes}");
+        // Краска почти бумаги — так и сказано.
+        assert!(notes.contains("In [light], the text reads at"), "{notes}");
+        assert!(own.has(false));
+    }
+
+    #[test]
+    fn own_paper_comes_and_goes_with_its_file() {
+        let _guard = OWN_TEST.lock().unwrap();
+        set_own(Some(Own::parse("[light]\npaper #eff1f5\nink #4c4f69\n")));
+        assert!(Paper::choices(false).contains(&Paper::Own));
+        assert!(!Paper::choices(true).contains(&Paper::Own));
+        let theme = Theme {
+            paper: Paper::Own,
+            ..Theme::default()
+        };
+        assert_eq!(colors(theme).paper, "#eff1f5");
+        set_own(None);
+        assert_eq!(colors(theme).paper, IVORY.paper);
+        assert_eq!(Paper::from_name("own", false), Some(Paper::Own));
+    }
+
+    /// Заготовка читается без замечаний и даёт ровно наши тона.
+    #[test]
+    fn the_starter_file_is_our_own_paper() {
+        let own = Own::parse(&starter());
+        assert!(own.notes.is_empty(), "{:?}", own.notes);
+        assert_eq!(own.light, Some(IVORY));
+        assert_eq!(own.dark, Some(WARM));
+    }
+
+    /// Свои цвета — общие на процесс: тесты, что их ставят, — по одному.
+    static OWN_TEST: std::sync::Mutex<()> = std::sync::Mutex::new(());
 }

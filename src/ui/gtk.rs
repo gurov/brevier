@@ -51,7 +51,9 @@ use brevier::outline::{
     TEXT_SIZE, Type, ZOOM_NORMAL, ZOOM_STEPS, clip,
 };
 use brevier::page::{self, Block};
-use brevier::palette::{FOUND, FOUND_HERE, FOUND_INK, Paper, Theme, colors, picture_paper, rgb};
+use brevier::palette::{
+    self, FOUND, FOUND_HERE, FOUND_INK, Paper, Theme, colors, picture_paper, rgb,
+};
 use brevier::reading::{self, Progress, Readings};
 use brevier::save;
 use brevier::store::{self, HINTS, Hint, Marks, Printing, Settings, Store};
@@ -550,6 +552,11 @@ struct State {
     system_contrast: bool,
     /// Подписка на смену контраста в портале: уходит вместе с окном.
     contrast_watch: Option<gio::SignalSubscription>,
+    /// Слежка за `colors.tsv` (#67): сохранил файл — окно перекрасилось.
+    colors_watch: Option<gio::FileMonitor>,
+    /// Вкладка настроек, если открыта, обновляет свой выбор бумаги и подпись
+    /// своих цветов, когда файл поменялся.
+    colors_shown: Option<Rc<dyn Fn()>>,
     /// Грузить ли картинки. Читатель волен выключить их кнопкой в панели:
     /// после отказа от JS декодер картинок — единственная серьёзная
     /// поверхность атаки, и закрыть её должно быть чем.
@@ -760,6 +767,8 @@ fn build(app: &Application, start: Vec<String>) {
     // дёрнуть все обработчики разом и на глазах у читателя перекрасить
     // окно из светлого в тёмное.
     let settings = Settings::load();
+    // Свои цвета (#67) — до первого цвета окна: бумага читателя может быть ими.
+    brevier::store::load_own_colors();
     timing::mark("window: settings read");
     // Своя строка User-Agent читателя — до первого запроса окна.
     brevier::fetch::use_readers_agent(settings.readers_agent());
@@ -987,6 +996,8 @@ fn build(app: &Application, start: Vec<String>) {
         dark_paper: settings.dark_paper,
         system_contrast: false,
         contrast_watch: None,
+        colors_watch: None,
+        colors_shown: None,
         images: settings.images,
         archive: settings.archive,
         plain_archive: settings.plain_archive,
@@ -1015,6 +1026,7 @@ fn build(app: &Application, start: Vec<String>) {
     }));
     apply_theme(&ui, &state);
     follow_system_contrast(&ui, &state);
+    watch_own_colors(&ui, &state);
     reading_hooks(&ui, &state);
     {
         // Дверь снаружи: по ней приезжают адреса из второго запуска.
@@ -1819,6 +1831,7 @@ fn settings_page(ui: &Ui, state: &Rc<RefCell<State>>) -> gtk::Box {
          sets its own paper over any of them.",
         &paper,
     ));
+    rows.append(&own_colors_row(ui, state, show_papers.clone()));
     rows.append(&setting_row(
         "High contrast",
         "Black ink on white paper, or white on black in the dark theme. \
@@ -2388,6 +2401,109 @@ fn setting_row(title: &str, why: &str, switch: &impl IsA<gtk::Widget>) -> gtk::L
     row.append(&text);
     row.append(switch);
 
+    gtk::ListBoxRow::builder()
+        .child(&row)
+        .activatable(false)
+        .build()
+}
+
+/// Свои цвета (#67): не палитра в окне, а файл — здесь только где он, что
+/// в нём не так и кнопка, которая заводит его с нашими цветами внутри.
+fn own_colors_row(
+    ui: &Ui,
+    state: &Rc<RefCell<State>>,
+    show_papers: Rc<dyn Fn()>,
+) -> gtk::ListBoxRow {
+    let path = brevier::store::own_colors_path();
+    let shown_path = path
+        .as_ref()
+        .map(|path| path.display().to_string())
+        .unwrap_or_default();
+    let note = gtk::Label::builder()
+        .xalign(0.0)
+        .wrap(true)
+        .wrap_mode(pango::WrapMode::WordChar)
+        .max_width_chars(44)
+        .selectable(true)
+        .build();
+    note.add_css_class("caption");
+    let button = gtk::Button::builder().valign(gtk::Align::Center).build();
+    let show: Rc<dyn Fn()> = {
+        let note = note.clone();
+        let button = button.clone();
+        Rc::new(move || {
+            show_papers();
+            match palette::own_notes() {
+                None => {
+                    note.set_text(&format!(
+                        "Your own colours, one per line, like “paper #1e1e2e”, under \
+                         [light] or [dark], in {shown_path}. Each section joins the \
+                         papers of its theme as “Your colours”; what you leave out \
+                         comes from the paper and the ink."
+                    ));
+                    button.set_label("Create the file");
+                    button.set_visible(true);
+                }
+                Some(notes) => {
+                    let mut text =
+                        format!("From {shown_path}. Brevier reads it again whenever you save it.");
+                    for line in notes {
+                        text.push_str("\n• ");
+                        text.push_str(&line);
+                    }
+                    note.set_text(&text);
+                    button.set_label("Show the file");
+                    // Оболочка Windows отдаёт наружу только то, что Brevier
+                    // показывает сам (`shell_open`), — папку ей не дать.
+                    button.set_visible(cfg!(not(windows)));
+                }
+            }
+        })
+    };
+    show();
+    state.borrow_mut().colors_shown = Some(show.clone());
+    {
+        let ui = ui.clone();
+        let state = state.clone();
+        button.connect_clicked(move |_| {
+            let Some(path) = path.clone() else {
+                return;
+            };
+            if !path.exists() {
+                if let Some(dir) = path.parent() {
+                    let _ = std::fs::create_dir_all(dir);
+                }
+                if std::fs::write(&path, palette::starter()).is_err() {
+                    return;
+                }
+                // Слежка за папкой заметит и сама, но не сразу.
+                reload_own_colors(&ui, &state);
+            }
+            #[cfg(not(windows))]
+            gtk::FileLauncher::new(Some(&gio::File::for_path(&path))).open_containing_folder(
+                None::<&gtk::Window>,
+                gio::Cancellable::NONE,
+                |_| {},
+            );
+        });
+    }
+
+    let text = gtk::Box::new(gtk::Orientation::Vertical, 2);
+    text.set_hexpand(true);
+    text.append(
+        &gtk::Label::builder()
+            .label("Your colours")
+            .xalign(0.0)
+            .build(),
+    );
+    text.append(&note);
+    let row = gtk::Box::new(gtk::Orientation::Horizontal, 12);
+    row.set_margin_top(10);
+    row.set_margin_bottom(10);
+    row.set_margin_start(12);
+    row.set_margin_end(12);
+    row.append(&text);
+    row.append(&button);
     gtk::ListBoxRow::builder()
         .child(&row)
         .activatable(false)
@@ -4874,6 +4990,57 @@ fn windows_high_contrast() -> bool {
 
 /// Система сказала, просит ли она высокий контраст. Читатель, выбравший
 /// сам, этого не заметит.
+/// Свои цвета (#67) живут в файле, который читатель правит своим редактором:
+/// сохранил — окно перекрашивается, без перезапуска. Смотрим папку, а не файл:
+/// редакторы сохраняют заменой (новый файл и переименование), и слежка
+/// за самим файлом теряла бы его после первого сохранения. Событий на одно
+/// сохранение несколько — перечитываем один раз, после короткой паузы.
+fn watch_own_colors(ui: &Ui, state: &Rc<RefCell<State>>) {
+    let Some(path) = brevier::store::own_colors_path() else {
+        return;
+    };
+    let Some(dir) = path.parent() else {
+        return;
+    };
+    let _ = std::fs::create_dir_all(dir);
+    let Ok(monitor) = gio::File::for_path(dir)
+        .monitor_directory(gio::FileMonitorFlags::WATCH_MOVES, gio::Cancellable::NONE)
+    else {
+        return;
+    };
+    let pending = Rc::new(Cell::new(false));
+    let ui = ui.clone();
+    let weak = Rc::downgrade(state);
+    monitor.connect_changed(move |_, file, other, _| {
+        let ours = |file: Option<&gio::File>| {
+            file.and_then(|file| file.basename())
+                .is_some_and(|name| name == std::ffi::OsStr::new(palette::OWN_FILE))
+        };
+        if !ours(Some(file)) && !ours(other) || pending.replace(true) {
+            return;
+        }
+        let ui = ui.clone();
+        let weak = weak.clone();
+        let pending = pending.clone();
+        glib::timeout_add_local_once(std::time::Duration::from_millis(250), move || {
+            pending.set(false);
+            if let Some(state) = weak.upgrade() {
+                reload_own_colors(&ui, &state);
+            }
+        });
+    });
+    state.borrow_mut().colors_watch = Some(monitor);
+}
+
+fn reload_own_colors(ui: &Ui, state: &Rc<RefCell<State>>) {
+    brevier::store::load_own_colors();
+    apply_theme(ui, state);
+    let shown = state.borrow().colors_shown.clone();
+    if let Some(shown) = shown {
+        shown();
+    }
+}
+
 fn hear_contrast(ui: &Ui, state: &Rc<RefCell<State>>, high: bool) {
     let Ok(mut borrowed) = state.try_borrow_mut() else {
         return;

@@ -146,6 +146,9 @@ object Core {
         obj("bookmark", utcOffset(), address, title).optBoolean("kept")
 
     fun settings(): JSONObject = obj("settings")
+    /** Свои цвета (#67): текст файла, выбранного читателем; ответ — `{"own":{"notes":[…]}}`. */
+    fun saveColors(text: String): JSONObject = JSONObject(ask("colors.save", text))
+    fun forgetColors(): JSONObject = JSONObject(ask("colors.forget", ""))
     /**
      * `contrast` — выбор читателя (#44); `null` — не выбирал, решает система.
      * `slideBar` — уезжает ли шапка, пока читают (#45).

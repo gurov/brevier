@@ -28,6 +28,7 @@ import android.widget.Switch
 import android.widget.TextView
 import java.util.Locale
 import org.json.JSONArray
+import org.json.JSONObject
 
 /** Пиксели из dp: подписи и поля интерфейса, а не статьи. */
 fun Context.dp(value: Float): Int = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, value, resources.displayMetrics).toInt()
@@ -645,6 +646,8 @@ class SettingsPage(
     private val changed: (dark: Boolean, images: Boolean) -> Unit,
     private val contrasted: (high: Boolean) -> Unit,
     private val papered: (name: String) -> Unit,
+    private val colorsChosen: () -> Unit,
+    private val colorsForgotten: () -> Unit,
     private val slid: (on: Boolean) -> Unit,
     private val fullScreened: (on: Boolean) -> Unit,
     private val turned: (Turning) -> Unit,
@@ -710,6 +713,7 @@ class SettingsPage(
             },
             palette,
         ))
+        ownColors(palette, stored.optJSONObject("ownColors"))
         // Тронул — выбрал: с этой минуты решает читатель, а не система (#44).
         column.addView(row(
             "High contrast",
@@ -1015,6 +1019,31 @@ class SettingsPage(
         val labels = (0 until items.length()).map { items.getJSONObject(it).getString("label") }
         val at = values.indexOfFirst { Math.abs(it - current) < 0.001f }.coerceAtLeast(0)
         return choice(palette, title, labels, at) { which -> picked(values[which]) }
+    }
+
+    /**
+     * Свои цвета (#67): файл, а не палитра на экране, — его выбирают, ядро
+     * кладёт к себе. Под строкой — что в нём не так; снять — второй кнопкой.
+     */
+    private fun ownColors(palette: Palette, own: JSONObject?) {
+        val notes = own?.optJSONArray("notes")
+        val why = if (own == null) {
+            "A file of your own colours, one per line, like “paper #1e1e2e”, under [light] or [dark]. " +
+                "Each section joins the papers of its theme; what you leave out comes from the paper and the ink."
+        } else {
+            buildString {
+                append("Under Paper, as “Your colours”. Replace takes another file instead.")
+                for (at in 0 until (notes?.length() ?: 0)) append("\n• ").append(notes!!.getString(at))
+            }
+        }
+        val buttons = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.END }
+        buttons.addView(button(if (own == null) "Choose a file" else "Replace", palette.ink, palette) { colorsChosen() })
+        if (own != null) {
+            buttons.addView(button("Remove", palette.ink, palette) { colorsForgotten() }, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT,
+            ).apply { topMargin = context.dp(6f) })
+        }
+        column.addView(row("Your colours", why, buttons, palette))
     }
 
     private fun button(label: String, ink: Int, palette: Palette, act: () -> Unit) = TextView(context).apply {

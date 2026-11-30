@@ -281,6 +281,25 @@ where it goes. Settings, history and bookmarks are in the menu at the top right.
   its own ink; each theme keeps its own. **High contrast** for sharper letters: black on
   white paper, or white on black in the dark theme. Until you choose, Brevier follows your
   system's contrast setting (Linux, Android 14 and later, Windows).
+- **Your own colours** from a file, for a scheme of your own (Catppuccin, Solarized…): it
+  joins the papers as “Your colours”. Settings shows where the file goes and makes one
+  with Brevier's colours in it to start from; the window reads it again whenever you save
+  it, and on the phone you choose the file. One colour per line under `[light]` or
+  `[dark]`:
+
+  ```
+  [dark]
+  paper    #1e1e2e
+  ink      #cdd6f4
+  link     #89b4fa
+  keyword  #cba6f7
+  ```
+
+  The names are `paper ink link dim shelf panel keyword literal number comment rule chosen
+  touched note note-rule`. Leave one out and Brevier works it out from the paper and the
+  ink, or takes it from its own paper. Your colours are not checked against WCAG the way
+  Brevier's are, so Settings says where text falls below 4.5:1. The window's bar and tabs
+  keep the system's look.
 - **Zoom (67–300%) scales the whole layout**, so a line still holds about 65 characters.
   The window goes only as far as the column fits the screen; a shorter line makes room.
 - **Fonts are built in** — Noto Sans, Noto Sans Mono, and Noto Sans Math for formulas — so a

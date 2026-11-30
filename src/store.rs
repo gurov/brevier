@@ -1149,6 +1149,40 @@ pub fn config_dir() -> Option<PathBuf> {
     place("XDG_CONFIG_HOME", ".config", "Application Support")
 }
 
+/// Свои цвета читателя (#67): `colors.tsv` рядом с `settings.tsv`.
+pub fn own_colors_path() -> Option<PathBuf> {
+    config_dir().map(|dir| dir.join(crate::palette::OWN_FILE))
+}
+
+/// Перечитать свои цвета и поставить их процессу. Файла нет — своих цветов
+/// нет. Зовут интерфейсы: при запуске, а окно — ещё и когда файл меняется.
+pub fn load_own_colors() {
+    let own = own_colors_path()
+        .and_then(|path| fs::read_to_string(path).ok())
+        .map(|text| crate::palette::Own::parse(&text));
+    crate::palette::set_own(own);
+}
+
+/// Телефон кладёт файл своих цветов, выбранный читателем, на место: файлам
+/// приложения на Android снаружи не подойти.
+pub fn save_own_colors(text: &str) {
+    if let Some(path) = own_colors_path() {
+        if let Some(dir) = path.parent() {
+            let _ = fs::create_dir_all(dir);
+        }
+        crate::cache::write_atomically(&path, text.as_bytes());
+    }
+    load_own_colors();
+}
+
+/// Забыть свои цвета: файл долой.
+pub fn forget_own_colors() {
+    if let Some(path) = own_colors_path() {
+        let _ = fs::remove_file(path);
+    }
+    crate::palette::set_own(None);
+}
+
 /// Где лежит то, что не жалко потерять.
 pub fn cache_dir() -> Option<PathBuf> {
     if let Some(own) = own_dir() {

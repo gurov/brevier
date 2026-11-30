@@ -162,6 +162,8 @@ pub extern "system" fn Java_io_github_gurov_brevier_Core_init<'caller>(
         crate::guard::watch();
         // Своя строка User-Agent читателя — тоже до первого запроса.
         crate::fetch::use_readers_agent(Settings::load().readers_agent());
+        // Свои цвета (#67) — до первого `typography`: тона бумаги едут в нём.
+        store::load_own_colors();
         rustls_platform_verifier::android::init_with_env(env, context)?;
         crate::init_crypto();
         // Уборка недельного кэша страниц и архива — раз на запуск и в фоне.
@@ -294,6 +296,16 @@ fn call(method: &str, arg: &str) -> String {
         "kept" => format!("{{\"kept\":{}}}", core().marks.has(arg)),
         "bookmark" => bookmark(field(0).parse().unwrap_or(0), field(1), field(2)),
         "settings" => settings(),
+        // Свои цвета (#67): файл, выбранный читателем, — целиком текстом.
+        // Ответ — что сказать о нём; тона бумаги Kotlin берёт заново из `typography`.
+        "colors.save" => {
+            store::save_own_colors(arg);
+            own_colors_json()
+        }
+        "colors.forget" => {
+            store::forget_own_colors();
+            own_colors_json()
+        }
         "settings.save" => {
             let mut settings = Settings::load();
             settings.dark = field(0) == "1";
@@ -537,6 +549,24 @@ fn typography() -> String {
         papers(false),
         papers(true),
     )
+}
+
+/// Свои цвета (#67) для настроек: `null` — файла нет, иначе что о нём сказать.
+fn own_colors_json() -> String {
+    match palette::own_notes() {
+        None => "{\"own\":null}".to_owned(),
+        Some(notes) => {
+            let items: Vec<String> = notes
+                .iter()
+                .map(|note| {
+                    let mut out = String::new();
+                    json_string(&mut out, note);
+                    out
+                })
+                .collect();
+            format!("{{\"own\":{{\"notes\":[{}]}}}}", items.join(","))
+        }
+    }
 }
 
 /// Цвета одной темы и тона бумаги для Kotlin (`Palette`).
@@ -1102,7 +1132,7 @@ fn settings() -> String {
     };
     format!(
         "{{\"dark\":{},\"contrast\":\"{}\",\"images\":{},\"archive\":{},\"slideBar\":{},\"fullScreen\":{},\"notes\":{},\"turn\":\"{}\",\"ownUserAgent\":{},\"userAgent\":{},\
-         \"paper\":\"{}\",\"darkPaper\":\"{}\",\"papers\":{},\"darkPapers\":{},\"type\":{},\
+         \"paper\":\"{}\",\"darkPaper\":\"{}\",\"papers\":{},\"darkPapers\":{},\"ownColors\":{},\"type\":{},\
          \"styles\":[{}],\"style\":{},\
          \"faces\":[{}],\"sizes\":{},\"measures\":{},\"leadings\":{},\"paragraphs\":{}}}",
         settings.dark,
@@ -1127,6 +1157,11 @@ fn settings() -> String {
         settings.dark_paper.name(true),
         tones(false),
         tones(true),
+        {
+            // `{"own":…}` → только значение.
+            let own = own_colors_json();
+            own["{\"own\":".len()..own.len() - 1].to_owned()
+        },
         type_json(&chosen),
         styles.join(","),
         chosen.style().map_or(-1, |index| index as i64),

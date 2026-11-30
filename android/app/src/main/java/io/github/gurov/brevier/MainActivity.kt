@@ -375,6 +375,8 @@ class MainActivity : Activity(), ArticleHost {
             changed = { dark, images -> changeSettings(dark, images) },
             contrasted = { on -> changeContrast(on) },
             papered = { name -> changePaper(name) },
+            colorsChosen = { askForColors() },
+            colorsForgotten = { forgetColors() },
             slid = { on -> changeSlideBar(on) },
             fullScreened = { on -> changeFullScreen(on) },
             turned = { chosen -> changeTurning(chosen) },
@@ -2255,6 +2257,74 @@ class MainActivity : Activity(), ArticleHost {
         if (theme != was) retheme()
     }
 
+    /**
+     * Свои цвета (#67) — файлом: на телефоне его не положить к файлам
+     * приложения руками, поэтому читатель выбирает его, а ядро кладёт на место.
+     */
+    private fun askForColors() {
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            // `.tsv` и `.txt` разные программы зовут по-разному — берём любой текст
+            // и всё, что не назвало себя: проверит ядро.
+            type = "*/*"
+            putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("text/*", "application/octet-stream"))
+        }
+        try {
+            @Suppress("DEPRECATION")
+            startActivityForResult(intent, COLORS)
+        } catch (failure: ActivityNotFoundException) {
+            notice("There is no way to choose a file here")
+        }
+    }
+
+    private fun takeColors(uri: Uri) {
+        App.work.execute {
+            val text = try {
+                contentResolver.openInputStream(uri)?.use { input ->
+                    // Файл цветов — пара сотен байт; больше — не он.
+                    // `readNBytes` — только с Android 13.
+                    val out = java.io.ByteArrayOutputStream()
+                    val chunk = ByteArray(8192)
+                    while (out.size() <= MAX_COLORS) {
+                        val read = input.read(chunk)
+                        if (read < 0) break
+                        out.write(chunk, 0, read)
+                    }
+                    if (out.size() > MAX_COLORS) null else out.toString("UTF-8")
+                }
+            } catch (failure: Exception) {
+                null
+            }
+            main.post {
+                if (text == null) {
+                    notice("That file could not be read as colours")
+                    return@post
+                }
+                val said = Core.saveColors(text)
+                coloursChanged(said, chosen = true)
+            }
+        }
+    }
+
+    private fun forgetColors() {
+        coloursChanged(Core.forgetColors(), chosen = false)
+    }
+
+    /** Свои цвета пришли или ушли: тона бумаги заново, взятые — сразу на бумагу. */
+    private fun coloursChanged(said: org.json.JSONObject, chosen: Boolean) {
+        type.papersChanged()
+        val own = said.optJSONObject("own")
+        when {
+            own == null -> notice("Your colours are gone; the paper is Brevier's again")
+            chosen -> {
+                val notes = own.optJSONArray("notes")
+                val count = notes?.length() ?: 0
+                notice(if (count == 0) "Your colours are in; choose them under Paper" else "Your colours are in, with ${count(count, "remark", "remarks")} in the settings")
+            }
+        }
+        retheme()
+    }
+
     /** Тема сменилась: перекрасить окно, открытые настройки и статью — с картинками на новой бумаге. */
     private fun retheme() {
         applyTheme()
@@ -2587,6 +2657,11 @@ class MainActivity : Activity(), ArticleHost {
             if (resultCode == RESULT_OK && uri != null) attachNotePicture(id, uri)
             return
         }
+        if (requestCode == COLORS) {
+            val uri = data?.data
+            if (resultCode == RESULT_OK && uri != null) takeColors(uri)
+            return
+        }
         if (requestCode == PICTURE) {
             val file = pendingPicture ?: return
             pendingPicture = null
@@ -2793,6 +2868,9 @@ class MainActivity : Activity(), ArticleHost {
         private const val ROLE = 2
         private const val PICTURE = 3
         private const val NOTE_PICTURE = 4
+        private const val COLORS = 5
+        /** Файл своих цветов больше этого — не файл цветов. */
+        private const val MAX_COLORS = 64 * 1024
 
         /** Самая большая картинка, которую берём в заметку из галереи. */
         const val MAX_PICTURE = 64L * 1024 * 1024

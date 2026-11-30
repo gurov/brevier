@@ -47,9 +47,19 @@ class Typography(json: JSONObject) {
     /** Высокий контраст (#44): белая бумага и чёрная краска, в тёмной — наоборот. */
     val lightHigh = Palette(json.getJSONObject("lightHigh"))
     val darkHigh = Palette(json.getJSONObject("darkHigh"))
-    /** Тона бумаги (#53) по имени: свои у светлой темы и у тёмной. */
-    private val lightPapers = papers(json.getJSONObject("lightPapers"))
-    private val darkPapers = papers(json.getJSONObject("darkPapers"))
+    /**
+     * Тона бумаги (#53) по имени: свои у светлой темы и у тёмной. Меняются,
+     * когда читатель берёт или снимает свои цвета (#67) — `papersChanged`.
+     */
+    private var lightPapers = papers(json.getJSONObject("lightPapers"))
+    private var darkPapers = papers(json.getJSONObject("darkPapers"))
+
+    /** Свои цвета пришли или ушли: тона бумаги — заново из ядра. */
+    fun papersChanged() {
+        val fresh = Core.typography()
+        lightPapers = papers(fresh.getJSONObject("lightPapers"))
+        darkPapers = papers(fresh.getJSONObject("darkPapers"))
+    }
 
     /** Высокий контраст — над любой бумагой; незнакомое имя — наша бумага. */
     fun palette(theme: Theme) = when {
