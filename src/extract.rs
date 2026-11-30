@@ -323,6 +323,7 @@ pub fn extract(html: &str, url: &str) -> Result<Article, Error> {
         .map(|main| main.content.to_string())
         .filter(|content| !content.trim().is_empty())
         .unwrap_or_else(|| article.content.to_string());
+    let content_html = relinked(content_html);
 
     let claim = claims_article(&source, url, &article.title);
     let claims_article = claim.is_some();
@@ -676,10 +677,15 @@ const NAV_TAGS: &str = "nav a[href], footer a[href], [role=\"navigation\"] a[hre
 /// (`<a><div>Смартфоны</div><div>Новости, анонсы…</div></a>` у 4pda), —
 /// и текстом это одна слипшаяся строка: пробела в разметке нет, разводит
 /// их CSS. В меню нужен первый этаж: он и есть название раздела.
+///
+/// Первый этаж, спрятанный от дикторов (`aria-hidden`), — не название,
+/// а украшение: номер главы mdBook (`<strong aria-hidden>3.1.</strong>
+/// Variables`), стрелка, значок. Тогда подпись — весь текст ссылки.
 fn label(link: &NodeRef) -> String {
     let first = link
         .children_it(false)
         .find(|child| child.is_element())
+        .filter(|child| child.attr("aria-hidden").as_deref() != Some("true"))
         .map(|child| squeeze(&child.text()))
         .filter(|text| !text.is_empty());
 
@@ -721,9 +727,15 @@ fn label(link: &NodeRef) -> String {
 ///   перед именем автора — это действия записей, а не пункты меню, и уходит
 ///   целиком. Порог — по сохранённым главным 211 сайтов: у пунктов меню
 ///   повторов два-три, у действий — от четырёх (19 октября 2026).
+///
+/// Оглавление, которое автор положил в рамку для читателя без скрипта
+/// (#68, `frames`: книга mdBook), — не меню, а указатель целиком: в нём
+/// сотня глав и названия длиннее пункта меню. Ему пределы шире.
 pub(crate) fn site(doc: &Document, url: &str) -> Vec<Link> {
     const MAX_TITLE: usize = 40;
     const MAX_ROWS: usize = 60;
+    const MAX_FRAME_TITLE: usize = 100;
+    const MAX_FRAME_ROWS: usize = 500;
     // Сколько раз один пункт меню бывает на странице: шапка, подвал, узкий экран.
     const MENU_COPIES: usize = 3;
 
@@ -740,6 +752,8 @@ pub(crate) fn site(doc: &Document, url: &str) -> Vec<Link> {
 
     let mut seen: HashSet<String> = HashSet::new();
     let mut rows: Vec<Link> = Vec::new();
+    // Строки из рамки автора — те же отсевы, свои пределы.
+    let mut framed: HashSet<String> = HashSet::new();
 
     for link in doc.select(NAV_TAGS).nodes() {
         let Some(href) = link.attr("href") else {
@@ -765,12 +779,19 @@ pub(crate) fn site(doc: &Document, url: &str) -> Vec<Link> {
         if here.as_deref() == Some(bare.as_str()) {
             continue;
         }
+        let in_frame = link
+            .ancestors_it(None)
+            .any(|node| node.has_attr("data-brevier-frame"));
+        let longest = if in_frame { MAX_FRAME_TITLE } else { MAX_TITLE };
         let title = label(link);
-        if title.is_empty() || title.chars().count() > MAX_TITLE {
+        if title.is_empty() || title.chars().count() > longest {
             continue;
         }
         if !seen.insert(address.clone()) {
             continue;
+        }
+        if in_frame {
+            framed.insert(address.clone());
         }
         rows.push(Link { title, address });
     }
@@ -786,7 +807,16 @@ pub(crate) fn site(doc: &Document, url: &str) -> Vec<Link> {
         let title = row.title.to_lowercase();
         uses[&title] <= MENU_COPIES && named.insert(title)
     });
-    rows.truncate(MAX_ROWS);
+    let (mut menu, mut index) = (0, 0);
+    rows.retain(|row| {
+        let (count, most) = if framed.contains(&row.address) {
+            (&mut index, MAX_FRAME_ROWS)
+        } else {
+            (&mut menu, MAX_ROWS)
+        };
+        *count += 1;
+        *count <= most
+    });
     rows
 }
 
@@ -2622,6 +2652,25 @@ fn squeeze(text: &str) -> String {
     text.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
+/// Ссылка-карточка, которую Readability сделала `<div>`.
+///
+/// Readability (как и readability.js) переименовывает в `<div>` всякого
+/// соседа статьи, который не блок из короткого списка, — чтобы его не сняли
+/// потом по ошибке. Ссылка-карточка (`<a href><h2>…</h2><p>…</p></a>`,
+/// список статей блога) так теряет ссылку: адрес остаётся атрибутом
+/// `<div href>`, а открыть заголовок уже нельзя (#68, mzte.de). `href`
+/// у `<div>` не бывает — значит, это и есть бывшая ссылка.
+fn relinked(content_html: String) -> String {
+    if !content_html.contains("<div href=") {
+        return content_html;
+    }
+    let doc = Document::from(content_html.as_str());
+    for node in doc.select("div[href]").nodes() {
+        node.rename("a");
+    }
+    doc.select("body").inner_html().to_string()
+}
+
 /// Главная сайта — список его заголовков, а не одна статья.
 ///
 /// Readability ищет на странице одну статью и находит её и на главной
@@ -2934,7 +2983,7 @@ fn looks_like_article(url: &Url) -> bool {
 /// Общее имя — списком, не по длине: «второе имя не длиннее трёх букв»
 /// делало зоной и `rbc.ru`, и региональная главная `nsk.rbc.ru` теряла
 /// заголовки с `www.rbc.ru` — шесть своих против порога в восемь (#49).
-fn site_key(host: &str) -> String {
+pub(crate) fn site_key(host: &str) -> String {
     let host = host.strip_prefix("www.").unwrap_or(host);
     let labels: Vec<&str> = host.split('.').collect();
     let n = labels.len();
@@ -5006,6 +5055,51 @@ mod tests {
     /// Навигацию берём из меню и подвала, а отсеиваем по трём признакам:
     /// чужой хост, пустая или слишком длинная подпись, повтор адреса.
     /// Подпись в два этажа сводим к первому — это название раздела.
+    /// Оглавление из рамки автора (#68): номер главы, спрятанный от дикторов,
+    /// не съедает название, и длинное название и сотня глав — не меню, их
+    /// пределы шире. Меню рядом держит свои.
+    #[test]
+    fn a_framed_table_of_contents_is_kept_whole() {
+        let mut chapters = String::new();
+        for n in 1..=80 {
+            chapters.push_str(&format!(
+                "<li><a href=\"/book/ch{n}.html\"><strong aria-hidden=\"true\">{n}.</strong> \
+                 A chapter title that runs longer than any menu item, number {n}</a></li>"
+            ));
+        }
+        let page = format!(
+            "<html><body><nav><a href=\"/\">Home</a><div data-brevier-frame=\"https://example.org/book/toc.html\">\
+             <ol>{chapters}</ol></div></nav></body></html>"
+        );
+        let doc = Document::from(page);
+        let rows = site(&doc, "https://example.org/book/ch0.html");
+        assert_eq!(rows.len(), 81);
+        assert_eq!(rows[0].title, "Home");
+        assert_eq!(
+            rows[1].title,
+            "1. A chapter title that runs longer than any menu item, number 1"
+        );
+    }
+
+    /// Ссылку-карточку Readability делает `<div href>` — возвращаем ссылкой.
+    #[test]
+    fn a_card_link_readability_turned_into_a_div_is_a_link_again() {
+        let html = relinked(
+            "<div id=\"readability-page-1\"><div href=\"https://mzte.de/a/1/\"><h2>Title</h2>\
+             <p>Lead.</p></div></div>"
+                .to_owned(),
+        );
+        assert!(
+            html.contains("<a href=\"https://mzte.de/a/1/\"><h2>Title</h2>"),
+            "{html}"
+        );
+        let markdown = crate::markdown::from_html(&html).unwrap();
+        assert!(
+            markdown.contains("## [Title](https://mzte.de/a/1/)"),
+            "{markdown}"
+        );
+    }
+
     #[test]
     fn site_navigation_is_menu_and_footer_only() {
         let page = "<html><body>\

@@ -25,6 +25,7 @@ pub mod failure;
 /// а ленты, объявленные страницей, едут на полку.
 pub mod feed;
 pub mod fetch;
+mod frames;
 /// Страница, уронившая Brevier, не роняет его на каждом запуске (#57):
 /// пометка на диске, пока ядро работает над страницей.
 pub mod guard;
@@ -293,13 +294,26 @@ fn open_web(url: &str, ua: UserAgent) -> Result<Document, Error> {
             if let Some(document) = fetched_thread(&page.body, &page.url, ua) {
                 return Ok(document);
             }
-            let mut document = from_html(&page.body, &page.url)?;
+            // Рамка из `<noscript>` своего сайта (#68) — до разбора: дальше
+            // она часть страницы.
+            let framed = with_frames(&page.body, &page.url, ua);
+            let mut document = from_html(&framed, &page.url)?;
             if document.kind == Kind::Article {
                 append_comments(&mut document.markdown, &page.body, &page.url, ua);
             }
             Ok(document)
         }
         ContentKind::Feed => from_feed(&page.body, &page.url),
+    }
+}
+
+/// Страница с рамками, которые автор положил в `<noscript>` для читателя
+/// без скрипта (#68, `frames`): оглавление mdBook, список статей. Ходит
+/// в сеть, поэтому — из тракта сети, как и комментарии.
+pub fn with_frames<'a>(html: &'a str, url: &str, ua: UserAgent) -> std::borrow::Cow<'a, str> {
+    match frames::inline(html, url, ua) {
+        Some(framed) => std::borrow::Cow::Owned(framed),
+        None => std::borrow::Cow::Borrowed(html),
     }
 }
 

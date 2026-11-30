@@ -335,7 +335,15 @@ fn run(args: &Args) -> Result<String, Error> {
                         match thread {
                             Some(document) => document.markdown,
                             None => {
-                                let mut text = page_text(&page.body, &page.url, args)?;
+                                // Рамка из `<noscript>` своего сайта (#68): её видит
+                                // и окно, и `--nav` (оглавление mdBook), а `--raw` —
+                                // нет: он про сам HTML страницы.
+                                let framed = if args.raw {
+                                    std::borrow::Cow::Borrowed(page.body.as_str())
+                                } else {
+                                    brevier::with_frames(&page.body, &page.url, args.ua)
+                                };
+                                let mut text = page_text(&framed, &page.url, args)?;
                                 // Комментарии под статьёй (#40).
                                 if reading {
                                     brevier::append_comments(

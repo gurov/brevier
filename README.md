@@ -312,6 +312,10 @@ where it goes. Settings, history and bookmarks are in the menu at the top right.
   its contents (the section you are reading is marked, and a long one is split into the
   paragraphs a screen apart, each with its place in the text), the site's feeds and the
   site's own menu. Drag the divider to resize it.
+- **What a site keeps for readers without JavaScript comes along.** A frame of its own
+  inside `<noscript>` is fetched and set in its place: an mdBook's table of contents
+  lands on the shelf, a blog's static index of articles on its front page. One request,
+  same site only, nothing hidden or nested.
 - **Back and forward return to the same spot**, instantly, without loading the page again.
 - **Pick up where you stopped.** A page you read for more than ten minutes remembers where
   you were and what you have read. Open it again and the status line offers **Continue
