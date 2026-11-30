@@ -453,7 +453,7 @@ is drawn. The article is drawn in native text rather than in a WebView, because 
 the web through a browser engine is the thing this program exists to stop doing. The wall
 that refused most of the web on Android, OCSP revocation checks after Let's Encrypt
 stopped publishing responders, fell with `rustls-platform-verifier` 0.7.1, so trust stayed
-with the operating system. Google Play comes next (#48). TalkBack should read the native
+with the operating system. Google Play followed in November 2026 (#48). TalkBack should read the native
 text, but that has not been tested yet.
 
 ### macOS and Windows

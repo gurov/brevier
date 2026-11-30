@@ -13,5 +13,6 @@
 - [Flatpak repository](https://brevier.bizibah.com/flatpak/brevier.flatpakref): `flatpak install --user https://brevier.bizibah.com/flatpak/brevier.flatpakref`, signed, updates with `flatpak update`
 - [crates.io](https://crates.io/crates/brevier): `cargo install --locked brevier --features ui` builds the window and the command line from source
 - [F-Droid](https://f-droid.org/packages/io.github.gurov.brevier/): the Android app, the same APK as in the releases
+- [Google Play](https://play.google.com/store/apps/details?id=io.github.gurov.brevier): the Android app, signed with the same key
 - [Manifesto](https://github.com/gurov/brevier/blob/main/MANIFESTO.md): what Brevier promises
 - [Roadmap](https://github.com/gurov/brevier/blob/main/ROADMAP.md): where it is going next

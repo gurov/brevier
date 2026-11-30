@@ -24,7 +24,8 @@ Why it is built this way is in the [manifesto](MANIFESTO.md); what comes next is
 **Status: early.** Brevier runs on Linux and Windows, as a GTK window, and on Android, as a
 native app over the same core. Builds are in
 [Releases](https://github.com/gurov/brevier/releases/latest); the Android app is also on
-[F-Droid](https://f-droid.org/packages/io.github.gurov.brevier/), and the source on
+[F-Droid](https://f-droid.org/packages/io.github.gurov.brevier/) and
+[Google Play](https://play.google.com/store/apps/details?id=io.github.gurov.brevier), and the source on
 [crates.io](https://crates.io/crates/brevier).
 Screen readers are known to work on Linux only (see
 [What it does not do](#what-it-does-not-do)).
@@ -105,7 +106,7 @@ To try the graphics card again, delete `drawing.txt` in `%LOCALAPPDATA%\Brevier`
 
 **Android** 7.0 or later, 64-bit ARM. Install it from
 [F-Droid](https://f-droid.org/packages/io.github.gurov.brevier/), which keeps it up to
-date. Or download
+date, or from [Google Play](https://play.google.com/store/apps/details?id=io.github.gurov.brevier). Or download
 [`brevier-0.27.0-arm64.apk`](https://github.com/gurov/brevier/releases/download/v0.27.0/brevier-0.27.0-arm64.apk)
 on the phone and open it; Android asks once to allow installs from the app you opened it
 with. Updates install over it as long as they are signed with the same release key:
@@ -118,11 +119,11 @@ F-Droid builds Brevier from source and publishes this same APK, signed with this
 when its build matches ours byte for byte. So an install from either place updates from the
 other. A new version reaches F-Droid a few days after it appears in Releases.
 
-Google Play comes next, and Brevier is in a closed test there now. Before a new developer's
-app goes public, Google wants 12 testers for 14 days in a row. If you would like to be one,
-[#48](https://github.com/gurov/brevier/issues/48) says how. The Play build is signed with the
-same key, so it should install over the one from F-Droid or Releases, history and notes
-included, as long as that one is not newer.
+[Google Play](https://play.google.com/store/apps/details?id=io.github.gurov.brevier)
+has Brevier since November 2026, thanks to the testers who rode with it for fourteen days
+in [#48](https://github.com/gurov/brevier/issues/48). The Play build is signed with the same
+key, so it should install over the one from F-Droid or Releases, history and notes included,
+as long as that one is not newer.
 
 **The command line alone**, one file with nothing to install beside it: no GTK, no OpenSSL,
 on Linux statically linked, so any distribution will do. Every release has
