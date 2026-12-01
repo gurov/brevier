@@ -99,6 +99,16 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="0.28.0" date="2026-12-01" type="development">
+      <description>
+        <p>A file of the reader's own colours joins the papers as "Your
+          colours", for a scheme such as Catppuccin or Solarized; the window
+          reads it again on every save, and Settings says where its text falls
+          below WCAG contrast. A frame a site keeps for readers without
+          JavaScript now comes along with the page, so the table of contents
+          of an mdBook book fills the shelf.</p>
+      </description>
+    </release>
     <release version="0.27.0" date="2026-11-13" type="development">
       <description>
         <p>The window prints a page in the reader's type: face, line length,

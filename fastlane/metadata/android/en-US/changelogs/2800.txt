@@ -1,0 +1,3 @@
+• Your own colours: choose a file of colours in Settings, and it joins the papers as "Your colours".
+• What a site keeps in a frame for readers without JavaScript comes along: the Rust Book's contents fill the shelf.
+• A menu link that starts with a hidden icon is named by its whole text.
