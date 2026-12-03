@@ -56,7 +56,7 @@ anyone else, or older than what you have, is refused. The key's fingerprint:
 ```
 
 Each release also has the same app as one file,
-[`brevier.flatpak`](https://github.com/gurov/brevier/releases/download/v0.28.0/brevier.flatpak)
+[`brevier.flatpak`](https://github.com/gurov/brevier/releases/download/v0.29.0/brevier.flatpak)
 (`flatpak install --user ./brevier.flatpak`). Files released after 0.14.0 update from the
 repository as well; Brevier installed from an older one does not — run
 `flatpak uninstall --user io.github.gurov.brevier` (your data stays) and install it again
@@ -72,8 +72,8 @@ beside it.
 Ubuntu) and no wish for a sandbox:
 
 ```sh
-tar xf brevier-0.28.0-x86_64-linux.tar.gz
-cd brevier-0.28.0-x86_64-linux && ./install.sh
+tar xf brevier-0.29.0-x86_64-linux.tar.gz
+cd brevier-0.29.0-x86_64-linux && ./install.sh
 ```
 
 `install.sh` installs into `~/.local`, needs no root, and `--uninstall` removes it again.
@@ -92,13 +92,13 @@ tested with. No desktop entry or icon is installed this way;
 needs no GTK: `cargo install --locked brevier --features save`.
 
 **Windows** 10 or 11, 64-bit. Download
-[`brevier-0.28.0-windows-x86_64-setup.exe`](https://github.com/gurov/brevier/releases/download/v0.28.0/brevier-0.28.0-windows-x86_64-setup.exe)
+[`brevier-0.29.0-windows-x86_64-setup.exe`](https://github.com/gurov/brevier/releases/download/v0.29.0/brevier-0.29.0-windows-x86_64-setup.exe)
 and run it. It installs for you alone, with no administrator rights, puts Brevier in the
 Start menu and installs its fonts for you, so the window starts faster; remove it under
 Installed apps. The installer is not signed yet, so Windows
 shows "Windows protected your PC" first: choose **More info**, then **Run anyway**. To run
 Brevier without installing it, unpack
-[`brevier-0.28.0-windows-x86_64.zip`](https://github.com/gurov/brevier/releases/download/v0.28.0/brevier-0.28.0-windows-x86_64.zip)
+[`brevier-0.29.0-windows-x86_64.zip`](https://github.com/gurov/brevier/releases/download/v0.29.0/brevier-0.29.0-windows-x86_64.zip)
 anywhere and start `bin\brevier-ui.exe`; `bin\brevier.exe` is the command line.
 On some older laptops the graphics driver brings the window down before it appears; the
 next start then draws without the graphics card and says so at the bottom of the window.
@@ -107,7 +107,7 @@ To try the graphics card again, delete `drawing.txt` in `%LOCALAPPDATA%\Brevier`
 **Android** 7.0 or later, 64-bit ARM. Install it from
 [F-Droid](https://f-droid.org/packages/io.github.gurov.brevier/), which keeps it up to
 date, or from [Google Play](https://play.google.com/store/apps/details?id=io.github.gurov.brevier). Or download
-[`brevier-0.28.0-arm64.apk`](https://github.com/gurov/brevier/releases/download/v0.28.0/brevier-0.28.0-arm64.apk)
+[`brevier-0.29.0-arm64.apk`](https://github.com/gurov/brevier/releases/download/v0.29.0/brevier-0.29.0-arm64.apk)
 on the phone and open it; Android asks once to allow installs from the app you opened it
 with. Updates install over it as long as they are signed with the same release key:
 
@@ -218,7 +218,7 @@ it, and the findings by stage, each with what to change](assets/screenshot-check
 In CI it is a GitHub Action:
 
 ```yaml
-- uses: gurov/brevier@v0.28.0  # a release tag, or @main
+- uses: gurov/brevier@v0.29.0  # a release tag, or @main
   with:
     urls: |
       https://example.com/
@@ -274,6 +274,9 @@ where it goes. Settings, history and bookmarks are in the menu at the top right.
   and Czech no line ends on a one-letter word. Copy and find-on-page see the plain text,
   tables included: find goes through their cells, and a copied table pastes as rows of
   tab-separated cells.
+- **The interface speaks your system's language**: English and Russian for now, English
+  for any other. On Android 13 and later Brevier can have a language of its own (the
+  system's settings, under the app's language). The command line stays in English.
 - **Justified text** as a setting: paragraphs get a straight right edge; headings, lists
   and code stay ragged.
 - **Ivory paper** instead of glaring white, and a warm dark theme. Or pick another paper:

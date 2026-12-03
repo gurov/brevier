@@ -2,7 +2,9 @@
 Type=Application
 Name=Brevier
 GenericName=Web Reader
+GenericName[ru]=Читалка для веба
 Comment=Read the web without JavaScript, in typography you choose
+Comment[ru]=Веб без JavaScript, в типографике, которую выбираете вы
 Exec=brevier-ui %u
 Icon=io.github.gurov.brevier
 Terminal=false
@@ -11,3 +13,4 @@ StartupWMClass=brevier-ui
 Categories=Network;WebBrowser;
 MimeType=x-scheme-handler/http;x-scheme-handler/https;x-scheme-handler/feed;text/markdown;text/x-markdown;application/rss+xml;application/atom+xml;application/feed+json;application/zip;
 Keywords=web;browser;reader;markdown;article;
+Keywords[ru]=веб;браузер;читалка;статья;markdown;

@@ -1,0 +1,2 @@
+• Brevier speaks your phone's language: English and Russian for now, English for any other. On Android 13 and later you can give Brevier a language of its own in the system's settings.
+• reddit closed its feeds in November, and its pages need JavaScript, so a reddit link now says so plainly and offers your browser instead of an empty page.
