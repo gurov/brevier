@@ -70,10 +70,12 @@ pub fn use_readers_agent(agent: Option<&str>) {
 }
 
 /// Что сказать читателю, включившему свою строку: окно и телефон — одно.
-pub const READERS_AGENT_WARNING: &str = "We recommend Brevier's own User-Agent. With \
+pub const READERS_AGENT_WARNING: &str = crate::lang::marked(
+    "We recommend Brevier's own User-Agent. With \
 another one, sites may show pages wrongly or not at all: many tell Brevier from a browser \
 by more than this line, and a browser's name on a client that is not one looks like a bot. \
-Meant for developers checking how a site answers.";
+Meant for developers checking how a site answers.",
+);
 
 /// Годится ли строка в заголовок: видимый ASCII и пробелы.
 pub fn valid_agent(agent: &str) -> bool {

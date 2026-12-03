@@ -37,6 +37,8 @@ pub mod hosts;
 pub mod intro;
 /// JSON в дерево — своим разбором, для JSON Feed.
 pub mod json;
+/// Язык интерфейса: каталоги `po/`, выбор по системе.
+pub mod lang;
 pub mod markdown;
 pub mod math;
 /// Картинки. За фичей `images`: корпусу M0 декодеры не нужны, а лишний
@@ -103,6 +105,7 @@ pub use markdown::Kind;
 
 use address::{ArchivePage, Internal, Repo};
 use fetch::ContentKind;
+use lang::tr;
 
 /// Прочитанный документ в том виде, в каком его показывает окно.
 #[derive(Debug, Clone)]
@@ -176,19 +179,19 @@ pub fn open(address: &Address, ua: UserAgent) -> Result<Document, Error> {
 fn open_internal(page: &Internal, ua: UserAgent) -> Result<Document, Error> {
     let mut archived = None;
     let (title, markdown) = match page {
-        Internal::History => ("History".to_owned(), store::Store::open().page()),
+        Internal::History => (tr("History").to_owned(), store::Store::open().page()),
         Internal::Bookmarks => {
             let marks = store::Marks::open();
             let copies = archive::Archive::open()
                 .latest_of(marks.marks().iter().map(|mark| mark.address.as_str()));
-            ("Bookmarks".to_owned(), marks.page(&copies))
+            (tr("Bookmarks").to_owned(), marks.page(&copies))
         }
         #[cfg(all(feature = "images", feature = "typeset"))]
         Internal::Notes => {
             let notes = notes::Notes::open();
             let addresses = notes.addresses();
             let copies = archive::Archive::open().latest_of(addresses.iter().map(String::as_str));
-            ("Your notes".to_owned(), notes.page(&copies))
+            (tr("Your notes").to_owned(), notes.page(&copies))
         }
         // Заметки пишут окно и телефон; cli без модели страницы их не знает.
         #[cfg(not(all(feature = "images", feature = "typeset")))]
@@ -209,10 +212,10 @@ fn open_internal(page: &Internal, ua: UserAgent) -> Result<Document, Error> {
         // у самого Wayback. Документ — снимка, с его адресом.
         Internal::Wayback(url) => return open_web(&hosts::wayback_latest(url, ua)?, ua),
         Internal::Archive(ArchivePage::List) => {
-            ("Archive".to_owned(), archive::Archive::open().page())
+            (tr("Archive").to_owned(), archive::Archive::open().page())
         }
         Internal::Archive(ArchivePage::Search(query)) => (
-            format!("What you've read: {query}"),
+            lang::fill(tr("What you've read: {query}"), &[("query", query)]),
             archive::Archive::open().search_page(query),
         ),
         // Копия — файл как есть, шапка YAML с ним: её прячет рендерер,
@@ -233,10 +236,13 @@ fn open_internal(page: &Internal, ua: UserAgent) -> Result<Document, Error> {
                 (title, copy.markdown)
             }
             None => (
-                "No longer kept".to_owned(),
-                "# No longer kept\n\nThis copy is gone: a copy stays as long as its line \
-                 in the [history](brevier:history), and a bookmark keeps the latest one.\n"
-                    .to_owned(),
+                tr("No longer kept").to_owned(),
+                format!(
+                    "# {}\n\n{}\n",
+                    tr("No longer kept"),
+                    tr("This copy is gone: a copy stays as long as its line \
+                        in the [history](brevier:history), and a bookmark keeps the latest one.")
+                ),
             ),
         },
     };
@@ -265,7 +271,7 @@ fn own_language(page: &Internal) -> Option<String> {
         page,
         Internal::History | Internal::Bookmarks | Internal::Notes
     )
-    .then(|| intro::LANG.to_owned())
+    .then(|| intro::lang().to_owned())
 }
 
 fn open_web(url: &str, ua: UserAgent) -> Result<Document, Error> {

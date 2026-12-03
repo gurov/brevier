@@ -15,11 +15,14 @@
 //! пока не наткнёшься. Язык простой, короткими фразами: читают это
 //! и те, для кого английский не родной (переписано 9 октября 2026).
 
+use crate::lang::{self, marked, tr};
 use crate::store::Store;
 
-/// Язык начальной страницы и прочих своих: по нему ставятся переносы,
-/// без них набор по ширине идёт дырами.
-pub const LANG: &str = "en";
+/// Язык начальной страницы и прочих своих — язык интерфейса: по нему
+/// ставятся переносы, без них набор по ширине идёт дырами.
+pub fn lang() -> &'static str {
+    lang::current().code()
+}
 
 pub const TITLE: &str = "Brevier";
 
@@ -28,7 +31,7 @@ pub const TITLE: &str = "Brevier";
 /// для сенсорного экрана. Собирается на каждый показ: журнал растёт, пока
 /// окно открыто.
 pub fn page(store: &Store, touch: bool) -> String {
-    let about = if touch { TOUCH } else { MARKDOWN };
+    let about = tr(if touch { TOUCH } else { MARKDOWN });
     let recent = store.recent_page();
     let version = version_line();
     if recent.is_empty() {
@@ -45,14 +48,16 @@ pub fn page(store: &Store, touch: bool) -> String {
 /// на Android (`build.gradle.kts` берёт её из `Cargo.toml`).
 pub fn version_line() -> String {
     let version = env!("CARGO_PKG_VERSION");
+    let new = tr("what's\u{a0}new");
     format!(
-        "Brevier\u{a0}{version} · [what's\u{a0}new](https://github.com/gurov/brevier/releases/tag/v{version})\n"
+        "Brevier\u{a0}{version} · [{new}](https://github.com/gurov/brevier/releases/tag/v{version})\n"
     )
 }
 
 /// В строке клавиш клавиша и её подпись держатся неразрывным пробелом:
 /// иначе строка рвётся между «**Ctrl+H**» и «history».
-pub const MARKDOWN: &str = "\
+pub const MARKDOWN: &str = marked(
+    "\
 # Brevier
 
 Brevier shows web pages as plain, easy-to-read text. It leaves out scripts
@@ -84,12 +89,14 @@ and the site's own design, so every site looks the same.
 **Ctrl+L**\u{a0}address · **Ctrl+T**\u{a0}new\u{a0}tab · **Ctrl+F**\u{a0}find
 · **Ctrl+D**\u{a0}bookmark · **Ctrl+H**\u{a0}history · **Ctrl+S**\u{a0}save
 · **Ctrl+P**\u{a0}print · **Tab**\u{a0}next\u{a0}link
-";
+",
+);
 
 /// Та же страница для сенсорного экрана. Клавиш на телефоне нет, а путь
 /// к файлу там не напечатаешь: файлы приложения другим не видны. Зато есть
 /// «поделиться» — им ссылка и попадает в Brevier из любого приложения.
-pub const TOUCH: &str = "\
+pub const TOUCH: &str = marked(
+    "\
 # Brevier
 
 Brevier shows web pages as plain, easy-to-read text. It leaves out scripts
@@ -120,7 +127,8 @@ Links shared from other apps open here too.
 
 Find on page, bookmarks, history and settings are in the menu. Pinch the page
 to make it bigger or smaller.
-";
+",
+);
 
 #[cfg(test)]
 mod tests {

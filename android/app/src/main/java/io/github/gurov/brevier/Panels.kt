@@ -116,7 +116,7 @@ class Shelf(context: Context, private val fonts: Fonts, private val pick: (Shelf
         addView(scrim, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         scrim.setOnClickListener { hide() }
         title = TextView(context).apply {
-            text = "Contents"
+            text = tr("Contents")
             typeface = fonts.medium
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
             setPadding(context.dp(16f), context.dp(14f), context.dp(16f), context.dp(8f))
@@ -468,7 +468,7 @@ class TabList(
         isClickable = true
         head.gravity = Gravity.CENTER_VERTICAL
         caption = TextView(context).apply {
-            text = "Tabs"
+            text = tr("Tabs")
             typeface = fonts.medium
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
         }
@@ -487,8 +487,8 @@ class TabList(
         caption.setTextColor(palette.ink)
         add?.let { head.removeView(it) }
         hide?.let { head.removeView(it) }
-        add = context.iconButton(R.drawable.ic_add, "New tab", palette) { fresh() }.also { head.addView(it) }
-        hide = context.iconButton(R.drawable.ic_close, "Close the list", palette) { visibility = GONE }.also { head.addView(it) }
+        add = context.iconButton(R.drawable.ic_add, tr("New tab"), palette) { fresh() }.also { head.addView(it) }
+        hide = context.iconButton(R.drawable.ic_close, tr("Close the list"), palette) { visibility = GONE }.also { head.addView(it) }
         (list.adapter as Adapter).notifyDataSetChanged()
     }
 
@@ -521,7 +521,7 @@ class TabList(
                 ellipsize = TextUtils.TruncateAt.MIDDLE
             })
             row.addView(text, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
-            row.addView(context.iconButton(R.drawable.ic_close, "Close tab", palette) { close(position) })
+            row.addView(context.iconButton(R.drawable.ic_close, tr("Close tab"), palette) { close(position) })
             // Нажатие — на самой строке: в строке с кнопкой `ListView` своё
             // нажатие строке не отдаёт.
             row.setOnClickListener { choose(position) }
@@ -687,13 +687,13 @@ class SettingsPage(
         column.setPadding(pad, context.dp(8f), pad, pad)
 
         val head = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL }
-        head.addView(context.label("Settings", fonts, palette.ink, 17f, medium = true), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        head.addView(context.iconButton(R.drawable.ic_close, "Close settings", palette) { visibility = GONE })
+        head.addView(context.label(tr("Settings"), fonts, palette.ink, 17f, medium = true), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        head.addView(context.iconButton(R.drawable.ic_close, tr("Close settings"), palette) { visibility = GONE })
         column.addView(head)
 
-        column.addView(section("Reading", palette))
+        column.addView(section(tr("Reading"), palette))
         column.addView(row(
-            "Dark theme", "Warm dark, in the same row as the ivory paper.",
+            tr("Dark theme"), tr("Warm dark, in the same row as the ivory paper."),
             switch(palette, dark) { on -> this.dark = on; changed(this.dark, this.images) }, palette,
         ))
         // Бумага той темы, что сейчас (#53); у другой темы — своя.
@@ -702,13 +702,13 @@ class SettingsPage(
         val toneNames = (0 until tones.length()).map { tones.getJSONObject(it).getString("name") }
         val toneLabels = (0 until tones.length()).map { tones.getJSONObject(it).getString("label") }
         column.addView(row(
-            "Paper",
+            tr("Paper"),
             if (dark) {
-                "The dark theme's paper: warm, grey, or black for OLED screens. The light theme keeps its own."
+                tr("The dark theme's paper: warm, grey, or black for OLED screens. The light theme keeps its own. High contrast sets its own paper over any of them.")
             } else {
-                "Ivory, white, grey or sepia; each comes with its own ink. The dark theme keeps its own."
-            } + " High contrast sets its own paper over any of them.",
-            choice(palette, "Paper", toneLabels, toneNames.indexOf(if (dark) theme.darkPaper else theme.paper).coerceAtLeast(0)) { at ->
+                tr("Ivory, white, grey or sepia; each comes with its own ink. The dark theme keeps its own. High contrast sets its own paper over any of them.")
+            },
+            choice(palette, tr("Paper"), toneLabels, toneNames.indexOf(if (dark) theme.darkPaper else theme.paper).coerceAtLeast(0)) { at ->
                 papered(toneNames[at])
             },
             palette,
@@ -716,80 +716,80 @@ class SettingsPage(
         ownColors(palette, stored.optJSONObject("ownColors"))
         // Тронул — выбрал: с этой минуты решает читатель, а не система (#44).
         column.addView(row(
-            "High contrast",
-            "Black ink on white paper, or white on black in the dark theme. Until you choose, Brevier follows your system's contrast setting.",
+            tr("High contrast"),
+            tr("Black ink on white paper, or white on black in the dark theme. Until you choose, Brevier follows your system's contrast setting."),
             switch(palette, theme.high) { on -> contrasted(on) }, palette,
         ))
         column.addView(row(
-            "Images",
-            "Off means no decoding at all: after JavaScript is gone, the image decoder is the one serious attack surface left.",
+            tr("Images"),
+            tr("Off means no decoding at all: after JavaScript is gone, the image decoder is the one serious attack surface left."),
             switch(palette, images) { on -> this.images = on; changed(this.dark, this.images) }, palette,
         ))
         column.addView(row(
-            "Slide the bar away",
-            "Reading down, the bar at the top moves out of the text's way as far as your finger goes; reading back up brings it back. Off: it stays put.",
+            tr("Slide the bar away"),
+            tr("Reading down, the bar at the top moves out of the text's way as far as your finger goes; reading back up brings it back. Off: it stays put."),
             switch(palette, slideBar) { on -> slid(on) }, palette,
         ))
         column.addView(row(
-            "Full screen",
-            "While you read, the system's status and navigation bars go away and the bar at the top slides away with them. A swipe from the edge brings them back for a moment.",
+            tr("Full screen"),
+            tr("While you read, the system's status and navigation bars go away and the bar at the top slides away with them. A swipe from the edge brings them back for a moment."),
             switch(palette, fullScreen) { on -> fullScreened(on) }, palette,
         ))
         column.addView(row(
-            "Notes under their paragraphs",
-            "Your words and pictures stand right under the passage they belong to, set apart by a green rule. Off: only the highlight stays, and a tap on it shows the note.",
+            tr("Notes under their paragraphs"),
+            tr("Your words and pictures stand right under the passage they belong to, set apart by a green rule. Off: only the highlight stays, and a tap on it shows the note."),
             switch(palette, notes) { on -> notesUnder(on) }, palette,
         ))
 
         // Листание (#55): каждое своим переключателем, всё выключено.
         var turn = turning
-        column.addView(section("Turning the page", palette))
+        column.addView(section(tr("Turning the page"), palette))
         column.addView(row(
-            "Tap to turn",
-            "A tap on the text turns a whole screen forward; on the left third, back. A tap in the middle shows the bar, and the very edges, where you hold the phone, do nothing. Links, pictures and notes work as before.",
+            tr("Tap to turn"),
+            tr("A tap on the text turns a whole screen forward; on the left third, back. A tap in the middle shows the bar, and the very edges, where you hold the phone, do nothing. Links, pictures and notes work as before."),
             switch(palette, turning.taps) { on -> turn = turn.copy(taps = on); turned(turn) }, palette,
         ))
         column.addView(row(
-            "Left hand",
-            "Taps swap sides: the right third turns back.",
+            tr("Left hand"),
+            tr("Taps swap sides: the right third turns back."),
             switch(palette, turning.leftHand) { on -> turn = turn.copy(leftHand = on); turned(turn) }, palette,
         ))
         column.addView(row(
-            "Swipe sideways",
-            "Right to left turns forward, left to right back. Tables and code that scroll sideways still scroll.",
+            tr("Swipe sideways"),
+            tr("Right to left turns forward, left to right back. Tables and code that scroll sideways still scroll."),
             switch(palette, turning.swipes) { on -> turn = turn.copy(swipes = on); turned(turn) }, palette,
         ))
         column.addView(row(
-            "Volume keys",
-            "Volume down turns forward, up back, while a page is open. Everywhere else they change the volume.",
+            tr("Volume keys"),
+            tr("Volume down turns forward, up back, while a page is open. Everywhere else they change the volume."),
             switch(palette, turning.keys) { on -> turn = turn.copy(keys = on); turned(turn) }, palette,
         ))
 
         typeSection(palette, reader)
 
-        column.addView(section("Links", palette))
+        column.addView(section(tr("Links"), palette))
         column.addView(row(
-            "Default browser",
+            tr("Default browser"),
             if (isBrowser) {
-                "Brevier is your browser: links from other apps open here, as new tabs. " +
-                    "What needs JavaScript or a login goes on to your other browser — Open in your browser, in the menu."
+                tr("Brevier is your browser: links from other apps open here, as new tabs. " +
+                    "What needs JavaScript or a login goes on to your other browser — Open in your browser, in the menu.")
             } else {
-                "Links from other apps would open here, as new tabs. " +
-                    "What needs JavaScript or a login goes on to your other browser — Open in your browser, in the menu."
+                tr("Links from other apps would open here, as new tabs. " +
+                    "What needs JavaScript or a login goes on to your other browser — Open in your browser, in the menu.")
             },
-            button(if (isBrowser) "Change" else "Make default", palette.ink, palette) { browser() }, palette,
+            button(if (isBrowser) tr("Change") else tr("Make default"), palette.ink, palette) { browser() }, palette,
         ))
 
-        column.addView(section("History", palette))
+        column.addView(section(tr("History"), palette))
         column.addView(row(
-            "Keep a copy of every page you read",
-            "Each article you read is kept as a compressed Markdown file — your copy, next to the page in the history — so you can read it and search it even when the site is gone. Off: new pages are not kept; what is there stays.",
+            tr("Keep a copy of every page you read"),
+            tr("Each article you read is kept as a compressed Markdown file — your copy, next to the page in the history — so you can read it and search it even when the site is gone. Off: new pages are not kept; what is there stays."),
             switch(palette, archive) { on -> keepCopies(on) }, palette,
         ))
         column.addView(row(
-            "Forget everything you have read",
-            "The list at brevier:history goes away, the address bar stops suggesting those pages, and the copies of what you read are deleted. Bookmarks, with their copies, and open tabs stay.",
-            button("Forget", 0xffb3261e.toInt(), palette) { forget() }, palette,
+            tr("Forget everything you have read"),
+            tr("The list at brevier:history goes away, the address bar stops suggesting those pages, and the copies of what you read are deleted. Bookmarks, with their copies, and open tabs stay."),
+            button(tr("Forget"), 0xffb3261e.toInt(), palette) { forget() }, palette,
         ))
         developerSection(palette, ownAgent, agent)
         visibility = VISIBLE
@@ -803,15 +803,15 @@ class SettingsPage(
     private fun developerSection(palette: Palette, ownAgent: Boolean, agent: String) {
         var own = ownAgent
         var line = agent
-        column.addView(section("For developers", palette))
+        column.addView(section(tr("For developers"), palette))
         // Цветом чисел кода: тёплый, в каждой теме с проверенным контрастом.
         val warning = context.label(AGENT_WARNING, fonts, palette.number, 13f).apply {
             visibility = if (own) VISIBLE else GONE
             setPadding(0, context.dp(6f), 0, context.dp(12f))
         }
         column.addView(row(
-            "Your own User-Agent",
-            "Brevier tells every site that it is Brevier. On, it sends the line below instead.",
+            tr("Your own User-Agent"),
+            tr("Brevier tells every site that it is Brevier. On, it sends the line below instead."),
             switch(palette, own) { on ->
                 own = on
                 warning.visibility = if (on) VISIBLE else GONE
@@ -851,7 +851,7 @@ class SettingsPage(
      */
     private fun typeSection(palette: Palette, reader: ReaderType) {
         val stored = Core.settings()
-        column.addView(section("Type", palette))
+        column.addView(section(tr("Type"), palette))
 
         // Готовые наборы — кнопками в ряд, горит совпавший; свой набор
         // не зажигает ни одной. Ряд прокручивается, если экран узкий.
@@ -863,21 +863,21 @@ class SettingsPage(
             val set = ReaderType.of(item.getJSONObject("type"))
             strip.addView(
                 chip(item.getString("name"), at == style, palette) { if (at != style) typeChanged(set) }.apply {
-                    contentDescription = "${item.getString("name")}: ${item.getString("note")}"
+                    contentDescription = fillIn(tr("{name}: {note}"), "name" to item.getString("name"), "note" to item.getString("note"))
                 },
                 LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply {
                     marginEnd = context.dp(8f)
                 },
             )
         }
-        column.addView(context.label("Four ready-made looks; the sample below shows the one you pick.", fonts, palette.dim, 13f).apply {
+        column.addView(context.label(tr("Four ready-made looks; the sample below shows the one you pick."), fonts, palette.dim, 13f).apply {
             setPadding(0, context.dp(4f), 0, context.dp(8f))
         })
         column.addView(HorizontalScrollView(context).apply {
             isHorizontalScrollBarEnabled = false
             addView(strip)
         })
-        val note = if (style >= 0) styles.getJSONObject(style).getString("note") else "Your own, fine-tuned below."
+        val note = if (style >= 0) styles.getJSONObject(style).getString("note") else tr("Your own, fine-tuned below.")
         column.addView(context.label(note, fonts, palette.dim, 13f).apply {
             setPadding(0, context.dp(8f), 0, context.dp(4f))
         })
@@ -891,47 +891,47 @@ class SettingsPage(
             orientation = LinearLayout.VERTICAL
             visibility = if (open) VISIBLE else GONE
         }
-        val toggle = button(if (open) "Hide" else "Show", palette.ink, palette) {}
+        val toggle = button(if (open) tr("Hide") else tr("Show"), palette.ink, palette) {}
         toggle.setOnClickListener {
             val now = fine.visibility != VISIBLE
             fineTune = now
             fine.visibility = if (now) VISIBLE else GONE
-            toggle.text = if (now) "Hide" else "Show"
+            toggle.text = if (now) tr("Hide") else tr("Show")
         }
-        column.addView(row("Fine-tune", "Face, size, line length, spacing and justified text, one by one.", toggle, palette))
+        column.addView(row(tr("Fine-tune"), tr("Face, size, line length, spacing and justified text, one by one."), toggle, palette))
         column.addView(fine)
 
         val faces = stored.getJSONArray("faces")
         val faceLabels = (0 until faces.length()).map { faces.getJSONObject(it).getString("label") }
         val faceNames = (0 until faces.length()).map { faces.getJSONObject(it).getString("name") }
         fine.addView(row(
-            "Typeface",
-            "Noto Sans comes with Brevier and looks the same everywhere. The others are whatever your system calls serif and sans.",
-            choice(palette, "Typeface", faceLabels, faceNames.indexOf(reader.face)) { at -> typeChanged(reader.copy(face = faceNames[at])) },
+            tr("Typeface"),
+            tr("Noto Sans comes with Brevier and looks the same everywhere. The others are whatever your system calls serif and sans."),
+            choice(palette, tr("Typeface"), faceLabels, faceNames.indexOf(reader.face)) { at -> typeChanged(reader.copy(face = faceNames[at])) },
             palette,
         ))
         fine.addView(row(
-            "Size", "Headings and code grow with it; the margins stay narrow, so the text keeps the screen. Zoom stays on top, for this run only.",
-            numbers(palette, "Size", stored.getJSONArray("sizes"), reader.size) { value -> typeChanged(reader.copy(size = value)) },
+            tr("Size"), tr("Headings and code grow with it; the margins stay narrow, so the text keeps the screen. Zoom stays on top, for this run only."),
+            numbers(palette, tr("Size"), stored.getJSONArray("sizes"), reader.size) { value -> typeChanged(reader.copy(size = value)) },
             palette,
         ))
         fine.addView(row(
-            "Line length", "Kept in ems, so a line holds the same number of letters at any size. On a phone the screen is usually narrower.",
-            numbers(palette, "Line length", stored.getJSONArray("measures"), reader.measure) { value -> typeChanged(reader.copy(measure = value)) },
+            tr("Line length"), tr("Kept in ems, so a line holds the same number of letters at any size. On a phone the screen is usually narrower."),
+            numbers(palette, tr("Line length"), stored.getJSONArray("measures"), reader.measure) { value -> typeChanged(reader.copy(measure = value)) },
             palette,
         ))
         fine.addView(row(
-            "Line spacing", "In parts of the size.",
-            numbers(palette, "Line spacing", stored.getJSONArray("leadings"), reader.leading) { value -> typeChanged(reader.copy(leading = value)) },
+            tr("Line spacing"), tr("In parts of the size."),
+            numbers(palette, tr("Line spacing"), stored.getJSONArray("leadings"), reader.leading) { value -> typeChanged(reader.copy(leading = value)) },
             palette,
         ))
         fine.addView(row(
-            "Paragraph spacing", "Space between paragraphs, in lines. Or none, the way books do it: each new paragraph starts a little to the right instead.",
-            numbers(palette, "Paragraph spacing", stored.getJSONArray("paragraphs"), reader.paragraphs) { value -> typeChanged(reader.copy(paragraphs = value)) },
+            tr("Paragraph spacing"), tr("Space between paragraphs, in lines. Or none, the way books do it: each new paragraph starts a little to the right instead."),
+            numbers(palette, tr("Paragraph spacing"), stored.getJSONArray("paragraphs"), reader.paragraphs) { value -> typeChanged(reader.copy(paragraphs = value)) },
             palette,
         ))
         fine.addView(row(
-            "Justified text", "Even right edges. Bearable only with hyphenation, which Brevier does when the page names its language.",
+            tr("Justified text"), tr("Even right edges. Bearable only with hyphenation, which Brevier does when the page names its language."),
             switch(palette, reader.justify) { on -> typeChanged(reader.copy(justify = on)) }, palette,
         ))
     }
@@ -959,7 +959,7 @@ class SettingsPage(
             }
         }
         val heading = TextView(context).apply {
-            text = "The type is yours"
+            text = tr("The type is yours")
             typeface = fonts.pick(false, m.type.headingWeights[2], false, reader.face).typeface
             setTextSize(TypedValue.COMPLEX_UNIT_PX, m.text * m.type.headings[2])
             setTextColor(palette.ink)
@@ -1028,22 +1028,22 @@ class SettingsPage(
     private fun ownColors(palette: Palette, own: JSONObject?) {
         val notes = own?.optJSONArray("notes")
         val why = if (own == null) {
-            "A file of your own colours, one per line, like “paper #1e1e2e”, under [light] or [dark]. " +
-                "Each section joins the papers of its theme; what you leave out comes from the paper and the ink."
+            tr("A file of your own colours, one per line, like “paper #1e1e2e”, under [light] or [dark]. " +
+                "Each section joins the papers of its theme; what you leave out comes from the paper and the ink.")
         } else {
             buildString {
-                append("Under Paper, as “Your colours”. Replace takes another file instead.")
+                append(tr("Under Paper, as “Your colours”. Replace takes another file instead."))
                 for (at in 0 until (notes?.length() ?: 0)) append("\n• ").append(notes!!.getString(at))
             }
         }
         val buttons = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.END }
-        buttons.addView(button(if (own == null) "Choose a file" else "Replace", palette.ink, palette) { colorsChosen() })
+        buttons.addView(button(if (own == null) tr("Choose a file") else tr("Replace"), palette.ink, palette) { colorsChosen() })
         if (own != null) {
-            buttons.addView(button("Remove", palette.ink, palette) { colorsForgotten() }, LinearLayout.LayoutParams(
+            buttons.addView(button(tr("Remove"), palette.ink, palette) { colorsForgotten() }, LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT,
             ).apply { topMargin = context.dp(6f) })
         }
-        column.addView(row("Your colours", why, buttons, palette))
+        column.addView(row(tr("Your colours"), why, buttons, palette))
     }
 
     private fun button(label: String, ink: Int, palette: Palette, act: () -> Unit) = TextView(context).apply {
@@ -1088,10 +1088,10 @@ class SettingsPage(
 }
 
 /** Образец набора в настройках — тот же, что в окне. */
-private val SAMPLE = listOf(
-    "Choose the face, the size, the length of the line and the space between lines once, " +
-        "and every page you open is set the same way: a news site, a blog, the documentation of a library.",
-    "The site decides what to say; how it reads is up to you.",
+private val SAMPLE get() = listOf(
+    tr("Choose the face, the size, the length of the line and the space between lines once, " +
+        "and every page you open is set the same way: a news site, a blog, the documentation of a library."),
+    tr("The site decides what to say; how it reads is up to you."),
 )
 
 /**
@@ -1154,10 +1154,10 @@ class Menu(
             setPadding(context.dp(16f), 0, context.dp(4f), 0)
         }
         val shown = context.label(level(), fonts, palette.ink, 15f)
-        row.addView(context.label("Zoom", fonts, palette.ink, 15f), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        row.addView(context.iconButton(R.drawable.ic_remove, "Zoom out", palette) { step(-1); shown.text = level() })
+        row.addView(context.label(tr("Zoom"), fonts, palette.ink, 15f), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        row.addView(context.iconButton(R.drawable.ic_remove, tr("Zoom out"), palette) { step(-1); shown.text = level() })
         row.addView(shown.apply { gravity = Gravity.CENTER; minWidth = context.dp(52f) })
-        row.addView(context.iconButton(R.drawable.ic_add, "Zoom in", palette) { step(+1); shown.text = level() })
+        row.addView(context.iconButton(R.drawable.ic_add, tr("Zoom in"), palette) { step(+1); shown.text = level() })
         column.addView(row)
     }
 
@@ -1192,7 +1192,8 @@ class Menu(
 }
 
 /** Предупреждение под своей строкой User-Agent — то же, что у окна (`fetch::READERS_AGENT_WARNING`). */
-const val AGENT_WARNING =
+val AGENT_WARNING get() = tr(
     "We recommend Brevier's own User-Agent. With another one, sites may show pages wrongly or not at all: " +
         "many tell Brevier from a browser by more than this line, and a browser's name on a client that is not one looks like a bot. " +
         "Meant for developers checking how a site answers."
+)

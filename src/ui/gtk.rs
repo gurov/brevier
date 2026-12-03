@@ -13,6 +13,7 @@
 // видны, только если вывод перенаправлен; в консоли отвечает `brevier.exe`.
 #![cfg_attr(windows, windows_subsystem = "windows")]
 
+use brevier::lang::{self, marked, tr, trn};
 use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, VecDeque};
 use std::rc::Rc;
@@ -119,12 +120,13 @@ const OPEN_ACTION: &str = "open-address";
 /// Докуда растёт «Loading…», прежде чем начать сначала.
 const LOADING_DOTS: usize = 10;
 /// Что говорим на странице, оказавшейся списком ссылок, а не статьёй.
-const LISTING: &str = "A list of links, not an article — pick one to read.";
-const SERVED_MARKDOWN: &str = "Served as Markdown by the site — the author's exact text.";
+const LISTING: &str = marked("A list of links, not an article — pick one to read.");
+const SERVED_MARKDOWN: &str = marked("Served as Markdown by the site — the author's exact text.");
 /// Чем и как отмечена страница, приехавшая по `http://`.
 const INSECURE_ICON: &str = "channel-insecure-symbolic";
-const INSECURE: &str =
-    "Not secure: this page came over plain http, so anyone on the way can read and change it.";
+const INSECURE: &str = marked(
+    "Not secure: this page came over plain http, so anyone on the way can read and change it.",
+);
 /// Метка, которой прокручивают буфер: одна на все прыжки.
 const JUMP: &str = "brevier-jump";
 /// Сколько кадров ждём, пока картинки и таблицы займут своё место.
@@ -194,6 +196,13 @@ fn main() -> glib::ExitCode {
         drawing::choose();
     }
 
+    // Язык интерфейса — первый из языков системы, который у нас есть
+    // (`LANGUAGE`, `LC_ALL`, `LC_MESSAGES`, `LANG`; на Windows — язык
+    // пользователя), иначе английский. До всего, что пишет слова: свои
+    // цвета, сессия, начальная страница.
+    lang::set(lang::pick(
+        glib::language_names().iter().map(|name| name.as_str()),
+    ));
     brevier::init_crypto();
     // fontconfig читает свой конфиг при первой отрисовке, поэтому до GTK;
     // на Windows шрифты отдаются Pango, а её карта шрифтов есть только после.
@@ -783,9 +792,9 @@ fn build(app: &Application, start: Vec<String>) {
         entry: gtk::Entry::builder()
             // Поисковик назван до первой буквы (#50): «address or search»
             // тестер прочёл как «адрес», поиска не заметил.
-            .placeholder_text(format!(
-                "Search {} or type an address",
-                brevier::hosts::SEARCH_NAME
+            .placeholder_text(lang::fill(
+                tr("Search {engine} or type an address"),
+                &[("engine", brevier::hosts::SEARCH_NAME)],
             ))
             .hexpand(true)
             .build(),
@@ -834,16 +843,16 @@ fn build(app: &Application, start: Vec<String>) {
         shelf_width: Rc::new(Cell::new(settings.shelf_width.unwrap_or(TOC_WIDTH))),
         show_contents: gtk::ToggleButton::builder()
             .icon_name("view-list-symbolic")
-            .tooltip_text("Contents")
+            .tooltip_text(tr("Contents"))
             .active(settings.shelf)
             .sensitive(false)
             .build(),
         menu: gtk::MenuButton::builder()
             .icon_name("open-menu-symbolic")
-            .tooltip_text("Menu")
+            .tooltip_text(tr("Menu"))
             .build(),
         zoom_level: gtk::Button::builder()
-            .tooltip_text("Reset zoom (Ctrl+0)")
+            .tooltip_text(tr("Reset zoom (Ctrl+0)"))
             .visible(false)
             .build(),
         save: gtk::Button::from_icon_name("document-save-symbolic"),
@@ -873,7 +882,7 @@ fn build(app: &Application, start: Vec<String>) {
             .build(),
         search: gtk::SearchBar::builder().build(),
         needle: gtk::SearchEntry::builder()
-            .placeholder_text("find on page")
+            .placeholder_text(tr("find on page"))
             .hexpand(true)
             .build(),
         tally: gtk::Label::builder().width_chars(10).xalign(1.0).build(),
@@ -883,7 +892,7 @@ fn build(app: &Application, start: Vec<String>) {
     // списка: иначе она уезжает вверх вместе с оглавлением ровно тогда,
     // когда по ней сверяются.
     let shelf_title = gtk::Label::builder()
-        .label("Contents")
+        .label(tr("Contents"))
         .xalign(0.0)
         .margin_start(10)
         .margin_end(10)
@@ -912,10 +921,10 @@ fn build(app: &Application, start: Vec<String>) {
     ui.bar.add_css_class("page");
     ui.back.set_sensitive(false);
     ui.forward.set_sensitive(false);
-    ui.forward.set_tooltip_text(Some("Forward (Alt+→)"));
+    ui.forward.set_tooltip_text(Some(tr("Forward (Alt+→)")));
 
     let new_tab_button = gtk::Button::from_icon_name("tab-new-symbolic");
-    new_tab_button.set_tooltip_text(Some("New tab (Ctrl+T)"));
+    new_tab_button.set_tooltip_text(Some(tr("New tab (Ctrl+T)")));
 
     // Подсказки висят на самой строке, а не на окне: тогда GTK сам держит
     // их под ней при смене размера окна.
@@ -929,7 +938,7 @@ fn build(app: &Application, start: Vec<String>) {
     ui.hints.set_parent(&ui.entry);
     ui.hints.add_css_class("hints");
     ui.hint_list.add_css_class("hints");
-    ui.history.set_tooltip_text(Some("History (Ctrl+H)"));
+    ui.history.set_tooltip_text(Some(tr("History (Ctrl+H)")));
 
     let header = gtk::HeaderBar::builder().build();
     header.pack_start(&ui.back);
@@ -946,8 +955,8 @@ fn build(app: &Application, start: Vec<String>) {
 
     let find_previous = gtk::Button::from_icon_name("go-up-symbolic");
     let find_next = gtk::Button::from_icon_name("go-down-symbolic");
-    find_previous.set_tooltip_text(Some("Previous (Shift+Enter)"));
-    find_next.set_tooltip_text(Some("Next (Enter)"));
+    find_previous.set_tooltip_text(Some(tr("Previous (Shift+Enter)")));
+    find_next.set_tooltip_text(Some(tr("Next (Enter)")));
     let find_row = gtk::Box::new(gtk::Orientation::Horizontal, 6);
     find_row.set_margin_start(6);
     find_row.set_margin_end(6);
@@ -984,8 +993,10 @@ fn build(app: &Application, start: Vec<String>) {
     ui.offer.add_css_class("flat");
     ui.window.set_child(Some(&root));
     ui.notice.add_css_class("caption");
-    ui.save.set_tooltip_text(Some("Save the article (Ctrl+S)"));
-    ui.star.set_tooltip_text(Some("Keep this page (Ctrl+D)"));
+    ui.save
+        .set_tooltip_text(Some(tr("Save the article (Ctrl+S)")));
+    ui.star
+        .set_tooltip_text(Some(tr("Keep this page (Ctrl+D)")));
 
     let state = Rc::new(RefCell::new(State {
         tabs: Vec::new(),
@@ -1562,7 +1573,7 @@ fn open_settings_tab(ui: &Ui, state: &Rc<RefCell<State>>) {
     page.add_css_class("page");
 
     let label = gtk::Label::builder()
-        .label("Settings")
+        .label(tr("Settings"))
         .ellipsize(pango::EllipsizeMode::End)
         .width_chars(TAB_LABEL as i32)
         .max_width_chars(TAB_LABEL as i32)
@@ -1811,7 +1822,10 @@ fn settings_page(ui: &Ui, state: &Rc<RefCell<State>>) -> gtk::Box {
     page.set_margin_start(18);
     page.set_margin_end(18);
 
-    let title = gtk::Label::builder().label("Reading").xalign(0.0).build();
+    let title = gtk::Label::builder()
+        .label(tr("Reading"))
+        .xalign(0.0)
+        .build();
     title.add_css_class("shelf-title");
     page.append(&title);
 
@@ -1820,35 +1834,44 @@ fn settings_page(ui: &Ui, state: &Rc<RefCell<State>>) -> gtk::Box {
         .build();
     rows.add_css_class("rich-list");
     rows.append(&setting_row(
-        "Dark theme",
-        "Warm dark, in the same row as the ivory paper.",
+        tr("Dark theme"),
+        tr("Warm dark, in the same row as the ivory paper."),
         &dark_mode,
     ));
     rows.append(&setting_row(
-        "Paper",
-        "Ivory, white, grey or sepia, each with its own ink; in the dark \
+        tr("Paper"),
+        tr(
+            "Ivory, white, grey or sepia, each with its own ink; in the dark \
          theme, warm, grey or black. Each theme keeps its own. High contrast \
          sets its own paper over any of them.",
+        ),
         &paper,
     ));
     rows.append(&own_colors_row(ui, state, show_papers.clone()));
     rows.append(&setting_row(
-        "High contrast",
-        "Black ink on white paper, or white on black in the dark theme. \
+        tr("High contrast"),
+        tr(
+            "Black ink on white paper, or white on black in the dark theme. \
          Until you choose, Brevier follows your system's contrast setting.",
+        ),
         &high_contrast,
     ));
     rows.append(&setting_row(
-        "Images",
-        "Off means no decoding at all: after JavaScript is gone, the image \
+        tr("Images"),
+        tr(
+            "Off means no decoding at all: after JavaScript is gone, the image \
          decoder is the one serious attack surface left.",
+        ),
         &show_images,
     ));
     page.append(&rows);
     type_settings(ui, state, &page);
     printing_settings(ui, state, &page);
 
-    let kept = gtk::Label::builder().label("History").xalign(0.0).build();
+    let kept = gtk::Label::builder()
+        .label(tr("History"))
+        .xalign(0.0)
+        .build();
     kept.add_css_class("shelf-title");
     page.append(&kept);
 
@@ -1856,7 +1879,7 @@ fn settings_page(ui: &Ui, state: &Rc<RefCell<State>>) -> gtk::Box {
     // хотят раз в полгода, а панель шапки — для того, что нужно на каждой
     // странице. Сама страница истории на эту кнопку и показывает.
     let forget = gtk::Button::builder()
-        .label("Forget")
+        .label(tr("Forget"))
         .valign(gtk::Align::Center)
         .build();
     forget.add_css_class("destructive-action");
@@ -1865,24 +1888,30 @@ fn settings_page(ui: &Ui, state: &Rc<RefCell<State>>) -> gtk::Box {
         .build();
     history_rows.add_css_class("rich-list");
     history_rows.append(&setting_row(
-        "Keep a copy of every page you read",
-        "Each article you read is kept as a Markdown file — your copy, next to \
+        tr("Keep a copy of every page you read"),
+        tr(
+            "Each article you read is kept as a Markdown file — your copy, next to \
          the page in the history — so you can read it and search it even when \
          the site is gone. Off: new pages are not kept; what is there stays.",
+        ),
         &keep_copies,
     ));
     history_rows.append(&setting_row(
-        "Keep the copies as plain files",
-        "Plain .md files that other programs can open — Obsidian, desktop search, \
+        tr("Keep the copies as plain files"),
+        tr(
+            "Plain .md files that other programs can open — Obsidian, desktop search, \
          another reader — at about twice the space. Off: compressed .md.lz4, \
          which lz4 -d opens. Copies kept before stay as they are.",
+        ),
         &plain_copies,
     ));
     history_rows.append(&action_row(
-        "Forget everything you have read",
-        "The list at brevier:history goes away, the address bar stops \
+        tr("Forget everything you have read"),
+        tr(
+            "The list at brevier:history goes away, the address bar stops \
          suggesting those pages, and the copies of what you read are deleted. \
          Bookmarks and notes, with their copies, and open tabs stay.",
+        ),
         &forget,
     ));
     page.append(&history_rows);
@@ -1900,7 +1929,10 @@ fn settings_page(ui: &Ui, state: &Rc<RefCell<State>>) -> gtk::Box {
 /// всё включено: конспекту нужны заметки, но не адреса; чистовику —
 /// ни то ни другое.
 fn printing_settings(ui: &Ui, state: &Rc<RefCell<State>>, page: &gtk::Box) {
-    let title = gtk::Label::builder().label("Printing").xalign(0.0).build();
+    let title = gtk::Label::builder()
+        .label(tr("Printing"))
+        .xalign(0.0)
+        .build();
     title.add_css_class("shelf-title");
     page.append(&title);
     let rows = gtk::ListBox::builder()
@@ -1911,23 +1943,29 @@ fn printing_settings(ui: &Ui, state: &Rc<RefCell<State>>, page: &gtk::Box) {
     type Choice = (&'static str, &'static str, bool, fn(&mut Printing, bool));
     let choices: [Choice; 3] = [
         (
-            "Link addresses at the end",
-            "On paper there is nothing to click: a link gets a small number, \
+            tr("Link addresses at the end"),
+            tr(
+                "On paper there is nothing to click: a link gets a small number, \
              and its address is listed under the article.",
+            ),
             chosen.links,
             |print, on| print.links = on,
         ),
         (
-            "Your notes and highlights",
-            "Highlights stay where they are, and your notes follow the article \
+            tr("Your notes and highlights"),
+            tr(
+                "Highlights stay where they are, and your notes follow the article \
              in a section of their own.",
+            ),
             chosen.notes,
             |print, on| print.notes = on,
         ),
         (
-            "Address, date and page numbers",
-            "The first page names the address and the day, the others carry \
+            tr("Address, date and page numbers"),
+            tr(
+                "The first page names the address and the day, the others carry \
              the title, and every page is numbered at the bottom.",
+            ),
             chosen.running,
             |print, on| print.running = on,
         ),
@@ -1958,7 +1996,7 @@ fn developer_settings(ui: &Ui, state: &Rc<RefCell<State>>, page: &gtk::Box) {
         (borrowed.user_agent.clone(), borrowed.own_user_agent)
     };
     let title = gtk::Label::builder()
-        .label("For developers")
+        .label(tr("For developers"))
         .xalign(0.0)
         .build();
     title.add_css_class("shelf-title");
@@ -1977,7 +2015,7 @@ fn developer_settings(ui: &Ui, state: &Rc<RefCell<State>>, page: &gtk::Box) {
         .margin_bottom(8)
         .build();
     let warning = gtk::Label::builder()
-        .label(USER_AGENT_WARNING)
+        .label(tr(USER_AGENT_WARNING))
         .xalign(0.0)
         .wrap(true)
         .max_width_chars(52)
@@ -1994,9 +2032,11 @@ fn developer_settings(ui: &Ui, state: &Rc<RefCell<State>>, page: &gtk::Box) {
         .build();
     rows.add_css_class("rich-list");
     rows.append(&setting_row(
-        "Your own User-Agent",
-        "Brevier tells every site that it is Brevier. On, it sends the line \
+        tr("Your own User-Agent"),
+        tr(
+            "Brevier tells every site that it is Brevier. On, it sends the line \
          below instead.",
+        ),
         &switch,
     ));
     let more = gtk::Box::new(gtk::Orientation::Vertical, 0);
@@ -2058,7 +2098,7 @@ const USER_AGENT_WARNING: &str = brevier::fetch::READERS_AGENT_WARNING;
 /// набор при показе (`rezoom_current`), как ступень масштаба.
 fn type_settings(ui: &Ui, state: &Rc<RefCell<State>>, page: &gtk::Box) {
     let chosen = state.borrow().typography;
-    let title = gtk::Label::builder().label("Type").xalign(0.0).build();
+    let title = gtk::Label::builder().label(tr("Type")).xalign(0.0).build();
     title.add_css_class("shelf-title");
     page.append(&title);
 
@@ -2113,8 +2153,8 @@ fn type_settings(ui: &Ui, state: &Rc<RefCell<State>>, page: &gtk::Box) {
         .iter()
         .map(|style| {
             gtk::ToggleButton::builder()
-                .label(style.name)
-                .tooltip_text(style.note)
+                .label(style.label())
+                .tooltip_text(style.description())
                 .build()
         })
         .collect();
@@ -2138,11 +2178,11 @@ fn type_settings(ui: &Ui, state: &Rc<RefCell<State>>, page: &gtk::Box) {
         Rc::new(move |set: &Type| match set.style() {
             Some(index) => {
                 buttons[index].set_active(true);
-                described.set_label(outline::STYLES[index].note);
+                described.set_label(outline::STYLES[index].description());
             }
             None => {
                 buttons.iter().for_each(|button| button.set_active(false));
-                described.set_label("Your own, fine-tuned below.");
+                described.set_label(tr("Your own, fine-tuned below."));
             }
         })
     };
@@ -2161,7 +2201,7 @@ fn type_settings(ui: &Ui, state: &Rc<RefCell<State>>, page: &gtk::Box) {
             if !fits_on_screen(&ui, step * next.scale(), &next) {
                 notice(
                     &ui,
-                    "That would not fit on this screen; a shorter line length makes room",
+                    tr("That would not fit on this screen; a shorter line length makes room"),
                 );
                 return false;
             }
@@ -2275,37 +2315,45 @@ fn type_settings(ui: &Ui, state: &Rc<RefCell<State>>, page: &gtk::Box) {
         .build();
     rows.add_css_class("rich-list");
     rows.append(&setting_row(
-        "Typeface",
-        "Noto Sans comes with Brevier and looks the same everywhere. The \
+        tr("Typeface"),
+        tr(
+            "Noto Sans comes with Brevier and looks the same everywhere. The \
          others are whatever your system calls serif and sans.",
+        ),
         &face,
     ));
     rows.append(&setting_row(
-        "Size",
-        "Everything grows with it: headings, indents, code. Zoom stays \
+        tr("Size"),
+        tr(
+            "Everything grows with it: headings, indents, code. Zoom stays \
          on top, for this run only.",
+        ),
         &size,
     ));
     rows.append(&setting_row(
-        "Line length",
-        "Kept in ems, so a line holds the same number of letters at any size.",
+        tr("Line length"),
+        tr("Kept in ems, so a line holds the same number of letters at any size."),
         &measure,
     ));
     rows.append(&setting_row(
-        "Line spacing",
-        "In parts of the size.",
+        tr("Line spacing"),
+        tr("In parts of the size."),
         &leading,
     ));
     rows.append(&setting_row(
-        "Paragraph spacing",
-        "Space between paragraphs, in lines. Or none, the way books do it: \
+        tr("Paragraph spacing"),
+        tr(
+            "Space between paragraphs, in lines. Or none, the way books do it: \
          each new paragraph starts a little to the right instead.",
+        ),
         &spacing,
     ));
     rows.append(&setting_row(
-        "Justified text",
-        "Even right edges. Bearable only with hyphenation, which Brevier \
+        tr("Justified text"),
+        tr(
+            "Even right edges. Bearable only with hyphenation, which Brevier \
          does when the page names its language.",
+        ),
         &justify,
     ));
 
@@ -2314,15 +2362,17 @@ fn type_settings(ui: &Ui, state: &Rc<RefCell<State>>, page: &gtk::Box) {
         .build();
     ready.add_css_class("rich-list");
     ready.append(&setting_row(
-        "Style",
-        "Four ready-made looks; the sample below shows the one you pick. \
+        tr("Style"),
+        tr(
+            "Four ready-made looks; the sample below shows the one you pick. \
          Fine-tune any of them further down.",
+        ),
         &styles,
     ));
     // Тонкая настройка свёрнута, пока набор — один из готовых: пять выборов
     // подряд пугают того, кому хватит кнопки. Свой набор — развёрнута.
     let fine = gtk::Expander::builder()
-        .label("Fine-tune")
+        .label(tr("Fine-tune"))
         .expanded(chosen.style().is_none())
         .child(&rows)
         .margin_top(6)
@@ -2339,8 +2389,8 @@ fn type_settings(ui: &Ui, state: &Rc<RefCell<State>>, page: &gtk::Box) {
 fn fill_sample(buffer: &gtk::TextBuffer) {
     buffer.set_text("");
     let mut end = buffer.end_iter();
-    buffer.insert_with_tags_by_name(&mut end, "The type is yours\n", &["h3"]);
-    let [first, second] = SAMPLE;
+    buffer.insert_with_tags_by_name(&mut end, &format!("{}\n", tr("The type is yours")), &["h3"]);
+    let [first, second] = SAMPLE.map(tr);
     buffer.insert_with_tags_by_name(
         &mut end,
         &format!("{}\n", brevier::typeset::typeset(first, "en")),
@@ -2354,10 +2404,12 @@ fn fill_sample(buffer: &gtk::TextBuffer) {
 }
 
 const SAMPLE: [&str; 2] = [
-    "Choose the face, the size, the length of the line and the space between lines \
-     once, and every page you open is set the same way: a news site, a blog, the \
-     documentation of a library.",
-    "The site decides what to say; how it reads is up to you.",
+    marked(
+        "Choose the face, the size, the length of the line and the space between lines \
+         once, and every page you open is set the same way: a news site, a blog, the \
+         documentation of a library.",
+    ),
+    marked("The site decides what to say; how it reads is up to you."),
 ];
 
 /// Выбор из чисел с подписями.
@@ -2435,24 +2487,29 @@ fn own_colors_row(
             show_papers();
             match palette::own_notes() {
                 None => {
-                    note.set_text(&format!(
-                        "Your own colours, one per line, like “paper #1e1e2e”, under \
-                         [light] or [dark], in {shown_path}. Each section joins the \
-                         papers of its theme as “Your colours”; what you leave out \
-                         comes from the paper and the ink."
+                    note.set_text(&lang::fill(
+                        tr(
+                            "Your own colours, one per line, like “paper #1e1e2e”, under \
+                            [light] or [dark], in {path}. Each section joins the \
+                            papers of its theme as “Your colours”; what you leave out \
+                            comes from the paper and the ink.",
+                        ),
+                        &[("path", &shown_path)],
                     ));
-                    button.set_label("Create the file");
+                    button.set_label(tr("Create the file"));
                     button.set_visible(true);
                 }
                 Some(notes) => {
-                    let mut text =
-                        format!("From {shown_path}. Brevier reads it again whenever you save it.");
+                    let mut text = lang::fill(
+                        tr("From {path}. Brevier reads it again whenever you save it."),
+                        &[("path", &shown_path)],
+                    );
                     for line in notes {
                         text.push_str("\n• ");
                         text.push_str(&line);
                     }
                     note.set_text(&text);
-                    button.set_label("Show the file");
+                    button.set_label(tr("Show the file"));
                     // Оболочка Windows отдаёт наружу только то, что Brevier
                     // показывает сам (`shell_open`), — папку ей не дать.
                     button.set_visible(cfg!(not(windows)));
@@ -2492,7 +2549,7 @@ fn own_colors_row(
     text.set_hexpand(true);
     text.append(
         &gtk::Label::builder()
-            .label("Your colours")
+            .label(tr("Your colours"))
             .xalign(0.0)
             .build(),
     );
@@ -2650,7 +2707,7 @@ fn keyboard(ui: &Ui, state: &Rc<RefCell<State>>, app: &Application) {
             });
             match target {
                 Some(address) => new_tab(&ui, &state, Some(address)),
-                None => notice(&ui, "Only a web page can be checked"),
+                None => notice(&ui, tr("Only a web page can be checked")),
             }
         });
     }
@@ -2687,9 +2744,9 @@ fn keyboard(ui: &Ui, state: &Rc<RefCell<State>>, app: &Application) {
             notice(
                 &ui,
                 if now {
-                    "Notes are shown beside the text"
+                    tr("Notes are shown beside the text")
                 } else {
-                    "Notes are hidden; the highlights stay"
+                    tr("Notes are hidden; the highlights stay")
                 },
             );
         });
@@ -2723,19 +2780,28 @@ fn keyboard(ui: &Ui, state: &Rc<RefCell<State>>, app: &Application) {
     // в меню — поиск по прочитанному, а копии — ссылками в тех двух списках.
     // Между ними — заметки (#42): показать рядом с текстом и выгрузить.
     let page = gio::Menu::new();
-    page.append(Some("Reload"), Some("app.reload"));
-    page.append(Some("Print…"), Some("app.print"));
-    page.append(Some("Check this page"), Some("app.check"));
+    page.append(Some(tr("Reload")), Some("app.reload"));
+    page.append(Some(tr("Print…")), Some("app.print"));
+    page.append(Some(tr("Check this page")), Some("app.check"));
     let noting = gio::Menu::new();
-    noting.append(Some("Show notes beside the text"), Some("app.show-notes"));
-    noting.append(Some("Export this page's notes…"), Some("app.export-notes"));
-    noting.append(Some("Export all notes…"), Some("app.export-all-notes"));
+    noting.append(
+        Some(tr("Show notes beside the text")),
+        Some("app.show-notes"),
+    );
+    noting.append(
+        Some(tr("Export this page's notes…")),
+        Some("app.export-notes"),
+    );
+    noting.append(Some(tr("Export all notes…")), Some("app.export-all-notes"));
     let places = gio::Menu::new();
-    places.append(Some("Settings"), Some("app.settings"));
-    places.append(Some("History"), Some("app.history"));
-    places.append(Some("Bookmarks"), Some("app.bookmarks"));
-    places.append(Some("Your notes"), Some("app.notes"));
-    places.append(Some("Search what you've read"), Some("app.search-archive"));
+    places.append(Some(tr("Settings")), Some("app.settings"));
+    places.append(Some(tr("History")), Some("app.history"));
+    places.append(Some(tr("Bookmarks")), Some("app.bookmarks"));
+    places.append(Some(tr("Your notes")), Some("app.notes"));
+    places.append(
+        Some(tr("Search what you've read")),
+        Some("app.search-archive"),
+    );
     let menu = gio::Menu::new();
     menu.append_section(None, &page);
     menu.append_section(None, &noting);
@@ -2761,7 +2827,7 @@ fn keyboard(ui: &Ui, state: &Rc<RefCell<State>>, app: &Application) {
             let target = current_target(&ui, &state);
             match target {
                 Some(target) if !open_in_system_browser(&target) => {
-                    notice(&ui, "No other browser is registered for links");
+                    notice(&ui, tr("No other browser is registered for links"));
                 }
                 _ => {}
             }
@@ -2884,7 +2950,7 @@ fn add_tab(ui: &Ui, state: &Rc<RefCell<State>>, address: Option<Address>, histor
     scroller.add_css_class("page");
 
     let label = gtk::Label::builder()
-        .label("New tab")
+        .label(tr("New tab"))
         .ellipsize(pango::EllipsizeMode::End)
         .width_chars(TAB_LABEL as i32)
         .max_width_chars(TAB_LABEL as i32)
@@ -3099,13 +3165,13 @@ fn add_tab(ui: &Ui, state: &Rc<RefCell<State>>, address: Option<Address>, histor
         }
     });
     let extra = gio::Menu::new();
-    extra.append(Some("Highlight"), Some("note.mark"));
-    extra.append(Some("Note…"), Some("note.write"));
+    extra.append(Some(tr("Highlight")), Some("note.mark"));
+    extra.append(Some(tr("Note…")), Some("note.write"));
     // Печать — и из меню правой кнопки: в браузере она там же; с выделением —
     // и только его.
     let printing = gio::Menu::new();
-    printing.append(Some("Print…"), Some("app.print"));
-    printing.append(Some("Print selection…"), Some("note.print-selection"));
+    printing.append(Some(tr("Print…")), Some("app.print"));
+    printing.append(Some(tr("Print selection…")), Some("note.print-selection"));
     extra.append_section(None, &printing);
     view.set_extra_menu(Some(&extra));
 
@@ -3486,7 +3552,12 @@ fn current(ui: &Ui, state: &Rc<RefCell<State>>) -> Option<gtk::TextView> {
 /// Большая страница едет секунды, и неподвижная надпись всё это время
 /// выглядит как зависшая программа.
 fn show_loading(view: &gtk::TextView, dots: usize) {
-    show_message(view, &format!("Loading{}", ".".repeat(dots)), "", &[]);
+    show_message(
+        view,
+        &format!("{}{}", tr("Loading"), ".".repeat(dots)),
+        "",
+        &[],
+    );
 }
 
 /// Заводить часы на время загрузки. Останавливаются сами: вкладку закрыли,
@@ -3580,9 +3651,9 @@ fn keep_page(ui: &Ui, state: &Rc<RefCell<State>>) {
     notice(
         ui,
         if kept {
-            "Kept — the list is at brevier:bookmarks"
+            tr("Kept — the list is at brevier:bookmarks")
         } else {
-            "Taken off the bookmarks"
+            tr("Taken off the bookmarks")
         },
     );
 }
@@ -3623,13 +3694,13 @@ fn show_star(ui: &Ui, kept: bool) {
 /// Забыть всё прочитанное — с вопросом, потому что назад это не отыграть.
 fn forget_everything(ui: &Ui, state: &Rc<RefCell<State>>) {
     let dialog = gtk::AlertDialog::builder()
-        .message("Forget everything you have read?")
+        .message(tr("Forget everything you have read?"))
         .detail(
             "The list of pages goes away, the address bar stops suggesting them, \
              and the copies of what you read are deleted. Bookmarks and notes, \
              with their copies, and open tabs stay.",
         )
-        .buttons(["Cancel", "Forget"])
+        .buttons([tr("Cancel"), tr("Forget")])
         .cancel_button(0)
         .default_button(0)
         .modal(true)
@@ -3673,7 +3744,7 @@ fn forget_everything(ui: &Ui, state: &Rc<RefCell<State>>) {
         for (id, view) in starts {
             show_intro(&ui, &state, id, &view);
         }
-        notice(&ui, "The list of pages you have read is empty now");
+        notice(&ui, tr("The list of pages you have read is empty now"));
     });
 }
 
@@ -4007,7 +4078,7 @@ fn mark_insecure(ui: &Ui, address: &str) {
     ui.entry
         .set_primary_icon_name(insecure.then_some(INSECURE_ICON));
     ui.entry
-        .set_primary_icon_tooltip_text(insecure.then_some(INSECURE));
+        .set_primary_icon_tooltip_text(insecure.then_some(tr(INSECURE)));
     ui.entry.set_primary_icon_activatable(false);
     ui.entry.set_primary_icon_sensitive(false);
 }
@@ -4107,7 +4178,7 @@ fn show_start(ui: &Ui, state: &Rc<RefCell<State>>, id: u64) {
         tab.shots.clear();
         tab.site.clear();
         tab.feeds.clear();
-        tab.label.set_text("New tab");
+        tab.label.set_text(tr("New tab"));
         tab.label.set_tooltip_text(None);
         tab.view.clone()
     };
@@ -4172,7 +4243,7 @@ fn open_with(
             // Корешок вкладки не мигает точками намеренно: ширина строки в нём
             // меняла бы ширину самой вкладки, и полоса корешков дёргалась бы
             // раз в секунду.
-            tab.label.set_text(&clip("Loading…", TAB_LABEL));
+            tab.label.set_text(&clip(tr("Loading…"), TAB_LABEL));
         }
         (tab.generation, cached)
     };
@@ -4286,7 +4357,7 @@ fn open_with(
                 if let Some(tab) = state.borrow_mut().find(id) {
                     tab.loading = false;
                 }
-                show_message(&view, "The load fell through", "", &[]);
+                show_message(&view, tr("The load fell through"), "", &[]);
             }
         }
     });
@@ -4318,10 +4389,10 @@ fn show_document(
     // Список ссылок показываем как есть, но говорим, что это он: читатель
     // пришёл на главную блога не читать, а выбирать.
     if document.kind == brevier::Kind::Listing {
-        notice(ui, LISTING);
+        notice(ui, tr(LISTING));
     } else if document.served {
         // Сайт отдал markdown сам — извлечения не было, текст точный.
-        notice(ui, SERVED_MARKDOWN);
+        notice(ui, tr(SERVED_MARKDOWN));
     }
     let mut borrowed = state.borrow_mut();
     // В историю идёт то, что открылось, и адрес итоговый — после редиректов.
@@ -4486,9 +4557,9 @@ fn sync(ui: &Ui, state: &Rc<RefCell<State>>, index: Option<usize>) {
     // теперь ведёт, говорит подсказка. Погасшая (вкладка открыта снаружи)
     // на начальную не ведёт и так не подписывается.
     ui.back.set_tooltip_text(Some(if can_back && back_home {
-        "Back to the start page (Alt+←)"
+        tr("Back to the start page (Alt+←)")
     } else {
-        "Back (Alt+←)"
+        tr("Back (Alt+←)")
     }));
     ui.forward.set_sensitive(can_forward);
 
@@ -4503,7 +4574,7 @@ fn sync(ui: &Ui, state: &Rc<RefCell<State>>, index: Option<usize>) {
     ui.window.set_title(Some(&if address.is_empty() {
         "Brevier".to_owned()
     } else {
-        format!("{title} — Brevier")
+        lang::fill(tr("{title} — Brevier"), &[("title", &title)])
     }));
 
     let (total, theme) = {
@@ -5236,7 +5307,9 @@ fn zoom_by(ui: &Ui, state: &Rc<RefCell<State>>, step: i32) {
         // Мера в кеглях: строка покороче освобождает место следующей ступени.
         notice(
             ui,
-            "That step would not fit on this screen; a shorter line length in Settings makes room",
+            tr(
+                "That step would not fit on this screen; a shorter line length in Settings makes room",
+            ),
         );
         return;
     }
@@ -6050,7 +6123,7 @@ fn message_button(label: &str) -> gtk::Button {
 /// её, решает ядро (`Failure::offer_browser`): при любом отказе, кроме
 /// адреса, который не разобрался, — там отдавать браузеру нечего.
 fn browser_button(target: &str) -> gtk::Button {
-    let button = message_button("Open in your browser");
+    let button = message_button(tr("Open in your browser"));
     let target = target.to_owned();
     button.connect_clicked(move |_| {
         open_in_system_browser(&target);
@@ -6072,7 +6145,7 @@ fn show_intro(ui: &Ui, state: &Rc<RefCell<State>>, id: u64, view: &gtk::TextView
         served: false,
         site: Vec::new(),
         feeds: Vec::new(),
-        lang: Some(brevier::intro::LANG.to_owned()),
+        lang: Some(brevier::intro::lang().to_owned()),
         next: None,
         archived: None,
     };
@@ -6849,7 +6922,7 @@ fn fill_contents(
     let project: Vec<&Entry> = entries.iter().chain(here).collect();
 
     if !project.is_empty() {
-        list.append(&group("In this repository"));
+        list.append(&group(tr("In this repository")));
         shelf.push(Row::Header);
     }
     for entry in &project {
@@ -6862,7 +6935,7 @@ fn fill_contents(
     // Заметки (#39) — выше оглавления: оно бывает длинным, и под ним они
     // терялись бы. Цитата — краской, приписанное — приглушённо под ней.
     if !noted.is_empty() {
-        list.append(&group("Your notes"));
+        list.append(&group(tr("Your notes")));
         shelf.push(Row::Header);
     }
     for note in noted {
@@ -6870,7 +6943,7 @@ fn fill_contents(
         label.set_margin_start(8);
         if note.place.is_none() {
             label.add_css_class("dim-label");
-            label.set_tooltip_text(Some("No longer on the page"));
+            label.set_tooltip_text(Some(tr("No longer on the page")));
         }
         let column = gtk::Box::new(gtk::Orientation::Vertical, 0);
         column.set_hexpand(true);
@@ -6923,7 +6996,7 @@ fn fill_contents(
         shelf.push(Row::Note(note.id, note.place.map(|(from, _)| from)));
     }
     if (!project.is_empty() || !noted.is_empty()) && !marks.is_empty() {
-        list.append(&group("On this page"));
+        list.append(&group(tr("On this page")));
         shelf.push(Row::Header);
     }
 
@@ -6967,7 +7040,7 @@ fn fill_contents(
     // оглавления потому, что оглавление — про то, что читают сейчас,
     // а меню — про то, куда пойти потом.
     if !site.is_empty() {
-        list.append(&group("On this site"));
+        list.append(&group(tr("On this site")));
         shelf.push(Row::Header);
     }
     for entry in site {
@@ -6984,9 +7057,9 @@ fn fill_contents(
 /// Подпись группы лент: так она и сказана в роадмапе — «This site has a feed».
 fn feed_group(count: usize) -> &'static str {
     if count == 1 {
-        "This site has a feed"
+        tr("This site has a feed")
     } else {
-        "This site has feeds"
+        tr("This site has feeds")
     }
 }
 
@@ -7018,7 +7091,7 @@ fn site_rows(site: &[brevier::Link]) -> Vec<Entry> {
 /// ссылку на себя же незачем.
 fn directory_row(address: &Address) -> Option<Entry> {
     brevier::repo::directory_of(address).map(|address| Entry {
-        title: "Files in this directory".to_owned(),
+        title: tr("Files in this directory").to_owned(),
         address,
     })
 }
@@ -7359,7 +7432,7 @@ fn load_shot(ui: &Ui, state: &Rc<RefCell<State>>, id: u64, shot: &Shot) {
         && let Some(frame) = shot.slot.frame()
     {
         let waiting = gtk::Label::builder()
-            .label("loading the image…")
+            .label(tr("loading the image…"))
             .wrap(true)
             .max_width_chars(CAPTION_CHARS)
             .build();
@@ -7462,7 +7535,7 @@ fn load_shot(ui: &Ui, state: &Rc<RefCell<State>>, id: u64, shot: &Shot) {
             }
             Err(_) => {
                 shot.busy.set(false);
-                place_shot(&ui, &state, id, &shot, Some("The load fell through"));
+                place_shot(&ui, &state, id, &shot, Some(tr("The load fell through")));
             }
         }
     });
@@ -7622,18 +7695,18 @@ fn picture_menu(
     }
     actions.add_action(&save);
     let model = gio::Menu::new();
-    model.append(Some("Save image…"), Some("picture.save"));
+    model.append(Some(tr("Save image…")), Some("picture.save"));
     if let Source::Web(url) = source {
         let open = gio::SimpleAction::new("open", None);
         let ui = ui.clone();
         let url = url.clone();
         open.connect_activate(move |_, _| {
             if !open_in_system_browser(&url) {
-                notice(&ui, "No other browser is registered for links");
+                notice(&ui, tr("No other browser is registered for links"));
             }
         });
         actions.add_action(&open);
-        model.append(Some("Open in your browser"), Some("picture.open"));
+        model.append(Some(tr("Open in your browser")), Some("picture.open"));
     }
     picture.insert_action_group("picture", Some(&actions));
 
@@ -7668,16 +7741,22 @@ fn ask_where_to_save_picture(ui: &Ui, state: &Rc<RefCell<State>>, id: u64, sourc
         let bytes = match off_main(move || save::picture(&wanted, held, UserAgent::Honest)).await {
             Ok(Ok(bytes)) => bytes,
             Ok(Err(error)) => {
-                notice(&ui, &format!("Not saved: {}", describe(&error).headline));
+                notice(
+                    &ui,
+                    &lang::fill(
+                        tr("Not saved: {why}"),
+                        &[("why", describe(&error).headline)],
+                    ),
+                );
                 return;
             }
             Err(_) => {
-                notice(&ui, "Not saved: the load was interrupted");
+                notice(&ui, tr("Not saved: the load was interrupted"));
                 return;
             }
         };
         let chooser = gtk::FileDialog::builder()
-            .title("Save image")
+            .title(tr("Save image"))
             .initial_name(save::picture_name(&source, &bytes))
             .modal(true)
             .build();
@@ -7692,9 +7771,9 @@ fn ask_where_to_save_picture(ui: &Ui, state: &Rc<RefCell<State>>, id: u64, sourc
                         .file_name()
                         .map(|name| name.to_string_lossy().into_owned())
                         .unwrap_or_else(|| path.display().to_string());
-                    notice(&ui, &format!("Saved as {name}"));
+                    notice(&ui, &lang::fill(tr("Saved as {name}"), &[("name", &name)]));
                 }
-                Err(_) => notice(&ui, "Not saved: the write was interrupted"),
+                Err(_) => notice(&ui, tr("Not saved: the write was interrupted")),
             }
         });
     });
@@ -7716,7 +7795,7 @@ fn fill(frame: &gtk::Box, child: &impl IsA<gtk::Widget>) {
 /// Читатель волен переименовать, и расширение из диалога старше нашего.
 fn ask_where_to_save(ui: &Ui, state: &Rc<RefCell<State>>) {
     let Some(mut document) = current_document(ui, state) else {
-        notice(ui, "Nothing to save yet");
+        notice(ui, tr("Nothing to save yet"));
         return;
     };
     // Заметки едут в файл вместе со статьёй (#39): в конце, своим разделом,
@@ -7729,7 +7808,7 @@ fn ask_where_to_save(ui: &Ui, state: &Rc<RefCell<State>>) {
     };
 
     let chooser = gtk::FileDialog::builder()
-        .title("Save article")
+        .title(tr("Save article"))
         .initial_name(save::suggested_name(&document))
         .modal(true)
         .build();
@@ -7752,7 +7831,7 @@ fn ask_where_to_save(ui: &Ui, state: &Rc<RefCell<State>>) {
 /// Картинки для архива качаются здесь же, поэтому работа уходит в отдельный
 /// поток: десяток иллюстраций — это десяток сетевых запросов.
 fn save_to(ui: &Ui, path: std::path::PathBuf, document: Document, attached: Vec<save::Attached>) {
-    notice(ui, "Saving…");
+    notice(ui, tr("Saving…"));
     let ui = ui.clone();
 
     glib::spawn_future_local(async move {
@@ -7767,20 +7846,29 @@ fn save_to(ui: &Ui, path: std::path::PathBuf, document: Document, attached: Vec<
                     .file_name()
                     .map(|name| name.to_string_lossy().into_owned())
                     .unwrap_or_else(|| saved.path.display().to_string());
-                let mut said = format!("Saved as {name}");
+                let mut said = lang::fill(tr("Saved as {name}"), &[("name", &name)]);
                 if saved.images > 0 {
-                    said.push_str(&format!(" · {}", count(saved.images, "image", "images")));
+                    said.push_str(" · ");
+                    said.push_str(&trn("{n} image", "{n} images", saved.images as u64));
                 }
                 if saved.missed > 0 {
-                    said.push_str(&format!(
-                        " · {} could not be fetched",
-                        count(saved.missed, "image", "images")
+                    said.push_str(" · ");
+                    said.push_str(&trn(
+                        "{n} image could not be fetched",
+                        "{n} images could not be fetched",
+                        saved.missed as u64,
                     ));
                 }
                 notice(&ui, &said);
             }
-            Ok(Err(error)) => notice(&ui, &format!("Not saved: {}", describe(&error).headline)),
-            Err(_) => notice(&ui, "Not saved: the write was interrupted"),
+            Ok(Err(error)) => notice(
+                &ui,
+                &lang::fill(
+                    tr("Not saved: {why}"),
+                    &[("why", describe(&error).headline)],
+                ),
+            ),
+            Err(_) => notice(&ui, tr("Not saved: the write was interrupted")),
         }
     });
 }
@@ -7838,11 +7926,11 @@ fn print_current(ui: &Ui, state: &Rc<RefCell<State>>, only_selection: bool) {
         }
     };
     let Some((job, wanted)) = gathered else {
-        notice(ui, "Nothing to print yet");
+        notice(ui, tr("Nothing to print yet"));
         return;
     };
     if !wanted.is_empty() {
-        notice(ui, "Getting the pictures ready for paper…");
+        notice(ui, tr("Getting the pictures ready for paper…"));
     }
     let (address, measure, typography, high) = (
         job.document.address.clone(),
@@ -7936,24 +8024,22 @@ fn run_print(
             }
             gtk::PrintOperationResult::Error => {
                 let why = operation.error().map_or_else(
-                    || "the printer refused".to_owned(),
+                    || tr("the printer refused").to_owned(),
                     |error| error.to_string(),
                 );
-                notice(&ui, &format!("Not printed: {why}"));
+                notice(
+                    &ui,
+                    &lang::fill(tr("Not printed: {why}"), &[("why", &why.to_string())]),
+                );
             }
             _ => {}
         });
     }
     if let Err(error) = operation.run(gtk::PrintOperationAction::PrintDialog, Some(&ui.window)) {
-        notice(ui, &format!("Not printed: {error}"));
-    }
-}
-
-fn count(how_many: usize, one: &str, many: &str) -> String {
-    if how_many == 1 {
-        format!("{how_many} {one}")
-    } else {
-        format!("{how_many} {many}")
+        notice(
+            ui,
+            &lang::fill(tr("Not printed: {why}"), &[("why", &error.to_string())]),
+        );
     }
 }
 
@@ -8040,11 +8126,17 @@ fn leave_page(state: &Rc<RefCell<State>>, id: u64) {
 /// Предложение, а не прыжок: открыть страницу заново бывает и намеренно.
 fn offer_continue(ui: &Ui, state: &Rc<RefCell<State>>, id: u64, at: usize, share: u32) {
     state.borrow_mut().offered = Some((id, at));
-    ui.offer.set_label(&format!("Continue from {share}%"));
+    ui.offer.set_label(&lang::fill(
+        tr("Continue from {share}%"),
+        &[("share", &share.to_string())],
+    ));
     ui.offer.set_visible(true);
-    notice(ui, "You have read part of this page before.");
+    notice(ui, tr("You have read part of this page before."));
     let button = ui.offer.clone();
-    let label = format!("Continue from {share}%");
+    let label = lang::fill(
+        tr("Continue from {share}%"),
+        &[("share", &share.to_string())],
+    );
     // Минута: решить, продолжать или перечитать, читатель вправе не сразу.
     // Раньше предложение уходит само — с уходом со страницы или по нажатию.
     glib::timeout_add_local_once(OFFER_FOR, move || {
@@ -8447,10 +8539,10 @@ fn answer_card(ui: &Ui, state: &Rc<RefCell<State>>, id: u64, ask: Ask) {
         Ask::Remove(note) => {
             state.borrow_mut().notes.remove(note);
             after_notes(ui, state, id);
-            notice(ui, "Note removed");
+            notice(ui, tr("Note removed"));
         }
         Ask::Attach(_, bytes) if bytes.is_empty() => {
-            notice(ui, "There is no picture to paste");
+            notice(ui, tr("There is no picture to paste"));
         }
         Ask::Attach(note, bytes) => attach_picture(ui, state, id, note, bytes),
         Ask::AttachFile(note, path) => attach_file(ui, state, id, note, path),
@@ -8458,7 +8550,7 @@ fn answer_card(ui: &Ui, state: &Rc<RefCell<State>>, id: u64, ask: Ask) {
         Ask::Detach(note, name) => {
             state.borrow_mut().notes.detach(note, &name);
             after_notes(ui, state, id);
-            notice(ui, "Picture removed");
+            notice(ui, tr("Picture removed"));
         }
         Ask::Show(path) => show_picture(ui, state, &path),
     }
@@ -8484,7 +8576,7 @@ fn attach_picture(ui: &Ui, state: &Rc<RefCell<State>>, id: u64, note: u64, bytes
         match kept {
             Ok(_) => {
                 after_notes(&ui, &state, id);
-                notice(&ui, "Picture added to the note");
+                notice(&ui, tr("Picture added to the note"));
             }
             Err(unkept) => notice(&ui, unkept.headline()),
         }
@@ -8515,7 +8607,7 @@ fn attach_file(ui: &Ui, state: &Rc<RefCell<State>>, id: u64, note: u64, path: st
 /// Выбрать картинку к заметке диалогом.
 fn pick_picture(ui: &Ui, state: &Rc<RefCell<State>>, id: u64, note: u64) {
     let filter = gtk::FileFilter::new();
-    filter.set_name(Some("Pictures"));
+    filter.set_name(Some(tr("Pictures")));
     for kind in ["image/png", "image/jpeg", "image/gif", "image/webp"] {
         filter.add_mime_type(kind);
     }
@@ -8525,7 +8617,7 @@ fn pick_picture(ui: &Ui, state: &Rc<RefCell<State>>, id: u64, note: u64) {
     let filters = gio::ListStore::new::<gtk::FileFilter>();
     filters.append(&filter);
     let chooser = gtk::FileDialog::builder()
-        .title("Add a picture to the note")
+        .title(tr("Add a picture to the note"))
         .filters(&filters)
         .default_filter(&filter)
         .modal(true)
@@ -8544,7 +8636,7 @@ fn pick_picture(ui: &Ui, state: &Rc<RefCell<State>>, id: u64, note: u64) {
 fn show_picture(ui: &Ui, state: &Rc<RefCell<State>>, path: &std::path::Path) {
     let (width, height) = (ui.window.width().max(400), ui.window.height().max(300));
     let window = gtk::Window::builder()
-        .title("Your picture")
+        .title(tr("Your picture"))
         .transient_for(&ui.window)
         .modal(true)
         .default_width(width * 4 / 5)
@@ -8636,9 +8728,9 @@ fn export_notes(ui: &Ui, state: &Rc<RefCell<State>>, all: bool) {
         notice(
             ui,
             if all {
-                "No notes yet"
+                tr("No notes yet")
             } else {
-                "No notes on this page"
+                tr("No notes on this page")
             },
         );
         return;
@@ -8653,9 +8745,9 @@ fn export_notes(ui: &Ui, state: &Rc<RefCell<State>>, all: bool) {
     };
     let chooser = gtk::FileDialog::builder()
         .title(if all {
-            "Export all notes"
+            tr("Export all notes")
         } else {
-            "Export the notes"
+            tr("Export the notes")
         })
         .initial_name(name)
         .modal(true)
@@ -8665,7 +8757,7 @@ fn export_notes(ui: &Ui, state: &Rc<RefCell<State>>, all: bool) {
         let Some(path) = answer.ok().and_then(|file| file.path()) else {
             return;
         };
-        notice(&ui2, "Exporting…");
+        notice(&ui2, tr("Exporting…"));
         let ui = ui2.clone();
         let addresses = addresses.clone();
         glib::spawn_future_local(async move {
@@ -8688,19 +8780,23 @@ fn export_notes(ui: &Ui, state: &Rc<RefCell<State>>, all: bool) {
                         .file_name()
                         .map(|name| name.to_string_lossy().into_owned())
                         .unwrap_or_default();
-                    let mut said = format!("Notes exported as {name}");
+                    let mut said = lang::fill(tr("Notes exported as {name}"), &[("name", &name)]);
                     if saved.images > 0 {
-                        said.push_str(&format!(
-                            " · {}",
-                            count(saved.images, "picture", "pictures")
-                        ));
+                        said.push_str(" · ");
+                        said.push_str(&trn("{n} picture", "{n} pictures", saved.images as u64));
                     }
                     notice(&ui, &said);
                 }
                 Ok(Err(error)) => {
-                    notice(&ui, &format!("Not exported: {}", describe(&error).headline));
+                    notice(
+                        &ui,
+                        &lang::fill(
+                            tr("Not exported: {why}"),
+                            &[("why", describe(&error).headline)],
+                        ),
+                    );
                 }
-                Err(_) => notice(&ui, "Not exported: the write was interrupted"),
+                Err(_) => notice(&ui, tr("Not exported: the write was interrupted")),
             }
         });
     });
@@ -8750,7 +8846,7 @@ fn mark_selection(ui: &Ui, state: &Rc<RefCell<State>>, id: u64, write: bool) {
         })
     };
     let Some((address, title)) = page else {
-        notice(ui, "Notes are kept for articles");
+        notice(ui, tr("Notes are kept for articles"));
         return;
     };
     let (start, end) = buffer.bounds();
@@ -8797,16 +8893,16 @@ fn mark_selection(ui: &Ui, state: &Rc<RefCell<State>>, id: u64, write: bool) {
             notice(
                 &ui,
                 if words.trim().is_empty() {
-                    "Highlighted · it is on the shelf"
+                    tr("Highlighted · it is on the shelf")
                 } else {
-                    "Note kept · it is on the shelf"
+                    tr("Note kept · it is on the shelf")
                 },
             );
         }
     };
     if write {
         let place = range_rect(&view, to);
-        ask_note_text(view.upcast_ref(), place, "", "Note", keep);
+        ask_note_text(view.upcast_ref(), place, "", tr("Note"), keep);
     } else {
         keep(String::new());
     }
@@ -8859,8 +8955,8 @@ fn ask_note_text(
     // Ширина — явно: без горизонтальной прокрутки `min_content_width`
     // не действует, и поле сжималось до пары слов.
     scroller.set_size_request(320, -1);
-    let cancel = gtk::Button::with_label("Cancel");
-    let keep = gtk::Button::with_label("Keep");
+    let cancel = gtk::Button::with_label(tr("Cancel"));
+    let keep = gtk::Button::with_label(tr("Keep"));
     keep.add_css_class("suggested-action");
     keep.set_tooltip_text(Some("Ctrl+Enter"));
     let buttons = gtk::Box::new(gtk::Orientation::Horizontal, 6);
@@ -8944,7 +9040,7 @@ fn note_menu(
         found.text.clone()
     };
     if found.place.is_none() {
-        said = format!("No longer on the page: {said}");
+        said = lang::fill(tr("No longer on the page: {note}"), &[("note", &said)]);
     }
     let caption = gtk::Label::builder()
         .label(&said)
@@ -8968,12 +9064,12 @@ fn note_menu(
         button
     };
     let edit = item(if found.text.is_empty() {
-        "Add a note…"
+        tr("Add a note…")
     } else {
-        "Edit the note…"
+        tr("Edit the note…")
     });
-    let picture = item("Add a picture…");
-    let remove = item("Remove");
+    let picture = item(tr("Add a picture…"));
+    let remove = item(tr("Remove"));
     popover.set_child(Some(&column));
     {
         let ui = ui.clone();
@@ -8995,9 +9091,9 @@ fn note_menu(
             let ui = ui.clone();
             let state = state.clone();
             let title = if words.is_empty() {
-                "Note"
+                tr("Note")
             } else {
-                "Edit the note"
+                tr("Edit the note")
             };
             ask_note_text(&parent, place, &words, title, move |words| {
                 state.borrow_mut().notes.edit(note, &words);
@@ -9013,7 +9109,7 @@ fn note_menu(
             popover.popdown();
             state.borrow_mut().notes.remove(note);
             after_notes(&ui, &state, id);
-            notice(&ui, "Note removed");
+            notice(&ui, tr("Note removed"));
         });
     }
     popover.connect_closed(|popover| {
@@ -9070,7 +9166,7 @@ fn find(ui: &Ui, state: &Rc<RefCell<State>>, needle: &str, restart: bool) {
     let empty = state.borrow().search.hits.is_empty();
     if empty && !needle.is_empty() {
         ui.needle.add_css_class("error");
-        ui.tally.set_text("no matches");
+        ui.tally.set_text(tr("no matches"));
     } else {
         ui.needle.remove_css_class("error");
         ui.tally.set_text("");
@@ -9115,7 +9211,10 @@ fn show_hit(ui: &Ui, state: &Rc<RefCell<State>>, view: &gtk::TextView) {
     };
     let Some(hit) = hit else { return };
 
-    ui.tally.set_text(&format!("{} of {total}", at + 1));
+    ui.tally.set_text(&lang::fill(
+        tr("{at} of {total}"),
+        &[("at", &(at + 1).to_string()), ("total", &total.to_string())],
+    ));
     let hits = state.borrow().search.hits.clone();
     let tables = current_tables(ui, state);
     mark_cells(&tables, &hits, Some(hit));

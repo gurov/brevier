@@ -13,6 +13,8 @@
 //! отвечает, в этой странице не сказано, и отступов нет. Двадцать постов
 //! на страницу, дальше — `rel="next"`, и пробел в конце листает дальше.
 
+use crate::lang::{tr, trn};
+
 use dom_query::{Document, NodeRef};
 use url::Url;
 
@@ -113,7 +115,7 @@ fn thread(root: &NodeRef, posts: &[NodeRef], base: &Url) -> Page {
         .map(|link| squeeze(&link.text()))
         .filter(|title| !title.is_empty())
         .or_else(|| title_of(root))
-        .unwrap_or_else(|| "Discussion".to_owned());
+        .unwrap_or_else(|| tr("Discussion").to_owned());
     // Адрес темы — ссылка заголовка; пост в ней — номером через косую.
     let topic_url = topic
         .and_then(|link| link.attr("href"))
@@ -187,7 +189,7 @@ fn topics(root: &NodeRef, base: &Url) -> Option<Page> {
     if rows.is_empty() {
         return None;
     }
-    let title = title_of(root).unwrap_or_else(|| "Discussions".to_owned());
+    let title = title_of(root).unwrap_or_else(|| tr("Discussions").to_owned());
     let mut out = format!("# {}\n\n", heading(&title));
     for row in &rows {
         let Some(link) = first(row, "a.raw-topic-link") else {
@@ -212,10 +214,10 @@ fn topics(root: &NodeRef, base: &Url) -> Option<Page> {
             .map(|node| squeeze(&node.text()))
             .filter(|count| !count.is_empty() && count.chars().all(|c| c.is_ascii_digit()))
         {
-            meta.push(match replies.as_str() {
-                "0" => "no replies yet".to_owned(),
-                "1" => "1 reply".to_owned(),
-                count => format!("{count} replies"),
+            meta.push(match replies.parse::<u64>() {
+                Ok(0) => tr("no replies yet").to_owned(),
+                Ok(count) => trn("{n} reply", "{n} replies", count),
+                Err(_) => replies,
             });
         }
         if !meta.is_empty() {

@@ -396,7 +396,7 @@ class MainActivity : Activity(), ArticleHost {
             imeOptions = EditorInfo.IME_ACTION_GO or EditorInfo.IME_FLAG_NO_EXTRACT_UI
             // Сначала — что поиск есть (#50); поисковик назовёт строка
             // подсказки: «Search DuckDuckGo or type an address» сюда не влезает.
-            hint = "Search or type an address"
+            hint = tr("Search or type an address")
             typeface = fonts.regular
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
             setSelectAllOnFocus(true)
@@ -444,12 +444,12 @@ class MainActivity : Activity(), ArticleHost {
         insecure = ImageView(this).apply {
             setImageResource(R.drawable.ic_insecure)
             visibility = View.GONE
-            contentDescription = INSECURE
-            tooltip(INSECURE)
-            setOnClickListener { notice(INSECURE) }
+            contentDescription = tr(INSECURE)
+            tooltip(tr(INSECURE))
+            setOnClickListener { notice(tr(INSECURE)) }
         }
         // Крестик в конце строки — стереть набранное, пока строка в работе.
-        clear = iconButton(R.drawable.ic_close, "Clear", palette) {
+        clear = iconButton(R.drawable.ic_close, tr("Clear"), palette) {
             address.setText("")
             showKeyboard(address)
         }.apply {
@@ -479,8 +479,8 @@ class MainActivity : Activity(), ArticleHost {
             gravity = Gravity.CENTER
             typeface = fonts.medium
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
-            contentDescription = "Tabs"
-            tooltip("Tabs")
+            contentDescription = tr("Tabs")
+            tooltip(tr("Tabs"))
             setOnClickListener { showTabList() }
         }
 
@@ -548,16 +548,16 @@ class MainActivity : Activity(), ArticleHost {
     private fun fillBar() {
         bar.removeAllViews()
         val p = palette
-        back = iconButton(R.drawable.ic_back, "Back", p) { step(backwards = true) }
+        back = iconButton(R.drawable.ic_back, tr("Back"), p) { step(backwards = true) }
         bar.addView(back)
         bar.addView(field, LinearLayout.LayoutParams(0, dp(40f), 1f).apply {
             leftMargin = dp(2f)
             rightMargin = dp(2f)
         })
-        contents = iconButton(R.drawable.ic_contents, "Contents", p) { toggleShelf() }
+        contents = iconButton(R.drawable.ic_contents, tr("Contents"), p) { toggleShelf() }
         bar.addView(contents)
         bar.addView(tabCount, LinearLayout.LayoutParams(dp(40f), dp(40f)))
-        more = iconButton(R.drawable.ic_menu, "Menu", p) { showMenu() }
+        more = iconButton(R.drawable.ic_menu, tr("Menu"), p) { showMenu() }
         bar.addView(more)
     }
 
@@ -566,7 +566,7 @@ class MainActivity : Activity(), ArticleHost {
         val p = palette
         needle = EditText(this).apply {
             isSingleLine = true
-            hint = "find on page"
+            hint = tr("find on page")
             typeface = fonts.regular
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
             imeOptions = EditorInfo.IME_ACTION_SEARCH or EditorInfo.IME_FLAG_NO_EXTRACT_UI
@@ -583,9 +583,9 @@ class MainActivity : Activity(), ArticleHost {
         tally = label("", fonts, p.dim, 13f)
         findBar.addView(needle, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         findBar.addView(tally)
-        findBar.addView(iconButton(R.drawable.ic_up, "Previous", p) { stepHit(forward = false) })
-        findBar.addView(iconButton(R.drawable.ic_down, "Next", p) { stepHit(forward = true) })
-        findBar.addView(iconButton(R.drawable.ic_close, "Close search", p) { closeFind() })
+        findBar.addView(iconButton(R.drawable.ic_up, tr("Previous"), p) { stepHit(forward = false) })
+        findBar.addView(iconButton(R.drawable.ic_down, tr("Next"), p) { stepHit(forward = true) })
+        findBar.addView(iconButton(R.drawable.ic_close, tr("Close search"), p) { closeFind() })
     }
 
     // ── тема ────────────────────────────────────────────────────────────────
@@ -707,11 +707,11 @@ class MainActivity : Activity(), ArticleHost {
      */
     private fun offerUndo(tab: Tab, index: Int, wasCurrent: Boolean) {
         closed = Triple(tab, index, wasCurrent)
-        val said = "Tab closed · Undo"
+        val said = tr("Tab closed · Undo")
         notice.text = android.text.SpannableString(said).apply {
             setSpan(android.text.style.UnderlineSpan(), said.length - 4, said.length, 0)
         }
-        notice.contentDescription = "Tab closed. Tap to undo"
+        notice.contentDescription = tr("Tab closed. Tap to undo")
         notice.visibility = View.VISIBLE
         notice.bringToFront()
         notice.setOnClickListener {
@@ -864,7 +864,7 @@ class MainActivity : Activity(), ArticleHost {
 
         tab.loading = true
         tab.shown = null
-        tab.title = "Loading…"
+        tab.title = tr("Loading…")
         sync()
         tickLoading(tab, generation, 1)
 
@@ -879,8 +879,8 @@ class MainActivity : Activity(), ArticleHost {
                 when {
                     loaded == null -> {
                         tab.loading = false
-                        tab.title = "The load fell through"
-                        tab.view?.show(message("The load fell through"), metrics(), theme, eager = false)
+                        tab.title = tr("The load fell through")
+                        tab.view?.show(message(tr("The load fell through")), metrics(), theme, eager = false)
                         sync()
                     }
                     loaded.ok -> {
@@ -897,7 +897,7 @@ class MainActivity : Activity(), ArticleHost {
     private fun tickLoading(tab: Tab, generation: Long, dots: Int) {
         if (tab.generation != generation || !tab.loading) return
         tab.dots = dots
-        tab.view?.show(message("Loading" + ".".repeat(dots)), metrics(), theme, eager = false)
+        tab.view?.show(message(tr("Loading") + ".".repeat(dots)), metrics(), theme, eager = false)
         main.postDelayed({ tickLoading(tab, generation, dots % LOADING_DOTS + 1) }, 350)
     }
 
@@ -924,7 +924,7 @@ class MainActivity : Activity(), ArticleHost {
         } catch (failure: RuntimeException) {
             Log.w("Brevier", "drawing ${tab.current()} failed", failure)
             tab.notes = emptyList()
-            view.show(message(TRIPPED), metrics(), theme, eager = false)
+            view.show(message(tr(TRIPPED)), metrics(), theme, eager = false)
         }
     }
 
@@ -946,7 +946,7 @@ class MainActivity : Activity(), ArticleHost {
                     anchor != null -> view.settle(anchor, ANCHOR_ALIGN)
                 }
             }
-            tab.loading || tab.pending -> view.show(message("Loading" + ".".repeat(tab.dots)), metrics(), theme, eager = false)
+            tab.loading || tab.pending -> view.show(message(tr("Loading") + ".".repeat(tab.dots)), metrics(), theme, eager = false)
             tab.current() == null -> {
                 // У ядра, на каждый показ: наверху недавнее из журнала, а он растёт.
                 val intro = Core.intro()
@@ -969,10 +969,10 @@ class MainActivity : Activity(), ArticleHost {
         render(tab)
         if (tab == currentTab()) {
             // Список ссылок показываем как есть, но говорим, что это он.
-            if (loaded.listing) notice(LISTING)
+            if (loaded.listing) notice(tr(LISTING))
             // Из копии — не то, что на сайте сейчас; об этом строкой.
-            else if (loaded.copy != null) notice("${loaded.copy} Reload, in the menu, loads the page afresh.")
-            else if (loaded.served) notice(SERVED_MARKDOWN)
+            else if (loaded.copy != null) notice(fillIn(tr("{copy} Reload, in the menu, loads the page afresh."), "copy" to loaded.copy))
+            else if (loaded.served) notice(tr(SERVED_MARKDOWN))
         }
         if (loaded.ok) seekEntries(tab, loaded)
         // Продолжить с прошлого места — предложение, а не прыжок (#19).
@@ -1069,7 +1069,7 @@ class MainActivity : Activity(), ArticleHost {
         back.isEnabled = tab.canGoBack()
         back.alpha = if (tab.canGoBack()) 1f else 0.35f
         // Стрелка остаётся стрелкой и на первой странице; куда она ведёт — в подписи.
-        val backSays = if (tab.atFirst() && tab.canGoBack()) "Back to the start page" else "Back"
+        val backSays = if (tab.atFirst() && tab.canGoBack()) tr("Back to the start page") else tr("Back")
         if (back.contentDescription != backSays) {
             back.contentDescription = backSays
             back.tooltip(backSays)
@@ -1079,7 +1079,7 @@ class MainActivity : Activity(), ArticleHost {
         insecure.visibility = if (insecureNow) View.VISIBLE else View.GONE
         padAddress()
         tabCount.text = if (tabs.size > 99) ":D" else tabs.size.toString()
-        title = if (tab.current() == null) "Brevier" else "${tab.title} — Brevier"
+        title = if (tab.current() == null) "Brevier" else fillIn(tr("{title} — Brevier"), "title" to tab.title)
         fillShelf(tab, shown)
         contents.isEnabled = !shelf.empty
         contents.alpha = if (shelf.empty) 0.35f else 1f
@@ -1117,15 +1117,15 @@ class MainActivity : Activity(), ArticleHost {
         val project = tab.entries + listOfNotNull(shown?.directory)
         val marks = shown?.page?.contents ?: emptyList()
         if (project.isNotEmpty()) {
-            rows += ShelfRow.Header("In this repository")
+            rows += ShelfRow.Header(tr("In this repository"))
             project.forEach { rows += ShelfRow.Open(it.title, it.address, dim = false) }
         }
         val notes = if (shown != null) tab.notes else emptyList()
         if (notes.isNotEmpty()) {
-            rows += ShelfRow.Header("Your notes")
+            rows += ShelfRow.Header(tr("Your notes"))
             notes.forEach { rows += ShelfRow.Note(it) }
         }
-        if ((project.isNotEmpty() || notes.isNotEmpty()) && marks.isNotEmpty()) rows += ShelfRow.Header("On this page")
+        if ((project.isNotEmpty() || notes.isNotEmpty()) && marks.isNotEmpty()) rows += ShelfRow.Header(tr("On this page"))
         // Веха несёт своё место в подписи (#19): «40% · Начало абзаца…».
         val length = shown?.page?.text?.length ?: 0
         marks.forEach {
@@ -1135,12 +1135,12 @@ class MainActivity : Activity(), ArticleHost {
         }
         val feeds = shown?.feeds ?: emptyList()
         if (feeds.isNotEmpty()) {
-            rows += ShelfRow.Header(if (feeds.size == 1) "This site has a feed" else "This site has feeds")
+            rows += ShelfRow.Header(if (feeds.size == 1) tr("This site has a feed") else tr("This site has feeds"))
             feeds.forEach { rows += ShelfRow.Open(it.title, it.address, dim = false) }
         }
         val site = shown?.site ?: emptyList()
         if (site.isNotEmpty()) {
-            rows += ShelfRow.Header("On this site")
+            rows += ShelfRow.Header(tr("On this site"))
             site.forEach { rows += ShelfRow.Open(it.title, it.address, dim = true) }
         }
         shelf.fill(rows)
@@ -1192,13 +1192,13 @@ class MainActivity : Activity(), ArticleHost {
         }
         val address = answer.optString("open").ifEmpty { null }
         if (address != null) openLink(tab, address, fresh)
-        else notice(answer.optString("error", "Not a link we can open"))
+        else notice(answer.optString("error", tr("Not a link we can open")))
     }
 
     private fun openLink(tab: Tab, address: String, fresh: Boolean) {
         if (fresh) {
             newTab(address, switch = false)
-            notice("Opened in a new tab")
+            notice(tr("Opened in a new tab"))
             sync()
         } else {
             // Ссылка на ту же страницу («Open it again» после падения, #57) —
@@ -1214,13 +1214,13 @@ class MainActivity : Activity(), ArticleHost {
     override fun linkMenu(target: String, x: Int, y: Int) {
         val menu = Menu(this, fonts, palette)
         menu.caption(target)
-        menu.item("Open in a new tab") { follow(target, fresh = true) }
-        menu.item("Copy link") {
+        menu.item(tr("Open in a new tab")) { follow(target, fresh = true) }
+        menu.item(tr("Copy link")) {
             val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
             clipboard.setPrimaryClip(ClipData.newPlainText(null, target))
-            notice("Link copied")
+            notice(tr("Link copied"))
         }
-        menu.item("Open in your browser") { openOutside(target) }
+        menu.item(tr("Open in your browser")) { openOutside(target) }
         menu.showAt(root, x, y)
     }
 
@@ -1228,36 +1228,36 @@ class MainActivity : Activity(), ArticleHost {
 
     override fun mark(from: Int, to: Int, write: Boolean) {
         val tab = currentTab() ?: return
-        val shown = readable(tab) ?: return notice("Notes are kept for articles")
+        val shown = readable(tab) ?: return notice(tr("Notes are kept for articles"))
         val keep = { text: String ->
             val result = Core.addNote(shown.address, from, to, text)
             if (result.optBoolean("ok")) {
                 refreshNotes(tab)
-                notice(if (text.isEmpty()) "Highlighted · it is on the shelf" else "Note kept · it is on the shelf")
+                notice(if (text.isEmpty()) tr("Highlighted · it is on the shelf") else tr("Note kept · it is on the shelf"))
             } else {
-                notice(result.optString("headline", "Not kept"))
+                notice(result.optString("headline", tr("Not kept")))
             }
         }
-        if (write) askNoteText("", "Note", keep) else keep("")
+        if (write) askNoteText("", tr("Note"), keep) else keep("")
     }
 
     override fun noteMenu(id: Long, x: Int, y: Int) {
         val tab = currentTab() ?: return
         val note = tab.notes.firstOrNull { it.id == id } ?: return
         val menu = Menu(this, fonts, palette)
-        val gone = if (note.placed) "" else "No longer on the page: "
-        menu.caption(gone + note.text.ifEmpty { "“${note.quote}”" })
-        menu.item(if (note.text.isEmpty()) "Add a note" else "Edit the note") {
-            askNoteText(note.text, if (note.text.isEmpty()) "Note" else "Edit the note") { text ->
+        val said = note.text.ifEmpty { "“${note.quote}”" }
+        menu.caption(if (note.placed) said else fillIn(tr("No longer on the page: {note}"), "note" to said))
+        menu.item(if (note.text.isEmpty()) tr("Add a note") else tr("Edit the note")) {
+            askNoteText(note.text, if (note.text.isEmpty()) tr("Note") else tr("Edit the note")) { text ->
                 Core.editNote(id, text)
                 refreshNotes(tab)
             }
         }
-        menu.item("Add a picture") { pickNotePicture(id) }
-        menu.item("Remove") {
+        menu.item(tr("Add a picture")) { pickNotePicture(id) }
+        menu.item(tr("Remove")) {
             Core.removeNote(id)
             refreshNotes(tab)
-            notice("Note removed")
+            notice(tr("Note removed"))
         }
         menu.showAt(root, x, y)
     }
@@ -1279,7 +1279,7 @@ class MainActivity : Activity(), ArticleHost {
             startActivityForResult(intent, NOTE_PICTURE)
         } catch (failure: ActivityNotFoundException) {
             pendingNotePicture = null
-            notice("No app offers pictures")
+            notice(tr("No app offers pictures"))
         }
     }
 
@@ -1288,7 +1288,7 @@ class MainActivity : Activity(), ArticleHost {
     /** Выбранную картинку — в заметку: копия в кэш, остальное — ядро. */
     private fun attachNotePicture(id: Long, uri: Uri) {
         val tab = currentTab() ?: return
-        notice("Adding the picture…")
+        notice(tr("Adding the picture…"))
         App.work.execute {
             val target = File(File(cacheDir, "picked").apply { mkdirs() }, "picture-${System.currentTimeMillis()}")
             val copied = runCatching {
@@ -1311,12 +1311,12 @@ class MainActivity : Activity(), ArticleHost {
             target.delete()
             main.post {
                 when {
-                    result == null -> notice("The picture could not be read")
+                    result == null -> notice(tr("The picture could not be read"))
                     result.optBoolean("ok") -> {
                         refreshNotes(tab)
-                        notice("Picture added to the note")
+                        notice(tr("Picture added to the note"))
                     }
-                    else -> notice(result.optString("headline", "The picture could not be kept"))
+                    else -> notice(result.optString("headline", tr("The picture could not be kept")))
                 }
             }
         }
@@ -1331,16 +1331,16 @@ class MainActivity : Activity(), ArticleHost {
         val image = ImageView(this).apply {
             adjustViewBounds = true
             scaleType = ImageView.ScaleType.FIT_CENTER
-            contentDescription = "Your picture"
+            contentDescription = tr("Your picture")
         }
         val dialog = AlertDialog.Builder(this)
             .setView(image)
-            .setNegativeButton("Remove") { _, _ ->
+            .setNegativeButton(tr("Remove")) { _, _ ->
                 Core.detachPicture(id, path)
                 refreshNotes(tab)
-                notice("Picture removed")
+                notice(tr("Picture removed"))
             }
-            .setPositiveButton("Close", null)
+            .setPositiveButton(tr("Close"), null)
             .create()
         dialog.show()
         val width = resources.displayMetrics.widthPixels
@@ -1365,7 +1365,7 @@ class MainActivity : Activity(), ArticleHost {
      */
     private fun shareNotes(all: Boolean) {
         val address = if (all) "" else currentTab()?.let { readable(it) }?.address ?: run {
-            notice("No notes on this page")
+            notice(tr("No notes on this page"))
             return
         }
         val dir = File(cacheDir, Shared.DIR).apply { mkdirs() }
@@ -1374,7 +1374,7 @@ class MainActivity : Activity(), ArticleHost {
             val result = Core.exportNotes(address, dir.path)
             main.post {
                 if (!result.optBoolean("ok")) {
-                    notice(result.optString("headline", "No notes yet"))
+                    notice(result.optString("headline", tr("No notes yet")))
                     return@post
                 }
                 val file = File(result.getString("path"))
@@ -1389,7 +1389,7 @@ class MainActivity : Activity(), ArticleHost {
                 try {
                     startActivity(Intent.createChooser(send, null))
                 } catch (failure: ActivityNotFoundException) {
-                    notice("No app takes files")
+                    notice(tr("No app takes files"))
                 }
             }
         }
@@ -1424,7 +1424,7 @@ class MainActivity : Activity(), ArticleHost {
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
             minLines = 2
             maxLines = 8
-            hint = "A few words next to the passage"
+            hint = tr("A few words next to the passage")
         }
         val frame = FrameLayout(this).apply {
             setPadding(dp(20f), dp(8f), dp(20f), 0)
@@ -1433,8 +1433,8 @@ class MainActivity : Activity(), ArticleHost {
         val dialog = AlertDialog.Builder(this)
             .setTitle(title)
             .setView(frame)
-            .setNegativeButton("Cancel", null)
-            .setPositiveButton("Keep") { _, _ -> done(field.text.toString()) }
+            .setNegativeButton(tr("Cancel"), null)
+            .setPositiveButton(tr("Keep")) { _, _ -> done(field.text.toString()) }
             .create()
         dialog.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
         dialog.show()
@@ -1449,10 +1449,10 @@ class MainActivity : Activity(), ArticleHost {
     override fun pictureMenu(source: String) {
         val menu = Menu(this, fonts, palette)
         menu.caption(source)
-        menu.item("Save image") { keepPicture(source, share = false) }
-        menu.item("Share image") { keepPicture(source, share = true) }
+        menu.item(tr("Save image")) { keepPicture(source, share = false) }
+        menu.item(tr("Share image")) { keepPicture(source, share = true) }
         if (source.startsWith("http://") || source.startsWith("https://")) {
-            menu.item("Open in your browser") { openOutside(source) }
+            menu.item(tr("Open in your browser")) { openOutside(source) }
         }
         menu.showAt(root, touched.first, touched.second)
     }
@@ -1470,7 +1470,7 @@ class MainActivity : Activity(), ArticleHost {
             val kept = Core.keepPicture(source, dir.path)
             main.post {
                 if (!kept.optBoolean("ok")) {
-                    notice("Not saved: ${kept.optString("headline")}")
+                    notice(fillIn(tr("Not saved: {why}"), "why" to kept.optString("headline")))
                     return@post
                 }
                 val file = File(kept.getString("path"))
@@ -1498,7 +1498,7 @@ class MainActivity : Activity(), ArticleHost {
         try {
             startActivity(Intent.createChooser(send, null))
         } catch (failure: ActivityNotFoundException) {
-            notice("No app takes pictures")
+            notice(tr("No app takes pictures"))
         }
     }
 
@@ -1524,9 +1524,9 @@ class MainActivity : Activity(), ArticleHost {
                 values.put(android.provider.MediaStore.MediaColumns.IS_PENDING, 0)
                 contentResolver.update(uri, values, null, null)
                 // Имя могло смениться: «chart (1).png», если такое уже есть.
-                "Saved to $folder as ${displayName(uri) ?: name}"
+                fillIn(tr("Saved to {folder} as {name}"), "folder" to folder, "name" to (displayName(uri) ?: name))
             } catch (failure: Throwable) {
-                "Not saved: the write was interrupted"
+                tr("Not saved: the write was interrupted")
             } finally {
                 file.delete()
             }
@@ -1547,7 +1547,7 @@ class MainActivity : Activity(), ArticleHost {
         } catch (failure: ActivityNotFoundException) {
             file.delete()
             pendingPicture = null
-            notice("Not saved: there is no place to save files")
+            notice(tr("Not saved: there is no place to save files"))
         }
     }
 
@@ -1557,9 +1557,9 @@ class MainActivity : Activity(), ArticleHost {
         App.work.execute {
             val said = try {
                 contentResolver.openOutputStream(uri)?.use { out -> file.inputStream().use { it.copyTo(out) } }
-                "Saved as ${displayName(uri) ?: file.name}"
+                fillIn(tr("Saved as {name}"), "name" to (displayName(uri) ?: file.name))
             } catch (failure: Throwable) {
-                "Not saved: the write was interrupted"
+                tr("Not saved: the write was interrupted")
             } finally {
                 file.delete()
             }
@@ -1586,13 +1586,13 @@ class MainActivity : Activity(), ArticleHost {
             .filter { it.activityInfo.packageName != packageName }
             .distinctBy { it.activityInfo.packageName }
         when (handlers.size) {
-            0 -> notice("No other browser is registered for links")
+            0 -> notice(tr("No other browser is registered for links"))
             // Другой браузер один — им и открываем, без лишнего вопроса.
             1 -> launch(intent, handlers[0])
             // Несколько — «твой браузер» уже не один: спрашиваем там, где палец.
             else -> {
                 val menu = Menu(this, fonts, palette)
-                menu.caption("Open with")
+                menu.caption(tr("Open with"))
                 for (handler in handlers.sortedBy { it.loadLabel(packageManager).toString().lowercase() }) {
                     menu.item(handler.loadLabel(packageManager).toString()) { launch(intent, handler) }
                 }
@@ -1609,9 +1609,9 @@ class MainActivity : Activity(), ArticleHost {
         try {
             startActivity(explicit)
         } catch (failure: ActivityNotFoundException) {
-            notice("No other browser is registered for links")
+            notice(tr("No other browser is registered for links"))
         } catch (failure: SecurityException) {
-            notice("No other browser is registered for links")
+            notice(tr("No other browser is registered for links"))
         }
     }
 
@@ -1659,7 +1659,7 @@ class MainActivity : Activity(), ArticleHost {
         if (next == zoom) return
         zoom = next
         currentTab()?.let { redraw(it) }
-        notice("Zoom ${zoomLabel()}")
+        notice(fillIn(tr("Zoom {zoom}"), "zoom" to zoomLabel()))
     }
 
     private fun zoomLabel() = "${Math.round(type.zoomSteps[zoom] * 100)}%"
@@ -1715,9 +1715,9 @@ class MainActivity : Activity(), ArticleHost {
                 ellipsize = TextUtils.TruncateAt.MIDDLE
             })
             row.addView(text, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-            row.addView(iconButton(R.drawable.ic_share, "Share", p) { shareAddress(outside, tab.title) })
-            row.addView(iconButton(R.drawable.ic_copy, "Copy link", p) { copyAddress(outside) })
-            row.addView(iconButton(R.drawable.ic_edit, "Edit", p) { editAddress() })
+            row.addView(iconButton(R.drawable.ic_share, tr("Share"), p) { shareAddress(outside, tab.title) })
+            row.addView(iconButton(R.drawable.ic_copy, tr("Copy link"), p) { copyAddress(outside) })
+            row.addView(iconButton(R.drawable.ic_edit, tr("Edit"), p) { editAddress() })
             column.addView(row)
         }
         if (pasteable) {
@@ -1726,14 +1726,14 @@ class MainActivity : Activity(), ArticleHost {
                 gravity = Gravity.CENTER_VERTICAL
                 setPadding(dp(14f), dp(10f), dp(14f), dp(10f))
                 background = pressable(p.touched, 0f)
-                contentDescription = "Paste and go"
+                contentDescription = tr("Paste and go")
                 setOnClickListener { pasteAndGo() }
             }
             row.addView(ImageView(this).apply {
                 setImageResource(R.drawable.ic_paste)
                 imageTintList = ColorStateList.valueOf(p.dim)
             }, LinearLayout.LayoutParams(dp(20f), dp(20f)).apply { rightMargin = dp(12f) })
-            row.addView(label("Paste and go", fonts, p.ink, 14f))
+            row.addView(label(tr("Paste and go"), fonts, p.ink, 14f))
             column.addView(row)
         }
         // Во всю ширину панели, а не поля: в поле шириной в полэкрана рядом
@@ -1793,7 +1793,7 @@ class MainActivity : Activity(), ArticleHost {
         try {
             startActivity(chooser)
         } catch (failure: ActivityNotFoundException) {
-            notice("Nothing to share with")
+            notice(tr("Nothing to share with"))
         }
     }
 
@@ -1801,7 +1801,7 @@ class MainActivity : Activity(), ArticleHost {
         val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         clipboard.setPrimaryClip(ClipData.newPlainText(null, target))
         leaveAddress()
-        notice("Link copied")
+        notice(tr("Link copied"))
     }
 
     /**
@@ -1829,7 +1829,7 @@ class MainActivity : Activity(), ArticleHost {
         val target = text?.let(::firstLink)
         if (target == null) {
             hideCard()
-            notice("Nothing to paste")
+            notice(tr("Nothing to paste"))
             return
         }
         go(target)
@@ -1884,7 +1884,7 @@ class MainActivity : Activity(), ArticleHost {
      * сверху, а продолжить или перечитать — решает читатель. Висит минуту.
      */
     private fun offerContinue(tab: Tab, at: Int, share: Int) {
-        val said = "Continue from $share%"
+        val said = fillIn(tr("Continue from {share}%"), "share" to share.toString())
         notice.contentDescription = null
         notice.text = android.text.SpannableString(said).apply {
             setSpan(android.text.style.UnderlineSpan(), 0, said.length, 0)
@@ -1987,39 +1987,39 @@ class MainActivity : Activity(), ArticleHost {
         val tab = currentTab()
         val shown = tab?.shown
         val menu = Menu(this, fonts, palette)
-        menu.icon(R.drawable.ic_forward, "Forward", enabled = tab?.canGoForward() == true) { step(backwards = false) }
+        menu.icon(R.drawable.ic_forward, tr("Forward"), enabled = tab?.canGoForward() == true) { step(backwards = false) }
         val keepable = shown != null && shown.ok && !shown.internal
         val kept = keepable && Core.kept(tab!!.current() ?: "")
-        menu.icon(if (kept) R.drawable.ic_star else R.drawable.ic_star_border, "Keep this page", enabled = keepable) { keepPage() }
-        menu.icon(R.drawable.ic_save, "Save the article", enabled = shown != null && shown.ok) { askWhereToSave() }
-        menu.icon(R.drawable.ic_search, "Find on page", enabled = tab?.view?.page != null) { openFind() }
-        menu.item("New tab") { newTab(null) }
+        menu.icon(if (kept) R.drawable.ic_star else R.drawable.ic_star_border, tr("Keep this page"), enabled = keepable) { keepPage() }
+        menu.icon(R.drawable.ic_save, tr("Save the article"), enabled = shown != null && shown.ok) { askWhereToSave() }
+        menu.icon(R.drawable.ic_search, tr("Find on page"), enabled = tab?.view?.page != null) { openFind() }
+        menu.item(tr("New tab")) { newTab(null) }
         menu.zoom({ zoomLabel() }) { step -> zoom(step) }
-        menu.item("Open in your browser") {
+        menu.item(tr("Open in your browser")) {
             val target = tab?.shown?.external?.ifEmpty { null }
-            if (target == null) notice("Nothing to open outside") else openOutside(target)
+            if (target == null) notice(tr("Nothing to open outside")) else openOutside(target)
         }
         // Тот же адрес, что и в карточке под строкой (#29): внешний.
-        menu.item("Share") {
+        menu.item(tr("Share")) {
             val target = tab?.shown?.external?.ifEmpty { null }
-            if (target == null || shown?.internal == true) notice("Nothing to share")
+            if (target == null || shown?.internal == true) notice(tr("Nothing to share"))
             else shareAddress(target, tab?.title ?: "")
         }
-        menu.item("Reload") { reload() }
+        menu.item(tr("Reload")) { reload() }
         // Отчёт — новой вкладкой: его читают рядом со страницей, а не вместо неё.
-        menu.item("Check this page") {
+        menu.item(tr("Check this page")) {
             val target = tab?.shown?.check
-            if (target == null) notice("Only a web page can be checked") else newTab(target)
+            if (target == null) notice(tr("Only a web page can be checked")) else newTab(target)
         }
-        menu.item("History") { newTab("brevier:history") }
-        menu.item("Bookmarks") { newTab("brevier:bookmarks") }
-        menu.item("Your notes") { newTab("brevier:notes") }
+        menu.item(tr("History")) { newTab("brevier:history") }
+        menu.item(tr("Bookmarks")) { newTab("brevier:bookmarks") }
+        menu.item(tr("Your notes")) { newTab("brevier:notes") }
         // Заметки — наружу (#42): эти и все.
-        menu.item("Share this page's notes") { shareNotes(all = false) }
-        menu.item("Share all notes") { shareNotes(all = true) }
+        menu.item(tr("Share this page's notes")) { shareNotes(all = false) }
+        menu.item(tr("Share all notes")) { shareNotes(all = true) }
         // Архива списком нет: он — история и закладки с текстом (13 октября 2026).
-        menu.item("Search what you've read") { searchArchive() }
-        menu.item("Settings") { showSettings() }
+        menu.item(tr("Search what you've read")) { searchArchive() }
+        menu.item(tr("Settings")) { showSettings() }
         menu.show(more)
     }
 
@@ -2080,7 +2080,7 @@ class MainActivity : Activity(), ArticleHost {
         try {
             startActivity(Intent(android.provider.Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS))
         } catch (failure: ActivityNotFoundException) {
-            notice("Choose the browser in the system settings, under default apps")
+            notice(tr("Choose the browser in the system settings, under default apps"))
         }
     }
 
@@ -2089,7 +2089,7 @@ class MainActivity : Activity(), ArticleHost {
         val tab = currentTab() ?: return
         val address = tab.current() ?: return
         val kept = Core.bookmark(address, tab.title)
-        notice(if (kept) "Kept in bookmarks" else "Removed from bookmarks")
+        notice(if (kept) tr("Kept in bookmarks") else tr("Removed from bookmarks"))
     }
 
     private fun changeSettings(dark: Boolean, images: Boolean) {
@@ -2132,10 +2132,10 @@ class MainActivity : Activity(), ArticleHost {
     override fun pageEnd() {
         val next = currentTab()?.shown?.next
         if (next == null) {
-            notice("The end of the page")
+            notice(tr("The end of the page"))
             return
         }
-        val said = "Next page: ${next.title.ifEmpty { next.address }}"
+        val said = fillIn(tr("Next page: {title}"), "title" to next.title.ifEmpty { next.address })
         notice.contentDescription = null
         notice.text = android.text.SpannableString(said).apply {
             setSpan(android.text.style.UnderlineSpan(), 0, said.length, 0)
@@ -2191,9 +2191,9 @@ class MainActivity : Activity(), ArticleHost {
                     canvas.drawRect(rect.left + seam, rect.top + seam, rect.right - seam, rect.bottom - seam, shade)
                     // «Forward» — один раз, на высокой полосе у края.
                     val word = when (zone) {
-                        TapZone.BACK -> "Back"
-                        TapZone.MIDDLE -> "Menu"
-                        TapZone.FORWARD -> if (forwardSaid) null else "Forward".also { forwardSaid = true }
+                        TapZone.BACK -> tr("Back")
+                        TapZone.MIDDLE -> tr("Menu")
+                        TapZone.FORWARD -> if (forwardSaid) null else tr("Forward").also { forwardSaid = true }
                     } ?: continue
                     canvas.drawText(word, rect.centerX(), rect.centerY() - (label.descent() + label.ascent()) / 2, label)
                 }
@@ -2273,7 +2273,7 @@ class MainActivity : Activity(), ArticleHost {
             @Suppress("DEPRECATION")
             startActivityForResult(intent, COLORS)
         } catch (failure: ActivityNotFoundException) {
-            notice("There is no way to choose a file here")
+            notice(tr("There is no way to choose a file here"))
         }
     }
 
@@ -2297,7 +2297,7 @@ class MainActivity : Activity(), ArticleHost {
             }
             main.post {
                 if (text == null) {
-                    notice("That file could not be read as colours")
+                    notice(tr("That file could not be read as colours"))
                     return@post
                 }
                 val said = Core.saveColors(text)
@@ -2315,11 +2315,11 @@ class MainActivity : Activity(), ArticleHost {
         type.papersChanged()
         val own = said.optJSONObject("own")
         when {
-            own == null -> notice("Your colours are gone; the paper is Brevier's again")
+            own == null -> notice(tr("Your colours are gone; the paper is Brevier's again"))
             chosen -> {
                 val notes = own.optJSONArray("notes")
                 val count = notes?.length() ?: 0
-                notice(if (count == 0) "Your colours are in; choose them under Paper" else "Your colours are in, with ${count(count, "remark", "remarks")} in the settings")
+                notice(if (count == 0) tr("Your colours are in; choose them under Paper") else trn("Your colours are in, with {n} remark in the settings", "Your colours are in, with {n} remarks in the settings", count))
             }
         }
         retheme()
@@ -2345,14 +2345,14 @@ class MainActivity : Activity(), ArticleHost {
     /** Забыть всё прочитанное — с вопросом, потому что назад это не отыграть. */
     private fun forgetEverything() {
         AlertDialog.Builder(this)
-            .setTitle("Forget everything you have read?")
-            .setMessage("The list of pages goes away, the address bar stops suggesting them, and the copies of what you read are deleted. Bookmarks and notes, with their copies, and open tabs stay.")
-            .setNegativeButton("Cancel", null)
-            .setPositiveButton("Forget") { _, _ ->
+            .setTitle(tr("Forget everything you have read?"))
+            .setMessage(tr("The list of pages goes away, the address bar stops suggesting them, and the copies of what you read are deleted. Bookmarks and notes, with their copies, and open tabs stay."))
+            .setNegativeButton(tr("Cancel"), null)
+            .setPositiveButton(tr("Forget")) { _, _ ->
                 Core.forget()
                 // Недавнее на начальной странице — тот же журнал: забытое не должно остаться на экране.
                 currentTab()?.takeIf { it.current() == null && !it.loading && !it.pending }?.let { render(it) }
-                notice("The list of pages you have read is empty now")
+                notice(tr("The list of pages you have read is empty now"))
             }
             .show()
     }
@@ -2602,7 +2602,7 @@ class MainActivity : Activity(), ArticleHost {
         val view = currentTab()?.view ?: return
         val total = hits.size
         tally.text = when {
-            total == 0 && needle.text.isNotEmpty() -> "no matches"
+            total == 0 && needle.text.isNotEmpty() -> tr("no matches")
             total == 0 -> ""
             else -> "${hit + 1} of $total"
         }
@@ -2618,11 +2618,11 @@ class MainActivity : Activity(), ArticleHost {
      */
     private fun askWhereToSave() {
         val address = currentTab()?.shown?.address ?: run {
-            notice("Nothing to save yet")
+            notice(tr("Nothing to save yet"))
             return
         }
         val name = Core.saveName(address) ?: run {
-            notice("Nothing to save yet")
+            notice(tr("Nothing to save yet"))
             return
         }
         pendingSave = address
@@ -2635,7 +2635,7 @@ class MainActivity : Activity(), ArticleHost {
             @Suppress("DEPRECATION")
             startActivityForResult(intent, SAVE)
         } catch (failure: ActivityNotFoundException) {
-            notice("Not saved: there is no place to save files")
+            notice(tr("Not saved: there is no place to save files"))
         }
     }
 
@@ -2647,7 +2647,7 @@ class MainActivity : Activity(), ArticleHost {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == ROLE) {
             if (settings.visibility == View.VISIBLE) showSettings()
-            if (isBrowser()) notice("Links from other apps now open in Brevier")
+            if (isBrowser()) notice(tr("Links from other apps now open in Brevier"))
             return
         }
         if (requestCode == NOTE_PICTURE) {
@@ -2679,26 +2679,26 @@ class MainActivity : Activity(), ArticleHost {
 
     /** Записать статью: ядро пишет во временный файл, сюда же копируем в выбранное место. */
     private fun saveTo(uri: Uri, address: String) {
-        notice("Saving…")
+        notice(tr("Saving…"))
         val name = displayName(uri) ?: "article.md"
         App.work.execute {
             val temp = File(cacheDir, name)
             val said = try {
                 val result = Core.save(address, temp.path)
                 if (!result.optBoolean("ok")) {
-                    "Not saved: ${result.optString("headline")}"
+                    fillIn(tr("Not saved: {why}"), "why" to result.optString("headline"))
                 } else {
                     contentResolver.openOutputStream(uri)?.use { out -> temp.inputStream().use { it.copyTo(out) } }
                     val images = result.optInt("images")
                     val missed = result.optInt("missed")
                     buildString {
-                        append("Saved as $name")
-                        if (images > 0) append(" · ${count(images, "image", "images")}")
-                        if (missed > 0) append(" · ${count(missed, "image", "images")} could not be fetched")
+                        append(fillIn(tr("Saved as {name}"), "name" to name))
+                        if (images > 0) append(" · ").append(trn("{n} image", "{n} images", images))
+                        if (missed > 0) append(" · ").append(trn("{n} image could not be fetched", "{n} images could not be fetched", missed))
                     }
                 }
             } catch (failure: Throwable) {
-                "Not saved: the write was interrupted"
+                tr("Not saved: the write was interrupted")
             } finally {
                 temp.delete()
             }
@@ -2710,8 +2710,6 @@ class MainActivity : Activity(), ArticleHost {
         contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
             if (cursor.moveToFirst()) cursor.getString(0) else null
         }
-
-    private fun count(howMany: Int, one: String, many: String) = if (howMany == 1) "$howMany $one" else "$howMany $many"
 
     // ── сессия ──────────────────────────────────────────────────────────────
 
@@ -2745,7 +2743,7 @@ class MainActivity : Activity(), ArticleHost {
             tab.restore(path, item.getInt("at"))
             tab.resume = item.getInt("place").takeIf { it > 0 }
             tab.pending = true
-            tab.title = tab.current()?.let { Core.titleOf(it) ?: it } ?: "New tab"
+            tab.title = tab.current()?.let { Core.titleOf(it) ?: it } ?: tr("New tab")
             tabs += tab
             if (item.getBoolean("current")) front = tabs.size - 1
         }

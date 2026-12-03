@@ -190,7 +190,8 @@ pub fn appendix(notes: &[&Note], targets: &[String]) -> String {
         let mut notes = notes.to_vec();
         notes.sort_by_key(|note| note.at);
         parts.push(format!(
-            "## Your notes\n\n{}",
+            "## {}\n\n{}",
+            crate::lang::tr("Your notes"),
             crate::notes::entries(&notes, ".").trim_end()
         ));
     }
@@ -206,7 +207,11 @@ pub fn appendix(notes: &[&Note], targets: &[String]) -> String {
                 )
             })
             .collect();
-        parts.push(format!("## Links\n\n{}", list.join("\n")));
+        parts.push(format!(
+            "## {}\n\n{}",
+            crate::lang::tr("Links"),
+            list.join("\n")
+        ));
     }
     if parts.is_empty() {
         return String::new();

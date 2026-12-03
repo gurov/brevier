@@ -323,7 +323,7 @@ class ArticleView(context: Context, private val host: ArticleHost) : ScrollView(
         // Копия открывается здесь же, как ссылка; первая кнопка — с воздухом
         // от текста, остальные — плотнее.
         ways.forEachIndexed { index, way -> addButton(way.title, index == 0) { host.follow(way.address, false) } }
-        offer?.let { target -> addButton("Open in your browser", ways.isEmpty()) { host.openOutside(target) } }
+        offer?.let { target -> addButton(tr("Open in your browser"), ways.isEmpty()) { host.openOutside(target) } }
         // Пустое место внизу: последнюю строку можно поднять с края экрана.
         column.addView(View(context), LinearLayout.LayoutParams(1, (metrics.text * 4).toInt()))
     }
@@ -1216,12 +1216,12 @@ class ArticleView(context: Context, private val host: ArticleHost) : ScrollView(
             if (busy) return
             busy = true
             removeAllViews()
-            addView(caption("loading the image…"))
+            addView(caption(tr("loading the image…")))
             fetch(block.source, look(natural = false)) { decoded ->
                 busy = false
                 val bitmap = decoded.bitmap
                 hold {
-                    if (bitmap == null) idle(decoded.trouble ?: "The load fell through")
+                    if (bitmap == null) idle(decoded.trouble ?: tr("The load fell through"))
                     else picture(bitmap)
                 }
             }
@@ -1416,7 +1416,7 @@ class ArticleView(context: Context, private val host: ArticleHost) : ScrollView(
             }
             val inner = columnWidth() - max(2, metrics.px(3f).toInt()) - 2 * metrics.px(10f).toInt()
             for (path in note.pictures) body.addView(picture(path, inner))
-            contentDescription = "Your note: " + note.text.ifEmpty { "a picture" }
+            contentDescription = fillIn(tr("Your note: {note}"), "note" to note.text.ifEmpty { tr("a picture") })
             var x = 0
             var y = 0
             setOnTouchListener { _, event ->
@@ -1434,7 +1434,7 @@ class ArticleView(context: Context, private val host: ArticleHost) : ScrollView(
             val image = ImageView(context).apply {
                 adjustViewBounds = true
                 scaleType = ImageView.ScaleType.FIT_START
-                contentDescription = "Your picture"
+                contentDescription = tr("Your picture")
                 setOnClickListener { host.notePicture(note.id, path) }
             }
             val holder = FrameLayout(context)
@@ -1499,8 +1499,8 @@ class ArticleView(context: Context, private val host: ArticleHost) : ScrollView(
             // выделения, рядом с «Копировать» и «Поделиться».
             customSelectionActionModeCallback = object : ActionMode.Callback {
                 override fun onCreateActionMode(mode: ActionMode, menu: android.view.Menu): Boolean {
-                    menu.add(android.view.Menu.NONE, MARK, 0, "Highlight")
-                    menu.add(android.view.Menu.NONE, NOTE, 1, "Note")
+                    menu.add(android.view.Menu.NONE, MARK, 0, tr("Highlight"))
+                    menu.add(android.view.Menu.NONE, NOTE, 1, tr("Note"))
                     choosing = true
                     host.selecting(true)
                     return true

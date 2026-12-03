@@ -31,6 +31,8 @@
 //! автор пометил как деликатное, — ссылкой. Предупреждение о содержании —
 //! курсивом над текстом, варианты опроса — списком.
 
+use crate::lang::tr;
+
 use std::collections::{HashMap, HashSet};
 
 use dom_query::Document;
@@ -162,7 +164,7 @@ fn page(post: &Value, context: Option<&Value>, url: &str) -> Page {
 
     if !before.is_empty() {
         let earlier: Vec<Reply> = before.iter().map(|status| reply(status, 0, url)).collect();
-        out.push_str("## In reply to\n\n");
+        out.push_str(&format!("## {}\n\n", tr("In reply to")));
         write_replies(&earlier, &mut out);
         out.push('\n');
     }
@@ -187,8 +189,14 @@ fn page(post: &Value, context: Option<&Value>, url: &str) -> Page {
     write_replies(&replies, &mut out);
     if after.len() >= SHOWN_TO_GUESTS {
         out.push_str(&format!(
-            "\n*The server gives a reader who is not signed in {SHOWN_TO_GUESTS} replies \
-             at most: there may be more.*\n"
+            "\n*{}*\n",
+            crate::lang::fill(
+                tr(
+                    "The server gives a reader who is not signed in {count} replies \
+                    at most: there may be more."
+                ),
+                &[("count", &SHOWN_TO_GUESTS.to_string())],
+            )
         ));
     }
     Page {
@@ -321,10 +329,10 @@ fn body(status: &Value, page: &str) -> Option<String> {
                 parts.push(format!("![{}]({})", inline(&told), destination(&address)));
                 continue;
             }
-            (Some("image"), true) => "Image, marked sensitive",
-            (Some("video" | "gifv"), _) => "Video",
-            (Some("audio"), _) => "Audio",
-            _ => "Attachment",
+            (Some("image"), true) => tr("Image, marked sensitive"),
+            (Some("video" | "gifv"), _) => tr("Video"),
+            (Some("audio"), _) => tr("Audio"),
+            _ => tr("Attachment"),
         };
         let text = if told.is_empty() {
             label.to_owned()
@@ -377,7 +385,10 @@ fn described(html: &str) -> Option<Page> {
         out.push_str(&block(&line));
         out.push_str("\n\n");
     }
-    out.push_str("*The server did not give Brevier the replies to this post.*\n");
+    out.push_str(&format!(
+        "*{}*\n",
+        tr("The server did not give Brevier the replies to this post.")
+    ));
     Some(Page {
         title: squeeze(&name),
         markdown: out,

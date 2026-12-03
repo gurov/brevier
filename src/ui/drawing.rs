@@ -120,10 +120,10 @@ pub fn drawn() -> Option<&'static str> {
     if let Some(path) = file(KEPT) {
         let _ = std::fs::write(path, KEPT_TEXT);
     }
-    Some(
+    Some(brevier::lang::tr(
         "Brevier closed before its window appeared last time, so it now draws without \
          the graphics card.",
-    )
+    ))
 }
 
 #[cfg(test)]

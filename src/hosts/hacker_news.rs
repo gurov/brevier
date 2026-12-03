@@ -19,6 +19,8 @@
 //! от ответа соседу. Время — день из `title` у `span.age` (ISO, UTC),
 //! а не «3 hours ago»: копия в архиве через месяц врала бы.
 
+use crate::lang::{fill, tr};
+
 use dom_query::{Document, NodeRef};
 use url::Url;
 
@@ -179,7 +181,7 @@ fn stories(root: &NodeRef, base: &Url) -> Option<Page> {
             .collect();
         if let Some(label) = &story.comments {
             let label = if label == "discuss" {
-                "no comments yet"
+                tr("no comments yet")
             } else {
                 label
             };
@@ -327,9 +329,12 @@ fn comment_head(item: &NodeRef, base: &Url) -> (String, String, &'static str) {
     let author = first(item, ".comhead a.hnuser").map(|node| squeeze(&node.text()));
     let story = on_story(item, base);
     let title = match (&author, &story) {
-        (Some(author), Some((story, _))) => format!("{author} on “{story}”"),
-        (Some(author), None) => format!("Comment by {author}"),
-        _ => "Comment".to_owned(),
+        (Some(author), Some((story, _))) => fill(
+            tr("{author} on “{story}”"),
+            &[("author", author), ("story", story)],
+        ),
+        (Some(author), None) => fill(tr("Comment by {author}"), &[("author", author)]),
+        _ => tr("Comment").to_owned(),
     };
     let mut out = format!("# {}\n\n", heading(&title));
 

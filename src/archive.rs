@@ -54,6 +54,7 @@
 //! Читать архив cli может: `brevier brevier:archive/<путь>` печатает копию
 //! как есть.
 
+use crate::lang::{fill, tr, trn};
 use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::io::{Read, Write};
@@ -490,13 +491,14 @@ impl Archive {
 
     /// Страница `brevier:archive`: все копии по дням, как история.
     pub fn page(&self) -> String {
-        let mut out = String::from("# Archive\n\n");
+        let mut out = format!("# {}\n\n", tr("Archive"));
         let copies = self.list();
         if copies.is_empty() {
-            out.push_str(
+            out.push_str(tr(
                 "Nothing here yet. Every page you read is kept here, as a Markdown \
-                 file, so you can read it again even when the site is gone.\n",
-            );
+                 file, so you can read it again even when the site is gone.",
+            ));
+            out.push('\n');
             out.push_str(&self.footer());
             return out;
         }
@@ -577,14 +579,26 @@ impl Archive {
     /// лежат копии, а не третий список рядом с историей и закладками.
     pub fn search_page(&self, query: &str) -> String {
         let query = query.trim();
-        let mut out = format!("# What you've read: {}\n\n", escape_text(query));
+        let mut out = format!(
+            "# {}\n\n",
+            fill(
+                tr("What you've read: {query}"),
+                &[("query", &escape_text(query))]
+            )
+        );
         let found = self.search(query);
-        match found.len() {
-            0 => out.push_str("None of your copies has all of these words.\n"),
-            1 => out.push_str("One page.\n"),
-            RESULTS => out.push_str(&format!("The newest {RESULTS} pages.\n")),
-            count => out.push_str(&format!("{count} pages.\n")),
-        }
+        let said = match found.len() {
+            0 => tr("None of your copies has all of these words.").to_owned(),
+            1 => tr("One page.").to_owned(),
+            RESULTS => trn(
+                "The newest {n} page.",
+                "The newest {n} pages.",
+                RESULTS as u64,
+            ),
+            count => trn("{n} page.", "{n} pages.", count as u64),
+        };
+        out.push_str(&said);
+        out.push('\n');
         for (copy, snippet) in &found {
             out.push_str(&format!(
                 "\n## {}\n\n*{} · {}*\n",
@@ -684,14 +698,18 @@ impl Archive {
     fn footer(&self) -> String {
         let place = match &self.dir {
             Some(dir) => store::where_it_is(dir),
-            None => "nowhere: there is no home folder".to_owned(),
+            None => tr("nowhere: there is no home folder").to_owned(),
         };
-        format!(
-            "\n---\n\nThese are plain files in {place}, one per page, in Markdown: a `.md` copy \
-             opens in anything that reads text, and `lz4 -d` opens a `.md.lz4` one without \
-             Brevier. **Search what you've read**, in the menu, looks through them all, and so \
-             does `brevier:archive?q=` with your words in the address bar.\n"
-        )
+        let said = fill(
+            tr(
+                "These are plain files in {place}, one per page, in Markdown: a `.md` copy \
+                opens in anything that reads text, and `lz4 -d` opens a `.md.lz4` one without \
+                Brevier. **Search what you've read**, in the menu, looks through them all, and so \
+                does `brevier:archive?q=` with your words in the address bar.",
+            ),
+            &[("place", &place)],
+        );
+        format!("\n---\n\n{said}\n")
     }
 
     /// Файлы копий: путь внутри архива и полный путь.
@@ -944,7 +962,7 @@ fn moment(read: &Stamp) -> i64 {
 /// «9 October 2026».
 pub fn long_date(read: &Stamp) -> String {
     let (year, month, day) = store::civil_from_days(read.days);
-    format!("{day} {} {year}", store::MONTHS[month as usize - 1])
+    store::date_text(year, month, day)
 }
 
 fn shown_title(copy: &Copy) -> String {

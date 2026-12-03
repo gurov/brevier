@@ -313,7 +313,7 @@ impl Page {
                 served: false,
                 site: Vec::new(),
                 feeds: Vec::new(),
-                lang: Some(crate::intro::LANG.to_owned()),
+                lang: Some(crate::intro::lang().to_owned()),
                 next: None,
                 archived: None,
             })
@@ -782,7 +782,10 @@ impl Writer<'_> {
         if !self.starts_line() {
             self.put("\n", &[Style::Body]);
         }
-        self.put("Next: ", &[Style::Body, Style::Dim]);
+        self.put(
+            &format!("{} ", crate::lang::tr("Next:")),
+            &[Style::Body, Style::Dim],
+        );
         let start = self.chars;
         self.put(&next.title, &[Style::Body, Style::Link]);
         self.page.links.push(Link {

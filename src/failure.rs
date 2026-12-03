@@ -11,6 +11,7 @@
 
 use crate::address::{Address, Internal};
 use crate::archive::{self, Archive};
+use crate::lang::{fill, marked, tr};
 use crate::{Error, hosts};
 
 /// Ошибка, переведённая с языка тракта на язык читателя.
@@ -42,17 +43,21 @@ pub struct Way {
 
 /// Заголовок страницы, на которой упала раскладка (`page::Page::guarded`).
 /// Телефон показывает его и сам, когда упал уже его код отрисовки.
-pub const TRIPPED: &str = "Brevier tripped over this page";
+/// По-английски: перевод — `tr(TRIPPED)`.
+pub const TRIPPED: &str = marked("Brevier tripped over this page");
 
 /// Что показать вместо страницы, на которой упала раскладка: это ошибка
 /// Brevier, а не сайта, и чинить её нам — поэтому адрес для сообщения.
 pub fn tripped() -> String {
     format!(
-        "# {TRIPPED}\n\n\
-         Something in this page set off a bug in Brevier, so it can't be shown here. \
-         The page itself is probably fine, and your browser can still show it.\n\n\
-         To help fix it, report the address at \
-         [github.com/gurov/brevier/issues](https://github.com/gurov/brevier/issues).\n"
+        "# {}\n\n{}\n",
+        tr(TRIPPED),
+        tr(
+            "Something in this page set off a bug in Brevier, so it can't be shown here. \
+            The page itself is probably fine, and your browser can still show it.\n\n\
+            To help fix it, report the address at \
+            [github.com/gurov/brevier/issues](https://github.com/gurov/brevier/issues)."
+        )
     )
 }
 
@@ -61,15 +66,17 @@ pub fn tripped() -> String {
 /// снова, и так на каждом запуске.
 pub fn closed_last_time(address: &Address) -> Failure {
     Failure {
-        headline: "Brevier closed while opening this page",
-        detail: "Last time, Brevier quit while it was opening this page or its pictures, \
-                 so this time it waits for you. If it quits again, turn off Images in \
-                 Settings and try once more, or open the page in your browser. \
-                 Reporting the address helps fix it: github.com/gurov/brevier/issues."
-            .to_owned(),
+        headline: tr("Brevier closed while opening this page"),
+        detail: tr(
+            "Last time, Brevier quit while it was opening this page or its pictures, \
+             so this time it waits for you. If it quits again, turn off Images in \
+             Settings and try once more, or open the page in your browser. \
+             Reporting the address helps fix it: github.com/gurov/brevier/issues.",
+        )
+        .to_owned(),
         offer_browser: !matches!(address, Address::Internal(_)),
         ways: vec![Way {
-            label: "Open it again",
+            label: tr("Open it again"),
             address: address.display(),
         }],
     }
@@ -85,103 +92,103 @@ pub fn describe(error: &Error) -> Failure {
 
     match error {
         Error::BadUrl(what) if what.trim().is_empty() => failure(
-            "Empty address",
-            "Type the address of a page, or the path to a `.md` file.".to_owned(),
+            tr("Empty address"),
+            tr("Type the address of a page, or the path to a `.md` file.").to_owned(),
             false,
         ),
         Error::BadUrl(what) => failure(
-            "That does not look like an address",
-            format!("Brevier could not tell what to open: “{what}”. A full address looks like https://example.com/article."),
+            tr("That does not look like an address"),
+            fill(tr("Brevier could not tell what to open: “{what}”. A full address looks like https://example.com/article."), &[("what", what)]),
             false,
         ),
         Error::UnsupportedScheme(scheme) => failure(
-            "Brevier does not open such addresses",
-            format!("The “{scheme}:” scheme is not supported — Brevier speaks http and https only."),
+            tr("Brevier does not open such addresses"),
+            fill(tr("The “{scheme}:” scheme is not supported — Brevier speaks http and https only."), &[("scheme", scheme)]),
             true,
         ),
         // Проверку сертификата не обходим никогда, поэтому объясняем причину:
         // это не «сайт сломался», а нехватка корня в хранилище самой системы,
         // и лечится она установкой корня, а не флагом в читалке.
         Error::Network(e) if is_certificate_problem(&e.to_string()) => failure(
-            "The site's certificate is not trusted",
-            "It is signed by an authority your operating system does not know. Brevier trusts the same roots as the rest of the system and never works around the check. If you do know that authority, install its root into the system."
+            tr("The site's certificate is not trusted"),
+            tr("It is signed by an authority your operating system does not know. Brevier trusts the same roots as the rest of the system and never works around the check. If you do know that authority, install its root into the system.")
                 .to_owned(),
             true,
         ),
         cut @ Error::Network(_) if cut.was_cut_off() => failure(
-            "The connection broke off",
-            "The site hung up before the page arrived, twice. That is usually the network, not the page: try again in a moment."
+            tr("The connection broke off"),
+            tr("The site hung up before the page arrived, twice. That is usually the network, not the page: try again in a moment.")
                 .to_owned(),
             true,
         ),
         Error::Network(e) => failure(
-            "Could not connect",
-            format!("{e}. The host may be down, or there is no network."),
+            tr("Could not connect"),
+            fill(tr("{e}. The host may be down, or there is no network."), &[("e", &e.to_string())]),
             true,
         ),
         Error::HttpStatus(401 | 403) => failure(
-            "The site would not let us in",
-            "The page is closed to visitors who are not logged in, or a bot filter turned us away. Brevier cannot log in — that is deliberate."
+            tr("The site would not let us in"),
+            tr("The page is closed to visitors who are not logged in, or a bot filter turned us away. Brevier cannot log in — that is deliberate.")
                 .to_owned(),
             true,
         ),
         Error::HostingLimit => failure(
-            "The hosting is counting our requests",
-            "Listing a directory asks the hosting's API, and GitHub allows sixty such requests an hour without a token. Everything else in a repository is read from the CDN, which has no limit — so files and READMEs still open. Wait a while for listings."
+            tr("The hosting is counting our requests"),
+            tr("Listing a directory asks the hosting's API, and GitHub allows sixty such requests an hour without a token. Everything else in a repository is read from the CDN, which has no limit — so files and READMEs still open. Wait a while for listings.")
                 .to_owned(),
             true,
         ),
         Error::HttpStatus(404 | 410) => failure(
-            "The page is not there",
-            "The server says nothing lives at this address.".to_owned(),
+            tr("The page is not there"),
+            tr("The server says nothing lives at this address.").to_owned(),
             true,
         ),
         Error::HttpStatus(429) => failure(
-            "Too often",
-            "The site asks you to wait: it has had more requests from your address than it is willing to take."
+            tr("Too often"),
+            tr("The site asks you to wait: it has had more requests from your address than it is willing to take.")
                 .to_owned(),
             true,
         ),
         Error::HttpStatus(code) if *code >= 500 => failure(
-            "The site's server answers with an error",
-            format!("Code {code}. This one is not on you — try again later."),
+            tr("The site's server answers with an error"),
+            fill(tr("Code {code}. This one is not on you — try again later."), &[("code", &code.to_string())]),
             true,
         ),
         Error::HttpStatus(code) => failure(
-            "The server answered with something else",
-            format!("Code {code}."),
+            tr("The server answered with something else"),
+            fill(tr("Code {code}."), &[("code", &code.to_string())]),
             true,
         ),
         Error::UnsupportedContentType(kind) => failure(
-            "This is not a page",
-            format!("The server sent “{kind}”. Brevier reads html, markdown, plain text and RSS, Atom or JSON feeds; PDF, video and images are work for the system browser."),
+            tr("This is not a page"),
+            fill(tr("The server sent “{kind}”. Brevier reads html, markdown, plain text and RSS, Atom or JSON feeds; PDF, video and images are work for the system browser."), &[("kind", kind)]),
             true,
         ),
         Error::TooLarge(limit) => failure(
-            "The page is too big",
-            format!("The body did not fit the {limit} byte limit."),
+            tr("The page is too big"),
+            fill(tr("The body did not fit the {limit} byte limit."), &[("limit", &limit.to_string())]),
             true,
         ),
         Error::TooDeep(limit) => failure(
-            "The page is nested too deeply",
-            format!("Its markup goes more than {limit} levels deep. Real pages never do, so Brevier stops here rather than hang or crash."),
+            tr("The page is nested too deeply"),
+            fill(tr("Its markup goes more than {limit} levels deep. Real pages never do, so Brevier stops here rather than hang or crash."), &[("limit", &limit.to_string())]),
             true,
         ),
         Error::EmptyExtraction => failure(
-            "There is no article on this page",
-            "That is how sites assembled by JavaScript look, and pages with nothing to read but a form. Brevier shows an article or a list of links, or says plainly that there is neither."
+            tr("There is no article on this page"),
+            tr("That is how sites assembled by JavaScript look, and pages with nothing to read but a form. Brevier shows an article or a list of links, or says plainly that there is neither.")
                 .to_owned(),
             true,
         ),
-        Error::Convert(e) => failure("Could not make sense of the page", format!("{e}"), true),
+        Error::Convert(e) => failure(tr("Could not make sense of the page"), format!("{e}"), true),
         Error::Feed(e) => failure(
-            "The feed cannot be read",
-            format!("It is a feed, but broken beyond what Brevier repairs: {e}."),
+            tr("The feed cannot be read"),
+            fill(tr("It is a feed, but broken beyond what Brevier repairs: {e}."), &[("e", &e.to_string())]),
             true,
         ),
         Error::SearchChallenge => failure(
-            "The search engine wants proof you are human",
-            "DuckDuckGo shows a puzzle instead of results to searches it takes for a bot — usually after several in a row. Brevier does not solve puzzles: open the search in your browser, or try again in a few minutes."
+            tr("The search engine wants proof you are human"),
+            tr("DuckDuckGo shows a puzzle instead of results to searches it takes for a bot — usually after several in a row. Brevier does not solve puzzles: open the search in your browser, or try again in a few minutes.")
                 .to_owned(),
             true,
         ),
@@ -190,22 +197,22 @@ pub fn describe(error: &Error) -> Failure {
         // заново или зовёт проверку фильтра ботов. Обходить его, исполняя или
         // читая скрипт, не станем — браузер читателя проходит его сам.
         Error::ScriptGate => failure(
-            "The site lets in only browsers that run JavaScript",
-            "Instead of the page it sent a script that checks whether the client runs scripts — a bot filter, with nothing to read behind it yet. Brevier runs no JavaScript; your browser passes the check."
+            tr("The site lets in only browsers that run JavaScript"),
+            tr("Instead of the page it sent a script that checks whether the client runs scripts — a bot filter, with nothing to read behind it yet. Brevier runs no JavaScript; your browser passes the check.")
                 .to_owned(),
             true,
         ),
         // Снимки у Wayback есть почти у всего, но у мёртвой страницы
         // последние — часто снимки её 404: такие не предлагаем вовсе.
         Error::NotInWayback => failure(
-            "The Wayback Machine has no copy",
-            "It has not saved this page, or saved only errors in its place. In your browser it shows every visit it made to this address."
+            tr("The Wayback Machine has no copy"),
+            tr("It has not saved this page, or saved only errors in its place. In your browser it shows every visit it made to this address.")
                 .to_owned(),
             true,
         ),
         Error::Media(what) => failure(
-            "The image cannot be shown",
-            format!("{what}. The text of the article is not affected."),
+            tr("The image cannot be shown"),
+            fill(tr("{what}. The text of the article is not affected."), &[("what", &what.to_string())]),
             true,
         ),
     }
@@ -229,12 +236,13 @@ pub fn describe(error: &Error) -> Failure {
 pub fn describe_page(error: &Error, address: &Address, archive: &Archive) -> Failure {
     let mut failure = describe(error);
     if let Some(copy) = archive.latest(address) {
-        failure.detail.push_str(&format!(
-            "\n\nYou read this page on {}, and your archive keeps a copy.",
-            archive::long_date(&copy.read)
+        failure.detail.push_str("\n\n");
+        failure.detail.push_str(&fill(
+            tr("You read this page on {date}, and your archive keeps a copy."),
+            &[("date", &archive::long_date(&copy.read))],
         ));
         failure.ways.push(Way {
-            label: "Open your copy",
+            label: tr("Open your copy"),
             address: archive::copy_address(&copy.path),
         });
     }
@@ -242,11 +250,12 @@ pub fn describe_page(error: &Error, address: &Address, archive: &Archive) -> Fai
         && let Address::Web(url) = address
         && let Some(page) = hosts::for_wayback(url)
     {
-        failure
-            .detail
-            .push_str("\n\nThe Wayback Machine at archive.org may have saved a copy.");
+        failure.detail.push_str("\n\n");
+        failure.detail.push_str(tr(
+            "The Wayback Machine at archive.org may have saved a copy.",
+        ));
         failure.ways.push(Way {
-            label: "Read the Wayback copy",
+            label: tr("Read the Wayback copy"),
             address: Address::Internal(Internal::Wayback(page)).display(),
         });
     }

@@ -33,7 +33,7 @@ class Tab(val id: Long) {
 
     /** Что показано. `null` — начальная страница или загрузка. */
     var shown: Loaded? = null
-    var title = "New tab"
+    var title = tr("New tab")
 
     /**
      * Кэш «назад/вперёд»: уже показанные страницы по адресу. «Назад» рисует

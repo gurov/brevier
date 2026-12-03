@@ -3,6 +3,8 @@
 //! Живёт в ядре, а не в интерфейсе: разбор заголовков и выбор вех от тулкита
 //! не зависят, а любой второй интерфейс получит их готовыми и с тестами.
 
+use crate::lang::{marked, tr};
+
 /// Типографика. Числа связаны между собой, поэтому и живут вместе: мера
 /// задана в кеглях, а не в пикселях, чтобы при смене размера шрифта строка
 /// оставалась той же длины в знаках. Тридцать три кегля — это около
@@ -164,13 +166,13 @@ pub const PARAGRAPH_GAP: f32 = 0.5;
 /// Первый — сам Brevier: он же и «вернуть как было».
 pub const STYLES: [Style; 4] = [
     Style {
-        name: "Brevier",
-        note: "Noto Sans, 16.5 pt, about 65 characters a line",
+        name: marked("Brevier"),
+        note: marked("Noto Sans, 16.5 pt, about 65 characters a line"),
         set: Type::USUAL,
     },
     Style {
-        name: "Book",
-        note: "Your system's serif, 18 pt, justified, paragraphs indented",
+        name: marked("Book"),
+        note: marked("Your system's serif, 18 pt, justified, paragraphs indented"),
         set: Type {
             face: Face::Serif,
             size: 18.0,
@@ -181,8 +183,8 @@ pub const STYLES: [Style; 4] = [
         },
     },
     Style {
-        name: "Large print",
-        note: "21 pt, shorter lines, more space between them",
+        name: marked("Large print"),
+        note: marked("21 pt, shorter lines, more space between them"),
         set: Type {
             face: Face::Bundled,
             size: 21.0,
@@ -193,8 +195,8 @@ pub const STYLES: [Style; 4] = [
         },
     },
     Style {
-        name: "Compact",
-        note: "15 pt, longer lines, more on the screen",
+        name: marked("Compact"),
+        note: marked("15 pt, longer lines, more on the screen"),
         set: Type {
             face: Face::Bundled,
             size: 15.0,
@@ -209,9 +211,20 @@ pub const STYLES: [Style; 4] = [
 /// Готовый набор: имя на кнопке, подпись к нему и сам набор.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Style {
+    /// Имя и подпись по-английски; читателю — `label`, `description`.
     pub name: &'static str,
     pub note: &'static str,
     pub set: Type,
+}
+
+impl Style {
+    pub fn label(&self) -> &'static str {
+        tr(self.name)
+    }
+
+    pub fn description(&self) -> &'static str {
+        tr(self.note)
+    }
 }
 
 /// Пределы для правки руками: `settings.tsv` читатель открывает
@@ -358,9 +371,9 @@ impl Face {
     /// Подпись в настройках.
     pub fn label(self) -> &'static str {
         match self {
-            Face::Bundled => "Noto Sans, built in",
-            Face::Serif => "Serif, from your system",
-            Face::Sans => "Sans, from your system",
+            Face::Bundled => tr("Noto Sans, built in"),
+            Face::Serif => tr("Serif, from your system"),
+            Face::Sans => tr("Sans, from your system"),
         }
     }
 
@@ -388,13 +401,16 @@ pub fn choices(presets: &[f32], current: f32) -> Vec<f32> {
 
 /// Подпись кегля: «16.5 pt».
 pub fn size_label(size: f32) -> String {
-    format!("{} pt", short(size))
+    crate::lang::fill(tr("{size} pt"), &[("size", &short(size))])
 }
 
 /// Подпись меры — в знаках, а не в кеглях: «36 em» читателю ничего
 /// не говорит. Знаки — Noto Sans: 36 кеглей — около 65.
 pub fn measure_label(measure: f32) -> String {
-    format!("About {} characters", (measure * 65.0 / 36.0).round())
+    crate::lang::fill(
+        tr("About {count} characters"),
+        &[("count", &(measure * 65.0 / 36.0).round().to_string())],
+    )
 }
 
 /// Подпись интерлиньяжа: «1.55».
@@ -407,13 +423,13 @@ pub fn leading_label(leading: f32) -> String {
 pub fn paragraphs_label(lines: f32) -> String {
     let near = |value: f32| (lines - value).abs() < 0.001;
     match () {
-        _ if near(0.0) => "Indented, no space".to_owned(),
-        _ if near(0.25) => "¼ line".to_owned(),
-        _ if near(0.5) => "½ line".to_owned(),
-        _ if near(0.75) => "¾ line".to_owned(),
-        _ if near(1.0) => "1 line".to_owned(),
-        _ if near(1.5) => "1½ lines".to_owned(),
-        _ => format!("{} lines", short(lines)),
+        _ if near(0.0) => tr("Indented, no space").to_owned(),
+        _ if near(0.25) => tr("¼ line").to_owned(),
+        _ if near(0.5) => tr("½ line").to_owned(),
+        _ if near(0.75) => tr("¾ line").to_owned(),
+        _ if near(1.0) => tr("1 line").to_owned(),
+        _ if near(1.5) => tr("1½ lines").to_owned(),
+        _ => crate::lang::fill(tr("{count} lines"), &[("count", &short(lines))]),
     }
 }
 

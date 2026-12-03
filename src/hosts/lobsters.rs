@@ -12,6 +12,8 @@
 //! Ссылка на реплику (`/c/<id>`) уводит на тред с решёткой: якоря у реплики
 //! в markdown нет, и тред открывается сначала.
 
+use crate::lang::tr;
+
 use dom_query::{Document, NodeRef};
 use url::Url;
 
@@ -126,7 +128,7 @@ impl Story {
             let label = if label.starts_with(|c: char| c.is_ascii_digit()) {
                 label
             } else {
-                "no comments yet".to_owned()
+                tr("no comments yet").to_owned()
             };
             Some((label, address))
         });

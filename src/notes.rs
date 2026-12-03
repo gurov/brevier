@@ -42,6 +42,7 @@
 //! который Obsidian и Affine читают как есть, со ссылкой на место цитаты
 //! в обычном браузере.
 
+use crate::lang::{fill, tr};
 use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::path::PathBuf;
@@ -121,8 +122,8 @@ impl Refusal {
     /// Что сказать читателю.
     pub fn headline(self) -> &'static str {
         match self {
-            Refusal::Empty => "Select some text first",
-            Refusal::TooLong => "Select less: a note marks a passage, not a page",
+            Refusal::Empty => tr("Select some text first"),
+            Refusal::TooLong => tr("Select less: a note marks a passage, not a page"),
         }
     }
 }
@@ -142,9 +143,9 @@ impl Unkept {
     /// Что сказать читателю.
     pub fn headline(self) -> &'static str {
         match self {
-            Unkept::NotAPicture => "A note takes PNG, JPEG, GIF and WebP pictures",
-            Unkept::TooLarge => "The picture is too large for a note",
-            Unkept::Nowhere => "The picture could not be kept",
+            Unkept::NotAPicture => tr("A note takes PNG, JPEG, GIF and WebP pictures"),
+            Unkept::TooLarge => tr("The picture is too large for a note"),
+            Unkept::Nowhere => tr("The picture could not be kept"),
         }
     }
 }
@@ -562,13 +563,14 @@ impl Notes {
     /// сверху, внутри страницы — в порядке текста. `copies` — последние
     /// копии страниц в архиве (`Archive::latest_of`), как у закладок.
     pub fn page(&self, copies: &HashMap<String, crate::archive::Copy>) -> String {
-        let mut out = String::from("# Your notes\n\n");
+        let mut out = format!("# {}\n\n", tr("Your notes"));
         if self.entries.is_empty() {
-            out.push_str(
+            out.push_str(tr(
                 "Nothing here yet. Select a passage in an article and choose **Highlight** \
                  to mark it, or **Note** to write a few words next to it. The page keeps \
-                 its marks, and they are listed here and on the shelf.\n",
-            );
+                 its marks, and they are listed here and on the shelf.",
+            ));
+            out.push('\n');
             return out;
         }
         let mut pages: Vec<&str> = Vec::new();
@@ -598,7 +600,10 @@ impl Notes {
                 line.push_str(&format!(
                     " · {}",
                     store::link(
-                        &format!("your copy from {}", crate::archive::long_date(&copy.read)),
+                        &fill(
+                            tr("your copy from {date}"),
+                            &[("date", &crate::archive::long_date(&copy.read))],
+                        ),
                         &crate::archive::copy_address(&copy.path),
                     )
                 ));
@@ -609,10 +614,12 @@ impl Notes {
             out.push_str(&entries(&notes, PICTURES));
         }
         if let Some(path) = &self.path {
-            out.push_str(&format!(
-                "---\n\nThe notes are a plain text file: {}.\n",
-                store::where_it_is(path),
+            out.push_str("---\n\n");
+            out.push_str(&fill(
+                tr("The notes are a plain text file: {file}."),
+                &[("file", &store::where_it_is(path))],
             ));
+            out.push('\n');
         }
         out
     }
@@ -651,7 +658,8 @@ fn quoted(quote: &str, place: Option<&str>) -> String {
         .collect();
     if let Some(place) = place {
         lines.push(format!(
-            "> — [on the page]({})",
+            "> — [{}]({})",
+            tr("on the page"),
             crate::feed::destination(place)
         ));
     }
@@ -681,8 +689,9 @@ pub fn appended(markdown: &str, notes: &[&Note]) -> String {
     let mut notes = notes.to_vec();
     notes.sort_by_key(|note| note.at);
     format!(
-        "{}\n\n---\n\n## Your notes\n\n{}",
+        "{}\n\n---\n\n## {}\n\n{}",
         markdown.trim_end(),
+        tr("Your notes"),
         entries(&notes, EXPORTED).trim_end()
     ) + "\n"
 }
@@ -713,7 +722,7 @@ pub fn digest(notes: &[&Note]) -> String {
 /// Заметки нескольких страниц одним файлом: свойства у файла markdown
 /// одни, поэтому страница — разделом со ссылкой, как на `brevier:notes`.
 pub fn digest_pages(pages: &[Vec<&Note>]) -> String {
-    let mut out = String::from("# Your notes\n\n");
+    let mut out = format!("# {}\n\n", tr("Your notes"));
     for notes in pages {
         let Some((title, address)) = named(notes) else {
             continue;

@@ -16,6 +16,8 @@
 //! в режим репозитория, а сохранённый `.md` и «открыть в системном
 //! браузере» продолжают работать у тех, у кого Brevier не стоит.
 
+use crate::lang::{marked, tr};
+
 use comrak::Arena;
 use comrak::nodes::NodeValue;
 
@@ -142,12 +144,12 @@ const PLAIN: [&str; 5] = [
 /// из README на него ссылаются не всегда, а читателю незнакомого проекта
 /// он нужен сразу после README.
 const BOILERPLATE: [(&str, &str, bool); 6] = [
-    ("Changelog", "CHANGELOG.md", false),
-    ("Contributing", "CONTRIBUTING.md", true),
-    ("Code of conduct", "CODE_OF_CONDUCT.md", true),
-    ("Security", "SECURITY.md", true),
-    ("Support", "SUPPORT.md", true),
-    ("License", "LICENSE.md", false),
+    (marked("Changelog"), "CHANGELOG.md", false),
+    (marked("Contributing"), "CONTRIBUTING.md", true),
+    (marked("Code of conduct"), "CODE_OF_CONDUCT.md", true),
+    (marked("Security"), "SECURITY.md", true),
+    (marked("Support"), "SUPPORT.md", true),
+    (marked("License"), "LICENSE.md", false),
 ];
 
 /// Куда хостинг убирает обвязку, когда её не держат в корне.
@@ -167,8 +169,8 @@ enum Generator {
 impl Generator {
     fn title(self) -> &'static str {
         match self {
-            Generator::MdBook => "Documentation (mdBook)",
-            Generator::MkDocs => "Documentation (MkDocs)",
+            Generator::MdBook => tr("Documentation (mdBook)"),
+            Generator::MkDocs => tr("Documentation (MkDocs)"),
         }
     }
 
@@ -250,7 +252,7 @@ pub fn documentation(repo: &Repo, ua: UserAgent) -> Vec<Documentation> {
         wanted.push((generator.title().to_owned(), full));
     }
     for path in PLAIN {
-        wanted.push(("Documentation".to_owned(), path.to_owned()));
+        wanted.push((tr("Documentation").to_owned(), path.to_owned()));
     }
     // `llms.txt` — задуман как индекс текста сайта для моделей, но это ровно
     // оглавление в нашем формате: markdown со ссылками. Читателю он такая же
@@ -261,6 +263,7 @@ pub fn documentation(repo: &Repo, ua: UserAgent) -> Vec<Documentation> {
     // Обвязка идёт после документации: читатель пришёл читать проект,
     // а не правила участия в нём.
     for (title, name, hidden) in BOILERPLATE {
+        let title = tr(title);
         wanted.push((title.to_owned(), name.to_owned()));
         if hidden {
             wanted.push((
@@ -453,9 +456,9 @@ fn render(repo: &Repo, path: &str, entries: &[Entry]) -> String {
     // Почему читатель здесь оказался — две разные истории, и говорить
     // о них надо разное: либо он нажал на каталог, либо README в нём нет.
     let why = if repo.listing {
-        "What this directory holds."
+        tr("What this directory holds.")
     } else {
-        "No README here — this is what the directory holds."
+        tr("No README here — this is what the directory holds.")
     };
     let mut out = format!("# {here}\n\n{why}\n\n");
 
@@ -489,12 +492,18 @@ fn render(repo: &Repo, path: &str, entries: &[Entry]) -> String {
     // осталось за страницей, и молчать об этом нельзя — читатель решит,
     // что каталог кончился.
     if entries.len() >= page_limit(repo.host) {
-        out.push_str(&format!(
-            "\nThe hosting returned the first {} entries; there may be more. \
-             [Open the directory on the hosting]({}).\n",
-            entries.len(),
-            repo.tree_url(path)
+        out.push('\n');
+        out.push_str(&crate::lang::fill(
+            tr(
+                "The hosting returned the first {count} entries; there may be more. \
+                [Open the directory on the hosting]({address}).",
+            ),
+            &[
+                ("count", &entries.len().to_string()),
+                ("address", &repo.tree_url(path)),
+            ],
         ));
+        out.push('\n');
     }
     out
 }

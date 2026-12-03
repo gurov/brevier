@@ -12,7 +12,9 @@ import java.util.concurrent.Executors
 class App : Application() {
     override fun onCreate() {
         super.onCreate()
-        Core.init(this, filesDir.path)
+        // Языки системы по порядку предпочтения: ядро возьмёт первый, что знает.
+        Core.init(this, filesDir.path, android.os.LocaleList.getDefault().toLanguageTags())
+        Words.load(Core.catalog())
         // Необработанное исключение закрывает приложение, и ядро о нём
         // не знает: его пометки (#57) снимаются, как только кончилась работа
         // ядра, а падает потом Kotlin — на картинке, на раскладке. Перед тем

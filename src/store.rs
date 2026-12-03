@@ -32,6 +32,7 @@
 //! ради чего вопрос решался целиком: второе хранилище со своей судьбой
 //! не заводится.
 
+use crate::lang::{fill, marked, tr};
 use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::io::Write;
@@ -289,20 +290,24 @@ impl Store {
     /// markdown — внутреннее представление, а рисует его тот же отрисовщик,
     /// что и статью, поэтому история набрана той же типографикой.
     pub fn page(&self) -> String {
-        let mut out = String::from("# History\n\n");
+        let mut out = format!("# {}\n\n", tr("History"));
 
         if !self.writable {
-            out.push_str(&format!(
-                "**History is not being saved.** {} cannot be written.\n\n",
-                self.path
-                    .as_deref()
-                    .map(where_it_is)
-                    .unwrap_or_else(|| "The history file".to_owned()),
+            let file = self
+                .path
+                .as_deref()
+                .map(where_it_is)
+                .unwrap_or_else(|| tr("The history file").to_owned());
+            out.push_str(&fill(
+                tr("**History is not being saved.** {file} cannot be written."),
+                &[("file", &file)],
             ));
+            out.push_str("\n\n");
         }
 
         if self.visits.is_empty() {
-            out.push_str("Nothing here yet. Pages you read show up on this list.\n");
+            out.push_str(tr("Nothing here yet. Pages you read show up on this list."));
+            out.push('\n');
             return out;
         }
         // Архив читателю — не третий список рядом с историей и закладками,
@@ -367,11 +372,15 @@ impl Store {
         }
 
         if let Some(path) = self.path.as_deref().filter(|_| self.writable) {
-            out.push_str(&format!(
-                "\n---\n\nThis list is a plain text file: {}. Delete a line to forget one page; \
-                 Settings has a button that forgets them all.\n",
-                where_it_is(path),
+            out.push_str("\n---\n\n");
+            out.push_str(&fill(
+                tr(
+                    "This list is a plain text file: {file}. Delete a line to forget one page; \
+                    Settings has a button that forgets them all.",
+                ),
+                &[("file", &where_it_is(path))],
             ));
+            out.push('\n');
         }
         out
     }
@@ -398,7 +407,7 @@ impl Store {
         if recent.is_empty() {
             return String::new();
         }
-        let mut out = String::from("### Recently read\n\n");
+        let mut out = format!("### {}\n\n", tr("Recently read"));
         for visit in recent {
             let title = if visit.title.is_empty() {
                 &visit.address
@@ -408,7 +417,7 @@ impl Store {
             let title = crate::outline::clip(title, RECENT_TITLE);
             out.push_str(&format!("- {}\n", link(&title, &visit.address)));
         }
-        out.push_str("- [All history…](brevier:history)\n");
+        out.push_str(&format!("- [{}](brevier:history)\n", tr("All history…")));
         out
     }
 
@@ -546,12 +555,13 @@ impl Marks {
     /// чем она отличается от строки истории, — поэтому копия видна здесь же,
     /// с датой: закладка бывает старше любой строки истории.
     pub fn page(&self, copies: &HashMap<String, crate::archive::Copy>) -> String {
-        let mut out = String::from("# Bookmarks\n\n");
+        let mut out = format!("# {}\n\n", tr("Bookmarks"));
         if self.marks.is_empty() {
-            out.push_str(
+            out.push_str(tr(
                 "Nothing here yet. The star (**Ctrl+D** in the window) keeps the page \
-                 you are reading; press it again to take the page off this list.\n",
-            );
+                 you are reading; press it again to take the page off this list.",
+            ));
+            out.push('\n');
             return out;
         }
         if self
@@ -559,10 +569,11 @@ impl Marks {
             .iter()
             .any(|mark| copies.contains_key(&mark.address))
         {
-            out.push_str(
+            out.push_str(tr(
                 "A bookmark keeps **your copy** of its page for good — the text as you \
-                 last read it, even after you forget everything you have read.\n\n",
-            );
+                 last read it, even after you forget everything you have read.",
+            ));
+            out.push_str("\n\n");
         }
         for mark in self.marks.iter().rev() {
             let title = if mark.title.is_empty() {
@@ -580,7 +591,10 @@ impl Marks {
                 Some(copy) => format!(
                     " · {}",
                     link(
-                        &format!("your copy from {}", crate::archive::long_date(&copy.read)),
+                        &fill(
+                            tr("your copy from {date}"),
+                            &[("date", &crate::archive::long_date(&copy.read))],
+                        ),
                         &crate::archive::copy_address(&copy.path),
                     )
                 ),
@@ -592,10 +606,12 @@ impl Marks {
             ));
         }
         if let Some(path) = self.path.as_deref().filter(|_| self.writable) {
-            out.push_str(&format!(
-                "\n---\n\nThis list is a plain text file: {}.\n",
-                where_it_is(path),
+            out.push_str("\n---\n\n");
+            out.push_str(&fill(
+                tr("This list is a plain text file: {file}."),
+                &[("file", &where_it_is(path))],
             ));
+            out.push('\n');
         }
         out
     }
@@ -1274,43 +1290,62 @@ pub(crate) fn link(text: &str, target: &str) -> String {
 /// 9 сентября» ищется глазами быстрее, чем «три дня назад».
 pub(crate) fn name_of_day(days: i64, today: i64) -> String {
     match today - days {
-        0 => "Today".to_owned(),
-        1 => "Yesterday".to_owned(),
+        0 => tr("Today").to_owned(),
+        1 => tr("Yesterday").to_owned(),
         _ => {
             let (year, month, day) = civil_from_days(days);
-            format!(
-                "{}, {day} {} {year}",
-                WEEKDAYS[weekday_of(days)],
-                MONTHS[month as usize - 1],
+            fill(
+                tr("{weekday}, {date}"),
+                &[
+                    ("weekday", tr(WEEKDAYS[weekday_of(days)])),
+                    ("date", &date_text(year, month, day)),
+                ],
             )
         }
     }
 }
 
 const WEEKDAYS: [&str; 7] = [
-    "Thursday",
-    "Friday",
-    "Saturday",
-    "Sunday",
-    "Monday",
-    "Tuesday",
-    "Wednesday",
+    marked("Thursday"),
+    marked("Friday"),
+    marked("Saturday"),
+    marked("Sunday"),
+    marked("Monday"),
+    marked("Tuesday"),
+    marked("Wednesday"),
 ];
 
-/// Месяцы по-английски: язык интерфейса. Ими же ставит даты лента (`feed`).
+/// Дата словами: «3 December 2026», в языке интерфейса. Месяц в переводе —
+/// в той форме, в какой стоит в дате (по-русски — «декабря»): отдельно
+/// названия месяцев интерфейсу не нужны.
+pub(crate) fn date_text(year: i64, month: u32, day: u32) -> String {
+    let month = MONTHS
+        .get((month as usize).wrapping_sub(1))
+        .map_or("", |name| tr(name));
+    fill(
+        tr("{day} {month} {year}"),
+        &[
+            ("day", &day.to_string()),
+            ("month", month),
+            ("year", &year.to_string()),
+        ],
+    )
+}
+
+/// Месяцы по-английски: ключи перевода и разбор дат RFC 822 в ленте (`feed`).
 pub(crate) const MONTHS: [&str; 12] = [
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December",
+    marked("January"),
+    marked("February"),
+    marked("March"),
+    marked("April"),
+    marked("May"),
+    marked("June"),
+    marked("July"),
+    marked("August"),
+    marked("September"),
+    marked("October"),
+    marked("November"),
+    marked("December"),
 ];
 
 /// День недели. Отсчёт от эпохи: 1 января 1970 был четвергом, отсюда

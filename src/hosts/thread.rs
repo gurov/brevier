@@ -9,6 +9,8 @@
 //! соседу. Курсив цитаты на треде оставлен нарочно (мейнтейнер, 13 октября
 //! 2026).
 
+use crate::lang::{fill, tr, trn};
+
 use dom_query::{NodeRef, Selection};
 use url::Url;
 
@@ -45,18 +47,13 @@ pub(crate) struct Reply {
 
 /// Заголовок над репликами: «12 comments», «1 reply», «No comments yet».
 pub(crate) fn count_heading(count: usize, word: &str) -> String {
-    match count {
-        0 => format!("## No {} yet\n\n", plural(word)),
-        1 => format!("## 1 {word}\n\n"),
-        count => format!("## {count} {}\n\n", plural(word)),
-    }
-}
-
-fn plural(word: &str) -> String {
-    match word {
-        "reply" => "replies".to_owned(),
-        word => format!("{word}s"),
-    }
+    let said = match (word, count) {
+        ("reply", 0) => tr("No replies yet").to_owned(),
+        (_, 0) => tr("No comments yet").to_owned(),
+        ("reply", count) => trn("{n} reply", "{n} replies", count as u64),
+        (_, count) => trn("{n} comment", "{n} comments", count as u64),
+    };
+    format!("## {said}\n\n")
 }
 
 /// Реплики подряд: шапка — автор, кому отвечает (если отступ кончился),
@@ -92,9 +89,12 @@ pub(crate) fn write_replies(replies: &[Reply], out: &mut String) {
         if reply.depth > MAX_NEST
             && let Some(parent) = parent
         {
-            head.push(format!("replying to {}", inline(&parent)));
+            head.push(fill(
+                tr("replying to {author}"),
+                &[("author", &inline(&parent))],
+            ));
         }
-        let when = reply.date.as_deref().unwrap_or("link");
+        let when = reply.date.as_deref().unwrap_or(tr("link"));
         match &reply.link {
             Some(link) => head.push(format!("[{}]({})", inline(when), destination(link))),
             None if reply.date.is_some() => head.push(inline(when)),
@@ -102,9 +102,15 @@ pub(crate) fn write_replies(replies: &[Reply], out: &mut String) {
         }
         match &reply.on {
             Some((story, Some(link))) => {
-                head.push(format!("on [{}]({})", inline(story), destination(link)));
+                head.push(fill(
+                    tr("on {story}"),
+                    &[(
+                        "story",
+                        &format!("[{}]({})", inline(story), destination(link)),
+                    )],
+                ));
             }
-            Some((story, None)) => head.push(format!("on {}", inline(story))),
+            Some((story, None)) => head.push(fill(tr("on {story}"), &[("story", &inline(story))])),
             None => {}
         }
         let mut text = format!("{mark}{}", head.join(" · "));

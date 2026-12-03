@@ -35,6 +35,7 @@
 //! а у текстового поля высота известна только после раскладки. Щелчок
 //! по словам открывает поле; Ctrl+Enter, Escape или уход фокуса — обратно.
 
+use brevier::lang::tr;
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -481,7 +482,7 @@ impl Margin {
             .build();
         field.buffer().tag_table().add(&tag);
         let hint = gtk::Label::builder()
-            .label("Write a few words, or paste a picture")
+            .label(tr("Write a few words, or paste a picture"))
             .xalign(0.0)
             .wrap(true)
             .max_width_chars(1)
@@ -495,15 +496,15 @@ impl Margin {
             .has_frame(false)
             .valign(gtk::Align::Start)
             .halign(gtk::Align::End)
-            .tooltip_text("Note")
+            .tooltip_text(tr("Note"))
             .build();
         menu.add_css_class("margin-note-menu");
         let model = gio::Menu::new();
-        model.append(Some("Edit"), Some("card.edit"));
-        model.append(Some("Add a picture…"), Some("card.pick"));
-        model.append(Some("Paste a picture"), Some("card.paste"));
+        model.append(Some(tr("Edit")), Some("card.edit"));
+        model.append(Some(tr("Add a picture…")), Some("card.pick"));
+        model.append(Some(tr("Paste a picture")), Some("card.paste"));
         let last = gio::Menu::new();
-        last.append(Some("Remove the note"), Some("card.remove"));
+        last.append(Some(tr("Remove the note")), Some("card.remove"));
         model.append_section(None, &last);
         menu.set_menu_model(Some(&model));
 
@@ -617,7 +618,7 @@ impl Margin {
             .build();
         picture.add_css_class("margin-note-picture");
         picture.set_cursor_from_name(Some("zoom-in"));
-        picture.set_tooltip_text(Some("Your picture · click to see it larger"));
+        picture.set_tooltip_text(Some(tr("Your picture · click to see it larger")));
         let bytes = std::fs::read(path).unwrap_or_default();
         // Не шире карточки, не выше своей доли бюджета, не крупнее натуры.
         let (shown_w, shown_h) = match media::size(&bytes) {
@@ -647,7 +648,7 @@ impl Margin {
             glib::spawn_future_local(async move {
                 let raster = gio::spawn_blocking(move || media::decode(&bytes, None, look)).await;
                 let Ok(Ok(raster)) = raster else {
-                    picture.set_alternative_text(Some("The picture could not be read"));
+                    picture.set_alternative_text(Some(tr("The picture could not be read")));
                     return;
                 };
                 let texture = gdk::MemoryTexture::new(
@@ -689,7 +690,7 @@ impl Margin {
         popover.set_parent(picture);
         popover.set_pointing_to(Some(&gdk::Rectangle::new(x as i32, y as i32, 1, 1)));
         let remove = gtk::Button::builder()
-            .label("Remove the picture")
+            .label(tr("Remove the picture"))
             .has_frame(false)
             .build();
         popover.set_child(Some(&remove));

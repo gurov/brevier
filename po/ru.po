@@ -1,0 +1,2282 @@
+# Русский перевод интерфейса Brevier.
+# Ключ — английский текст из кода; перечень и сверка — po/update.py.
+msgid ""
+msgstr ""
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: src/android.rs
+#: src/ui/gtk.rs
+msgid "Files in this directory"
+msgstr "Файлы в этой папке"
+
+#: src/android.rs
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Nothing to save yet"
+msgstr "Сохранять пока нечего"
+
+#: src/android.rs
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "No notes yet"
+msgstr "Заметок пока нет"
+
+#: src/android.rs
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Notes are kept for articles"
+msgstr "Заметки бывают только у статей"
+
+#: src/archive.rs
+#: src/lib.rs
+msgid "Archive"
+msgstr "Архив"
+
+#: src/archive.rs
+msgid ""
+"Nothing here yet. Every page you read is kept here, as a Markdown file, so you can read it again even when the site is gone."
+msgstr ""
+"Здесь пока пусто. Каждая прочитанная страница хранится здесь файлом Markdown — её можно перечитать, даже когда сайта уже нет."
+
+#: src/archive.rs
+#: src/lib.rs
+msgid "What you've read: {query}"
+msgstr "Прочитанное: {query}"
+
+#: src/archive.rs
+msgid "None of your copies has all of these words."
+msgstr "Ни в одной вашей копии нет всех этих слов."
+
+#: src/archive.rs
+msgid "One page."
+msgstr "Одна страница."
+
+#: src/archive.rs
+msgid "The newest {n} page."
+msgid_plural "The newest {n} pages."
+msgstr[0] "Последняя {n} страница."
+msgstr[1] "Последние {n} страницы."
+msgstr[2] "Последние {n} страниц."
+
+#: src/archive.rs
+msgid "{n} page."
+msgid_plural "{n} pages."
+msgstr[0] "{n} страница."
+msgstr[1] "{n} страницы."
+msgstr[2] "{n} страниц."
+
+#: src/archive.rs
+msgid "nowhere: there is no home folder"
+msgstr "нигде: домашней папки нет"
+
+#: src/archive.rs
+msgid ""
+"These are plain files in {place}, one per page, in Markdown: a `.md` copy opens in anything that reads text, and `lz4 -d` opens a `.md.lz4` one without Brevier. **Search what you've read**, in the menu, looks through them all, and so does `brevier:archive?q=` with your words in the address bar."
+msgstr ""
+"Это обычные файлы в {place}, по одному на страницу, в Markdown: копию `.md` откроет любая программа для текста, а `.md.lz4` без Brevier открывает `lz4 -d`. **Поиск по прочитанному** в меню ищет по всем, как и `brevier:archive?q=` с вашими словами в адресной строке."
+
+#: src/cache.rs
+msgid "a moment ago"
+msgstr "только что"
+
+#: src/cache.rs
+msgid "a minute ago"
+msgstr "минуту назад"
+
+#: src/cache.rs
+msgid "{n} minute ago"
+msgid_plural "{n} minutes ago"
+msgstr[0] "{n} минуту назад"
+msgstr[1] "{n} минуты назад"
+msgstr[2] "{n} минут назад"
+
+#: src/cache.rs
+msgid "an hour ago"
+msgstr "час назад"
+
+#: src/cache.rs
+msgid "{n} hour ago"
+msgid_plural "{n} hours ago"
+msgstr[0] "{n} час назад"
+msgstr[1] "{n} часа назад"
+msgstr[2] "{n} часов назад"
+
+#: src/cache.rs
+msgid "yesterday"
+msgstr "вчера"
+
+#: src/cache.rs
+msgid "{n} day ago"
+msgid_plural "{n} days ago"
+msgstr[0] "{n} день назад"
+msgstr[1] "{n} дня назад"
+msgstr[2] "{n} дней назад"
+
+#: src/cache.rs
+msgid "Opened without downloading, saved {age}."
+msgstr "Открыто без загрузки, сохранено {age}."
+
+#: src/failure.rs
+msgid "Brevier tripped over this page"
+msgstr "Brevier споткнулся на этой странице"
+
+#: src/failure.rs
+msgid ""
+"Something in this page set off a bug in Brevier, so it can't be shown here. The page itself is probably fine, and your browser can still show it.\n"
+"\n"
+"To help fix it, report the address at [github.com/gurov/brevier/issues](https://github.com/gurov/brevier/issues)."
+msgstr ""
+"Что-то на этой странице задело ошибку в Brevier, поэтому показать её здесь не получается. С самой страницей, скорее всего, всё в порядке, и ваш браузер её покажет.\n"
+"\n"
+"Чтобы ошибку исправили, сообщите адрес на [github.com/gurov/brevier/issues](https://github.com/gurov/brevier/issues)."
+
+#: src/failure.rs
+msgid "Brevier closed while opening this page"
+msgstr "Brevier закрылся, открывая эту страницу"
+
+#: src/failure.rs
+msgid ""
+"Last time, Brevier quit while it was opening this page or its pictures, so this time it waits for you. If it quits again, turn off Images in Settings and try once more, or open the page in your browser. Reporting the address helps fix it: github.com/gurov/brevier/issues."
+msgstr ""
+"В прошлый раз Brevier закрылся, открывая эту страницу или её картинки, поэтому сейчас он ждёт вас. Если он закроется снова, выключите «Картинки» в настройках и попробуйте ещё раз или откройте страницу в браузере. Адрес страницы поможет исправить ошибку: github.com/gurov/brevier/issues."
+
+#: src/failure.rs
+msgid "Open it again"
+msgstr "Открыть ещё раз"
+
+#: src/failure.rs
+msgid "Empty address"
+msgstr "Адрес пустой"
+
+#: src/failure.rs
+msgid "Type the address of a page, or the path to a `.md` file."
+msgstr "Введите адрес страницы или путь к файлу `.md`."
+
+#: src/failure.rs
+msgid "That does not look like an address"
+msgstr "Это не похоже на адрес"
+
+#: src/failure.rs
+msgid ""
+"Brevier could not tell what to open: “{what}”. A full address looks like https://example.com/article."
+msgstr ""
+"Brevier не понял, что открыть: «{what}». Полный адрес выглядит так: https://example.com/article."
+
+#: src/failure.rs
+msgid "Brevier does not open such addresses"
+msgstr "Такие адреса Brevier не открывает"
+
+#: src/failure.rs
+msgid ""
+"The “{scheme}:” scheme is not supported — Brevier speaks http and https only."
+msgstr ""
+"Схема «{scheme}:» не поддерживается — Brevier понимает только http и https."
+
+#: src/failure.rs
+msgid "The site's certificate is not trusted"
+msgstr "Сертификату сайта нет доверия"
+
+#: src/failure.rs
+msgid ""
+"It is signed by an authority your operating system does not know. Brevier trusts the same roots as the rest of the system and never works around the check. If you do know that authority, install its root into the system."
+msgstr ""
+"Его подписал центр сертификации, которого не знает ваша система. Brevier доверяет тем же корневым сертификатам, что и вся система, и никогда не обходит проверку. Если вы знаете этот центр, установите его корневой сертификат в систему."
+
+#: src/failure.rs
+msgid "The connection broke off"
+msgstr "Связь оборвалась"
+
+#: src/failure.rs
+msgid ""
+"The site hung up before the page arrived, twice. That is usually the network, not the page: try again in a moment."
+msgstr ""
+"Сайт дважды оборвал связь, не отдав страницу. Обычно дело в сети, а не в странице: попробуйте ещё раз чуть позже."
+
+#: src/failure.rs
+msgid "Could not connect"
+msgstr "Не удалось подключиться"
+
+#: src/failure.rs
+msgid "{e}. The host may be down, or there is no network."
+msgstr "{e}. Возможно, сайт не работает или нет сети."
+
+#: src/failure.rs
+msgid "The site would not let us in"
+msgstr "Сайт не пустил"
+
+#: src/failure.rs
+msgid ""
+"The page is closed to visitors who are not logged in, or a bot filter turned us away. Brevier cannot log in — that is deliberate."
+msgstr ""
+"Страница закрыта для тех, кто не вошёл на сайт, или нас отсеял фильтр ботов. Входить на сайты Brevier не умеет — так задумано."
+
+#: src/failure.rs
+msgid "The hosting is counting our requests"
+msgstr "Хостинг считает наши запросы"
+
+#: src/failure.rs
+msgid ""
+"Listing a directory asks the hosting's API, and GitHub allows sixty such requests an hour without a token. Everything else in a repository is read from the CDN, which has no limit — so files and READMEs still open. Wait a while for listings."
+msgstr ""
+"Список папки Brevier спрашивает у API хостинга, а GitHub без токена разрешает шестьдесят таких запросов в час. Всё остальное в репозитории берётся из CDN, где лимита нет, — файлы и README по-прежнему открываются. Списки папок — немного позже."
+
+#: src/failure.rs
+msgid "The page is not there"
+msgstr "Такой страницы нет"
+
+#: src/failure.rs
+msgid "The server says nothing lives at this address."
+msgstr "Сервер говорит, что по этому адресу ничего нет."
+
+#: src/failure.rs
+msgid "Too often"
+msgstr "Слишком часто"
+
+#: src/failure.rs
+msgid ""
+"The site asks you to wait: it has had more requests from your address than it is willing to take."
+msgstr ""
+"Сайт просит подождать: с вашего адреса пришло больше запросов, чем он готов принять."
+
+#: src/failure.rs
+msgid "The site's server answers with an error"
+msgstr "Сервер сайта отвечает ошибкой"
+
+#: src/failure.rs
+msgid "Code {code}. This one is not on you — try again later."
+msgstr "Код {code}. Вы тут ни при чём — попробуйте позже."
+
+#: src/failure.rs
+msgid "The server answered with something else"
+msgstr "Сервер ответил чем-то другим"
+
+#: src/failure.rs
+msgid "Code {code}."
+msgstr "Код {code}."
+
+#: src/failure.rs
+msgid "This is not a page"
+msgstr "Это не страница"
+
+#: src/failure.rs
+msgid ""
+"The server sent “{kind}”. Brevier reads html, markdown, plain text and RSS, Atom or JSON feeds; PDF, video and images are work for the system browser."
+msgstr ""
+"Сервер прислал «{kind}». Brevier читает html, markdown, простой текст и ленты RSS, Atom и JSON; PDF, видео и картинки — работа для обычного браузера."
+
+#: src/failure.rs
+msgid "The page is too big"
+msgstr "Страница слишком большая"
+
+#: src/failure.rs
+msgid "The body did not fit the {limit} byte limit."
+msgstr "Она не уложилась в предел {limit} байт."
+
+#: src/failure.rs
+msgid "The page is nested too deeply"
+msgstr "Слишком глубокая вложенность"
+
+#: src/failure.rs
+msgid ""
+"Its markup goes more than {limit} levels deep. Real pages never do, so Brevier stops here rather than hang or crash."
+msgstr ""
+"Разметка вложена глубже {limit} уровней. У настоящих страниц так не бывает, поэтому Brevier останавливается, чтобы не зависнуть и не упасть."
+
+#: src/failure.rs
+msgid "There is no article on this page"
+msgstr "На этой странице нет статьи"
+
+#: src/failure.rs
+msgid ""
+"That is how sites assembled by JavaScript look, and pages with nothing to read but a form. Brevier shows an article or a list of links, or says plainly that there is neither."
+msgstr ""
+"Так выглядят сайты, которые собирает JavaScript, и страницы, где кроме формы читать нечего. Brevier показывает статью или список ссылок, а если нет ни того ни другого — так и говорит."
+
+#: src/failure.rs
+msgid "Could not make sense of the page"
+msgstr "Не удалось разобрать страницу"
+
+#: src/failure.rs
+msgid "The feed cannot be read"
+msgstr "Ленту не прочитать"
+
+#: src/failure.rs
+msgid "It is a feed, but broken beyond what Brevier repairs: {e}."
+msgstr "Это лента, но сломана сильнее, чем Brevier умеет чинить: {e}."
+
+#: src/failure.rs
+msgid "The search engine wants proof you are human"
+msgstr "Поисковик просит доказать, что вы человек"
+
+#: src/failure.rs
+msgid ""
+"DuckDuckGo shows a puzzle instead of results to searches it takes for a bot — usually after several in a row. Brevier does not solve puzzles: open the search in your browser, or try again in a few minutes."
+msgstr ""
+"DuckDuckGo показывает головоломку вместо результатов, когда принимает поиск за бота, — обычно после нескольких поисков подряд. Brevier головоломки не решает: откройте поиск в браузере или попробуйте через несколько минут."
+
+#: src/failure.rs
+msgid "The site lets in only browsers that run JavaScript"
+msgstr "Сайт пускает только браузеры с JavaScript"
+
+#: src/failure.rs
+msgid ""
+"Instead of the page it sent a script that checks whether the client runs scripts — a bot filter, with nothing to read behind it yet. Brevier runs no JavaScript; your browser passes the check."
+msgstr ""
+"Вместо страницы он прислал скрипт, который проверяет, выполняет ли программа скрипты, — это фильтр ботов, читать за ним пока нечего. Brevier не выполняет JavaScript, а ваш браузер проверку пройдёт."
+
+#: src/failure.rs
+msgid "The Wayback Machine has no copy"
+msgstr "В Wayback Machine копии нет"
+
+#: src/failure.rs
+msgid ""
+"It has not saved this page, or saved only errors in its place. In your browser it shows every visit it made to this address."
+msgstr ""
+"Она не сохраняла эту страницу или сохранила вместо неё только ошибки. В браузере видны все её заходы по этому адресу."
+
+#: src/failure.rs
+msgid "The image cannot be shown"
+msgstr "Картинку не показать"
+
+#: src/failure.rs
+msgid "{what}. The text of the article is not affected."
+msgstr "{what}. Текст статьи от этого не пострадал."
+
+#: src/failure.rs
+msgid "You read this page on {date}, and your archive keeps a copy."
+msgstr "Вы читали эту страницу {date}, и в вашем архиве есть её копия."
+
+#: src/failure.rs
+msgid "Open your copy"
+msgstr "Открыть свою копию"
+
+#: src/failure.rs
+msgid "The Wayback Machine at archive.org may have saved a copy."
+msgstr "Копия может найтись в Wayback Machine на archive.org."
+
+#: src/failure.rs
+msgid "Read the Wayback copy"
+msgstr "Читать копию из Wayback"
+
+#: src/feed.rs
+msgid "No entries in this feed yet."
+msgstr "В этой ленте пока ничего нет."
+
+#: src/feed.rs
+msgid "Untitled"
+msgstr "Без названия"
+
+#: src/feed.rs
+msgid "In the feed's order, flat: the feed does not say who answers whom."
+msgstr ""
+"В порядке ленты, без вложенности: лента не говорит, кто кому отвечает."
+
+#: src/feed.rs
+msgid "Anonymous"
+msgstr "Аноним"
+
+#: src/feed.rs
+#: src/hosts/thread.rs
+msgid "link"
+msgstr "ссылка"
+
+#: src/feed.rs
+msgid "RSS feed"
+msgstr "Лента RSS"
+
+#: src/feed.rs
+msgid "Atom feed"
+msgstr "Лента Atom"
+
+#: src/feed.rs
+msgid "JSON feed"
+msgstr "Лента JSON"
+
+#: src/fetch.rs
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid ""
+"We recommend Brevier's own User-Agent. With another one, sites may show pages wrongly or not at all: many tell Brevier from a browser by more than this line, and a browser's name on a client that is not one looks like a bot. Meant for developers checking how a site answers."
+msgstr ""
+"Советуем строку самого Brevier. С другой сайты могут показывать страницы неправильно или не показывать вовсе: многие отличают Brevier от браузера не только по этой строке, а имя браузера у программы, которая им не является, похоже на бота. Это для разработчиков, которые проверяют, как отвечает сайт."
+
+#: src/hosts/discourse.rs
+msgid "Discussion"
+msgstr "Обсуждение"
+
+#: src/hosts/discourse.rs
+msgid "Discussions"
+msgstr "Обсуждения"
+
+#: src/hosts/discourse.rs
+msgid "no replies yet"
+msgstr "ответов пока нет"
+
+#: src/hosts/discourse.rs
+#: src/hosts/thread.rs
+msgid "{n} reply"
+msgid_plural "{n} replies"
+msgstr[0] "{n} ответ"
+msgstr[1] "{n} ответа"
+msgstr[2] "{n} ответов"
+
+#: src/hosts/habr.rs
+msgid ""
+"They did not load with the article: [open the comments page]({address})."
+msgstr ""
+"Они не пришли вместе со статьёй: [открыть страницу комментариев]({address})."
+
+#: src/hosts/hacker_news.rs
+#: src/hosts/lobsters.rs
+msgid "no comments yet"
+msgstr "комментариев пока нет"
+
+#: src/hosts/hacker_news.rs
+msgid "{author} on “{story}”"
+msgstr "{author} о «{story}»"
+
+#: src/hosts/hacker_news.rs
+msgid "Comment by {author}"
+msgstr "Комментарий {author}"
+
+#: src/hosts/hacker_news.rs
+msgid "Comment"
+msgstr "Комментарий"
+
+#: src/hosts/mastodon.rs
+msgid "In reply to"
+msgstr "В ответ на"
+
+#: src/hosts/mastodon.rs
+msgid ""
+"The server gives a reader who is not signed in {count} replies at most: there may be more."
+msgstr ""
+"Тому, кто не вошёл, сервер отдаёт не больше {count} ответов: их может быть больше."
+
+#: src/hosts/mastodon.rs
+msgid "Image, marked sensitive"
+msgstr "Картинка с пометкой «деликатное»"
+
+#: src/hosts/mastodon.rs
+msgid "Video"
+msgstr "Видео"
+
+#: src/hosts/mastodon.rs
+msgid "Audio"
+msgstr "Аудио"
+
+#: src/hosts/mastodon.rs
+msgid "Attachment"
+msgstr "Вложение"
+
+#: src/hosts/mastodon.rs
+msgid "The server did not give Brevier the replies to this post."
+msgstr "Сервер не отдал Brevier ответы на эту запись."
+
+#: src/hosts/thread.rs
+msgid "No replies yet"
+msgstr "Ответов пока нет"
+
+#: src/hosts/thread.rs
+msgid "No comments yet"
+msgstr "Комментариев пока нет"
+
+#: src/hosts/thread.rs
+msgid "{n} comment"
+msgid_plural "{n} comments"
+msgstr[0] "{n} комментарий"
+msgstr[1] "{n} комментария"
+msgstr[2] "{n} комментариев"
+
+#: src/hosts/thread.rs
+msgid "replying to {author}"
+msgstr "в ответ {author}"
+
+#: src/hosts/thread.rs
+msgid "on {story}"
+msgstr "к {story}"
+
+#: src/hosts.rs
+msgid "Part {part} of {parts}"
+msgstr "Часть {part} из {parts}"
+
+#: src/hosts.rs
+msgid "Previous part"
+msgstr "Предыдущая часть"
+
+#: src/hosts.rs
+msgid "Next part"
+msgstr "Следующая часть"
+
+#: src/hosts.rs
+msgid "Nothing found. Try other words."
+msgstr "Ничего не найдено. Попробуйте другие слова."
+
+#: src/hosts.rs
+msgid "Results from DuckDuckGo"
+msgstr "Результаты DuckDuckGo"
+
+#: src/intro.rs
+msgid "what's new"
+msgstr "что нового"
+
+#: src/intro.rs
+msgid ""
+"# Brevier\n"
+"\n"
+"Brevier shows web pages as plain, easy-to-read text. It leaves out scripts\n"
+"and the site's own design, so every site looks the same.\n"
+"\n"
+"## Type in the address bar\n"
+"\n"
+"- an address: [danluu.com](https://danluu.com/)\n"
+"- words, to search the web: [borrow checker](https://lite.duckduckgo.com/lite/?q=borrow+checker)\n"
+"- a GitHub or GitLab repository, to read its docs: [gh:rust-lang/book](gh:rust-lang/book)\n"
+"- a site's feed, to see its latest posts: [blog.rust-lang.org/feed.xml](https://blog.rust-lang.org/feed.xml)\n"
+"- the path to a Markdown file on this computer\n"
+"\n"
+"## Good to know\n"
+"\n"
+"- Some sites need JavaScript and show nothing here. **Ctrl+O** opens the page\n"
+"  in your usual browser.\n"
+"- On most pages, a panel on the right lists the parts of the page, the site's\n"
+"  feeds and the site's own menu.\n"
+"- When a page names the next one, it ends with a **Next:** link. **Space** at\n"
+"  the very end goes there.\n"
+"- **Back** returns you to the place where you stopped reading.\n"
+"- Pages you read this week open without downloading. **Ctrl+R** loads a fresh\n"
+"  one.\n"
+"- Every article you read is kept as **your copy**, even after the site changes:\n"
+"  the [history](brevier:history) links to it, and **Ctrl+Shift+F** searches\n"
+"  them all.\n"
+"\n"
+"**Ctrl+L** address · **Ctrl+T** new tab · **Ctrl+F** find\n"
+"· **Ctrl+D** bookmark · **Ctrl+H** history · **Ctrl+S** save\n"
+"· **Ctrl+P** print · **Tab** next link\n"
+msgstr ""
+"# Brevier\n"
+"\n"
+"Brevier показывает веб-страницы простым текстом, который легко читать. Он убирает скрипты\n"
+"и оформление сайта, поэтому все сайты выглядят одинаково.\n"
+"\n"
+"## Что ввести в адресной строке\n"
+"\n"
+"- адрес: [danluu.com](https://danluu.com/)\n"
+"- слова, чтобы искать в интернете: [borrow checker](https://lite.duckduckgo.com/lite/?q=borrow+checker)\n"
+"- репозиторий GitHub или GitLab, чтобы читать его документацию: [gh:rust-lang/book](gh:rust-lang/book)\n"
+"- ленту сайта, чтобы увидеть свежие записи: [blog.rust-lang.org/feed.xml](https://blog.rust-lang.org/feed.xml)\n"
+"- путь к файлу Markdown на этом компьютере\n"
+"\n"
+"## Полезно знать\n"
+"\n"
+"- Некоторым сайтам нужен JavaScript, и здесь они пусты. **Ctrl+O** откроет страницу\n"
+"  в вашем обычном браузере.\n"
+"- На большинстве страниц панель справа показывает разделы страницы, ленты сайта\n"
+"  и его собственное меню.\n"
+"- Если страница называет следующую, в конце будет ссылка **Дальше:**. **Пробел**\n"
+"  в самом конце переходит по ней.\n"
+"- **Назад** возвращает на то место, где вы остановились.\n"
+"- Страницы, прочитанные на этой неделе, открываются без загрузки. **Ctrl+R** загрузит\n"
+"  свежую.\n"
+"- Каждая прочитанная статья хранится как **ваша копия**, даже если сайт её изменит:\n"
+"  на неё ведёт [история](brevier:history), а **Ctrl+Shift+F** ищет\n"
+"  по всем копиям.\n"
+"\n"
+"**Ctrl+L** адрес · **Ctrl+T** новая вкладка · **Ctrl+F** найти\n"
+"· **Ctrl+D** закладка · **Ctrl+H** история · **Ctrl+S** сохранить\n"
+"· **Ctrl+P** печать · **Tab** следующая ссылка\n"
+
+#: src/intro.rs
+msgid ""
+"# Brevier\n"
+"\n"
+"Brevier shows web pages as plain, easy-to-read text. It leaves out scripts\n"
+"and the site's own design, so every site looks the same.\n"
+"\n"
+"## Type in the address bar\n"
+"\n"
+"- an address: [danluu.com](https://danluu.com/)\n"
+"- words, to search the web: [borrow checker](https://lite.duckduckgo.com/lite/?q=borrow+checker)\n"
+"- a GitHub or GitLab repository, to read its docs: [gh:rust-lang/book](gh:rust-lang/book)\n"
+"- a site's feed, to see its latest posts: [blog.rust-lang.org/feed.xml](https://blog.rust-lang.org/feed.xml)\n"
+"\n"
+"Links shared from other apps open here too.\n"
+"\n"
+"## Good to know\n"
+"\n"
+"- Some sites need JavaScript and show nothing here. **Open in your browser**\n"
+"  in the menu sends the page to your usual browser.\n"
+"- The list button at the top shows the parts of the page, the site's feeds\n"
+"  and the site's own menu.\n"
+"- When a page names the next one, it ends with a **Next:** link.\n"
+"- Press and hold a link to open it in a new tab.\n"
+"- Pages you read this week open without downloading. **Reload** in the menu\n"
+"  loads a fresh one.\n"
+"- Every article you read is kept as **your copy**, even after the site changes:\n"
+"  the [history](brevier:history) links to it, and **Search what you've read**\n"
+"  in the menu looks through them all.\n"
+"\n"
+"Find on page, bookmarks, history and settings are in the menu. Pinch the page\n"
+"to make it bigger or smaller.\n"
+msgstr ""
+"# Brevier\n"
+"\n"
+"Brevier показывает веб-страницы простым текстом, который легко читать. Он убирает скрипты\n"
+"и оформление сайта, поэтому все сайты выглядят одинаково.\n"
+"\n"
+"## Что ввести в адресной строке\n"
+"\n"
+"- адрес: [danluu.com](https://danluu.com/)\n"
+"- слова, чтобы искать в интернете: [borrow checker](https://lite.duckduckgo.com/lite/?q=borrow+checker)\n"
+"- репозиторий GitHub или GitLab, чтобы читать его документацию: [gh:rust-lang/book](gh:rust-lang/book)\n"
+"- ленту сайта, чтобы увидеть свежие записи: [blog.rust-lang.org/feed.xml](https://blog.rust-lang.org/feed.xml)\n"
+"\n"
+"Ссылки, которыми поделились из других приложений, тоже открываются здесь.\n"
+"\n"
+"## Полезно знать\n"
+"\n"
+"- Некоторым сайтам нужен JavaScript, и здесь они пусты. **Открыть в браузере**\n"
+"  в меню отправит страницу в ваш обычный браузер.\n"
+"- Кнопка со списком наверху показывает разделы страницы, ленты сайта\n"
+"  и его собственное меню.\n"
+"- Если страница называет следующую, в конце будет ссылка **Дальше:**.\n"
+"- Нажмите на ссылку и подержите, чтобы открыть её в новой вкладке.\n"
+"- Страницы, прочитанные на этой неделе, открываются без загрузки. **Обновить** в меню\n"
+"  загрузит свежую.\n"
+"- Каждая прочитанная статья хранится как **ваша копия**, даже если сайт её изменит:\n"
+"  на неё ведёт [история](brevier:history), а **Поиск по прочитанному**\n"
+"  в меню ищет по всем копиям.\n"
+"\n"
+"Поиск по странице, закладки, история и настройки — в меню. Сведите или разведите\n"
+"пальцы, чтобы сделать текст крупнее или мельче.\n"
+
+#: src/lib.rs
+#: src/store.rs
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid "History"
+msgstr "История"
+
+#: src/lib.rs
+#: src/store.rs
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Bookmarks"
+msgstr "Закладки"
+
+#: src/lib.rs
+#: src/notes.rs
+#: src/paper.rs
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Your notes"
+msgstr "Ваши заметки"
+
+#: src/lib.rs
+msgid "No longer kept"
+msgstr "Копии больше нет"
+
+#: src/lib.rs
+msgid ""
+"This copy is gone: a copy stays as long as its line in the [history](brevier:history), and a bookmark keeps the latest one."
+msgstr ""
+"Этой копии больше нет: копия живёт, пока есть её строка в [истории](brevier:history), а закладка хранит последнюю."
+
+#: src/notes.rs
+msgid "Select some text first"
+msgstr "Сначала выделите текст"
+
+#: src/notes.rs
+msgid "Select less: a note marks a passage, not a page"
+msgstr "Выделите меньше: заметка отмечает отрывок, а не страницу"
+
+#: src/notes.rs
+msgid "A note takes PNG, JPEG, GIF and WebP pictures"
+msgstr "В заметку можно добавить картинки PNG, JPEG, GIF и WebP"
+
+#: src/notes.rs
+msgid "The picture is too large for a note"
+msgstr "Картинка слишком большая для заметки"
+
+#: src/notes.rs
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "The picture could not be kept"
+msgstr "Картинку не удалось сохранить"
+
+#: src/notes.rs
+msgid ""
+"Nothing here yet. Select a passage in an article and choose **Highlight** to mark it, or **Note** to write a few words next to it. The page keeps its marks, and they are listed here and on the shelf."
+msgstr ""
+"Здесь пока пусто. Выделите отрывок в статье и выберите **Отметить**, чтобы отметить его, или **Заметка**, чтобы написать рядом пару слов. Страница сохраняет отметки, а список их — здесь и в содержании."
+
+#: src/notes.rs
+#: src/store.rs
+msgid "your copy from {date}"
+msgstr "ваша копия от {date}"
+
+#: src/notes.rs
+msgid "The notes are a plain text file: {file}."
+msgstr "Заметки — обычный текстовый файл: {file}."
+
+#: src/notes.rs
+msgid "on the page"
+msgstr "на странице"
+
+#: src/outline.rs
+msgid "Brevier"
+msgstr "Brevier"
+
+#: src/outline.rs
+msgid "Noto Sans, 16.5 pt, about 65 characters a line"
+msgstr "Noto Sans, 16,5 пт, около 65 знаков в строке"
+
+#: src/outline.rs
+msgid "Book"
+msgstr "Книга"
+
+#: src/outline.rs
+msgid "Your system's serif, 18 pt, justified, paragraphs indented"
+msgstr "Шрифт с засечками из системы, 18 пт, по ширине, абзацы с отступом"
+
+#: src/outline.rs
+msgid "Large print"
+msgstr "Крупный шрифт"
+
+#: src/outline.rs
+msgid "21 pt, shorter lines, more space between them"
+msgstr "21 пт, строки короче, между ними больше места"
+
+#: src/outline.rs
+msgid "Compact"
+msgstr "Плотный"
+
+#: src/outline.rs
+msgid "15 pt, longer lines, more on the screen"
+msgstr "15 пт, строки длиннее, на экране больше текста"
+
+#: src/outline.rs
+msgid "Noto Sans, built in"
+msgstr "Noto Sans, встроенный"
+
+#: src/outline.rs
+msgid "Serif, from your system"
+msgstr "С засечками, из системы"
+
+#: src/outline.rs
+msgid "Sans, from your system"
+msgstr "Без засечек, из системы"
+
+#: src/outline.rs
+msgid "{size} pt"
+msgstr "{size} пт"
+
+#: src/outline.rs
+msgid "About {count} characters"
+msgstr "Около {count} знаков"
+
+#: src/outline.rs
+msgid "Indented, no space"
+msgstr "Отступ, без пробела"
+
+#: src/outline.rs
+msgid "¼ line"
+msgstr "¼ строки"
+
+#: src/outline.rs
+msgid "½ line"
+msgstr "½ строки"
+
+#: src/outline.rs
+msgid "¾ line"
+msgstr "¾ строки"
+
+#: src/outline.rs
+msgid "1 line"
+msgstr "1 строка"
+
+#: src/outline.rs
+msgid "1½ lines"
+msgstr "1½ строки"
+
+#: src/outline.rs
+msgid "{count} lines"
+msgstr "{count} строки"
+
+#: src/page.rs
+msgid "Next:"
+msgstr "Дальше:"
+
+#: src/palette.rs
+msgid "Warm"
+msgstr "Тёплая"
+
+#: src/palette.rs
+msgid "Ivory"
+msgstr "Слоновая кость"
+
+#: src/palette.rs
+msgid "White"
+msgstr "Белая"
+
+#: src/palette.rs
+msgid "Grey"
+msgstr "Серая"
+
+#: src/palette.rs
+msgid "Sepia"
+msgstr "Сепия"
+
+#: src/palette.rs
+msgid "Black"
+msgstr "Чёрная"
+
+#: src/palette.rs
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid "Your colours"
+msgstr "Свои цвета"
+
+#: src/palette.rs
+msgid "Line {number}: “[{other}]” — the sections are [light] and [dark]."
+msgstr "Строка {number}: «[{other}]» — разделы называются [light] и [dark]."
+
+#: src/palette.rs
+msgid "Line {number}: a colour before [light] or [dark] belongs to neither."
+msgstr ""
+"Строка {number}: цвет до [light] или [dark] не относится ни к одному разделу."
+
+#: src/palette.rs
+msgid "Line {number}: a name and a colour, like “paper #1e1e2e”."
+msgstr "Строка {number}: нужны имя и цвет, например «paper #1e1e2e»."
+
+#: src/palette.rs
+msgid "Line {number}: “{name}” is not one of Brevier's colours ({names})."
+msgstr "Строка {number}: «{name}» — не цвет Brevier (цвета: {names})."
+
+#: src/palette.rs
+msgid "Line {number}: “{value}” is not a colour; write it as #rrggbb."
+msgstr "Строка {number}: «{value}» — не цвет; пишите в виде #rrggbb."
+
+#: src/palette.rs
+msgid ""
+"In [{theme}], {what} reads at {ratio}:1; 4.5:1 is the least that WCAG asks for."
+msgstr ""
+"В [{theme}] у элемента «{what}» контраст {ratio}:1, а WCAG требует не меньше 4,5:1."
+
+#: src/palette.rs
+msgid "the text"
+msgstr "текст"
+
+#: src/palette.rs
+msgid "a link"
+msgstr "ссылка"
+
+#: src/palette.rs
+msgid "muted text"
+msgstr "приглушённый текст"
+
+#: src/palette.rs
+msgid "the text on the shelf"
+msgstr "текст в содержании"
+
+#: src/palette.rs
+msgid "the text in code"
+msgstr "текст кода"
+
+#: src/palette.rs
+msgid "a keyword in code"
+msgstr "ключевое слово в коде"
+
+#: src/palette.rs
+msgid "a string in code"
+msgstr "строка в коде"
+
+#: src/palette.rs
+msgid "a number in code"
+msgstr "число в коде"
+
+#: src/palette.rs
+msgid "a comment in code"
+msgstr "комментарий в коде"
+
+#: src/palette.rs
+msgid "the text on a note"
+msgstr "текст на заметке"
+
+#: src/paper.rs
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid "Links"
+msgstr "Ссылки"
+
+#: src/repo.rs
+msgid "Changelog"
+msgstr "Изменения"
+
+#: src/repo.rs
+msgid "Contributing"
+msgstr "Как помочь проекту"
+
+#: src/repo.rs
+msgid "Code of conduct"
+msgstr "Правила поведения"
+
+#: src/repo.rs
+msgid "Security"
+msgstr "Безопасность"
+
+#: src/repo.rs
+msgid "Support"
+msgstr "Поддержка"
+
+#: src/repo.rs
+msgid "License"
+msgstr "Лицензия"
+
+#: src/repo.rs
+msgid "Documentation (mdBook)"
+msgstr "Документация (mdBook)"
+
+#: src/repo.rs
+msgid "Documentation (MkDocs)"
+msgstr "Документация (MkDocs)"
+
+#: src/repo.rs
+msgid "Documentation"
+msgstr "Документация"
+
+#: src/repo.rs
+msgid "What this directory holds."
+msgstr "Что лежит в этой папке."
+
+#: src/repo.rs
+msgid "No README here — this is what the directory holds."
+msgstr "README здесь нет — вот что лежит в папке."
+
+#: src/repo.rs
+msgid ""
+"The hosting returned the first {count} entries; there may be more. [Open the directory on the hosting]({address})."
+msgstr ""
+"Хостинг отдал первые {count} записей; их может быть больше. [Открыть папку на хостинге]({address})."
+
+#: src/store.rs
+msgid "The history file"
+msgstr "Файл истории"
+
+#: src/store.rs
+msgid "**History is not being saved.** {file} cannot be written."
+msgstr "**История не сохраняется.** В {file} нельзя записать."
+
+#: src/store.rs
+msgid "Nothing here yet. Pages you read show up on this list."
+msgstr "Здесь пока пусто. Прочитанные страницы появятся в этом списке."
+
+#: src/store.rs
+msgid ""
+"This list is a plain text file: {file}. Delete a line to forget one page; Settings has a button that forgets them all."
+msgstr ""
+"Этот список — обычный текстовый файл: {file}. Удалите строку, чтобы забыть одну страницу; в настройках есть кнопка, которая стирает все."
+
+#: src/store.rs
+msgid "Recently read"
+msgstr "Недавно прочитанное"
+
+#: src/store.rs
+msgid "All history…"
+msgstr "Вся история…"
+
+#: src/store.rs
+msgid ""
+"Nothing here yet. The star (**Ctrl+D** in the window) keeps the page you are reading; press it again to take the page off this list."
+msgstr ""
+"Здесь пока пусто. Звёздочка (**Ctrl+D** в окне) сохраняет страницу, которую вы читаете; нажмите её ещё раз, чтобы убрать страницу из списка."
+
+#: src/store.rs
+msgid ""
+"A bookmark keeps **your copy** of its page for good — the text as you last read it, even after you forget everything you have read."
+msgstr ""
+"Закладка навсегда хранит **вашу копию** страницы — текст таким, каким вы его читали в последний раз, даже если вы сотрёте всё прочитанное."
+
+#: src/store.rs
+msgid "This list is a plain text file: {file}."
+msgstr "Этот список — обычный текстовый файл: {file}."
+
+#: src/store.rs
+msgid "Today"
+msgstr "Сегодня"
+
+#: src/store.rs
+msgid "Yesterday"
+msgstr "Вчера"
+
+#: src/store.rs
+msgid "{weekday}, {date}"
+msgstr "{weekday}, {date}"
+
+#: src/store.rs
+msgid "Thursday"
+msgstr "Четверг"
+
+#: src/store.rs
+msgid "Friday"
+msgstr "Пятница"
+
+#: src/store.rs
+msgid "Saturday"
+msgstr "Суббота"
+
+#: src/store.rs
+msgid "Sunday"
+msgstr "Воскресенье"
+
+#: src/store.rs
+msgid "Monday"
+msgstr "Понедельник"
+
+#: src/store.rs
+msgid "Tuesday"
+msgstr "Вторник"
+
+#: src/store.rs
+msgid "Wednesday"
+msgstr "Среда"
+
+#: src/store.rs
+msgid "{day} {month} {year}"
+msgstr "{day} {month} {year}"
+
+#: src/store.rs
+msgid "January"
+msgstr "января"
+
+#: src/store.rs
+msgid "February"
+msgstr "февраля"
+
+#: src/store.rs
+msgid "March"
+msgstr "марта"
+
+#: src/store.rs
+msgid "April"
+msgstr "апреля"
+
+#: src/store.rs
+msgid "May"
+msgstr "мая"
+
+#: src/store.rs
+msgid "June"
+msgstr "июня"
+
+#: src/store.rs
+msgid "July"
+msgstr "июля"
+
+#: src/store.rs
+msgid "August"
+msgstr "августа"
+
+#: src/store.rs
+msgid "September"
+msgstr "сентября"
+
+#: src/store.rs
+msgid "October"
+msgstr "октября"
+
+#: src/store.rs
+msgid "November"
+msgstr "ноября"
+
+#: src/store.rs
+msgid "December"
+msgstr "декабря"
+
+#: src/ui/drawing.rs
+msgid ""
+"Brevier closed before its window appeared last time, so it now draws without the graphics card."
+msgstr ""
+"В прошлый раз Brevier закрылся, не успев показать окно, поэтому теперь он рисует без видеокарты."
+
+#: src/ui/gtk.rs
+msgid "A list of links, not an article — pick one to read."
+msgstr "Это список ссылок, а не статья — выберите, что читать."
+
+#: src/ui/gtk.rs
+msgid "Served as Markdown by the site — the author's exact text."
+msgstr "Сайт сам отдал Markdown — это точный текст автора."
+
+#: src/ui/gtk.rs
+msgid ""
+"Not secure: this page came over plain http, so anyone on the way can read and change it."
+msgstr ""
+"Не защищено: страница пришла по простому http, и любой по дороге может её прочитать и изменить."
+
+#: src/ui/gtk.rs
+msgid "Search {engine} or type an address"
+msgstr "Искать в {engine} или ввести адрес"
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid "Contents"
+msgstr "Содержание"
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Menu"
+msgstr "Меню"
+
+#: src/ui/gtk.rs
+msgid "Reset zoom (Ctrl+0)"
+msgstr "Обычный масштаб (Ctrl+0)"
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "find on page"
+msgstr "найти на странице"
+
+#: src/ui/gtk.rs
+msgid "Forward (Alt+→)"
+msgstr "Вперёд (Alt+→)"
+
+#: src/ui/gtk.rs
+msgid "New tab (Ctrl+T)"
+msgstr "Новая вкладка (Ctrl+T)"
+
+#: src/ui/gtk.rs
+msgid "History (Ctrl+H)"
+msgstr "История (Ctrl+H)"
+
+#: src/ui/gtk.rs
+msgid "Previous (Shift+Enter)"
+msgstr "Предыдущее (Shift+Enter)"
+
+#: src/ui/gtk.rs
+msgid "Next (Enter)"
+msgstr "Следующее (Enter)"
+
+#: src/ui/gtk.rs
+msgid "Save the article (Ctrl+S)"
+msgstr "Сохранить статью (Ctrl+S)"
+
+#: src/ui/gtk.rs
+msgid "Keep this page (Ctrl+D)"
+msgstr "В закладки (Ctrl+D)"
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid "Settings"
+msgstr "Настройки"
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid "Reading"
+msgstr "Чтение"
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid "Dark theme"
+msgstr "Тёмная тема"
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid "Warm dark, in the same row as the ivory paper."
+msgstr "Тёплая тёмная, в одном ряду со светлой бумагой."
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid "Paper"
+msgstr "Бумага"
+
+#: src/ui/gtk.rs
+msgid ""
+"Ivory, white, grey or sepia, each with its own ink; in the dark theme, warm, grey or black. Each theme keeps its own. High contrast sets its own paper over any of them."
+msgstr ""
+"Слоновая кость, белая, серая или сепия, у каждой свой цвет текста; в тёмной теме — тёплая, серая или чёрная. У каждой темы своя. Высокий контраст кладёт свою бумагу поверх любой."
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid "High contrast"
+msgstr "Высокий контраст"
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid ""
+"Black ink on white paper, or white on black in the dark theme. Until you choose, Brevier follows your system's contrast setting."
+msgstr ""
+"Чёрный текст на белом, а в тёмной теме — белый на чёрном. Пока вы не выбрали сами, Brevier следует настройке контраста в системе."
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid "Images"
+msgstr "Картинки"
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid ""
+"Off means no decoding at all: after JavaScript is gone, the image decoder is the one serious attack surface left."
+msgstr ""
+"Если выключить, картинки вообще не разбираются: без JavaScript разбор картинок — единственное серьёзное место для атаки."
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid "Forget"
+msgstr "Стереть"
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid "Keep a copy of every page you read"
+msgstr "Хранить копию каждой прочитанной страницы"
+
+#: src/ui/gtk.rs
+msgid ""
+"Each article you read is kept as a Markdown file — your copy, next to the page in the history — so you can read it and search it even when the site is gone. Off: new pages are not kept; what is there stays."
+msgstr ""
+"Каждая прочитанная статья хранится файлом Markdown — ваша копия, рядом со страницей в истории, — её можно читать и искать в ней, даже когда сайта уже нет. Если выключить, новые страницы не хранятся, а прежние остаются."
+
+#: src/ui/gtk.rs
+msgid "Keep the copies as plain files"
+msgstr "Хранить копии обычными файлами"
+
+#: src/ui/gtk.rs
+msgid ""
+"Plain .md files that other programs can open — Obsidian, desktop search, another reader — at about twice the space. Off: compressed .md.lz4, which lz4 -d opens. Copies kept before stay as they are."
+msgstr ""
+"Обычные файлы .md, которые откроют и другие программы — Obsidian, поиск по компьютеру, другая читалка, — но места займут примерно вдвое больше. Если выключить — сжатые .md.lz4, их открывает lz4 -d. Уже сохранённые копии остаются как есть."
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid "Forget everything you have read"
+msgstr "Стереть всё прочитанное"
+
+#: src/ui/gtk.rs
+msgid ""
+"The list at brevier:history goes away, the address bar stops suggesting those pages, and the copies of what you read are deleted. Bookmarks and notes, with their copies, and open tabs stay."
+msgstr ""
+"Список в brevier:history исчезнет, адресная строка перестанет подсказывать эти страницы, а копии прочитанного будут удалены. Закладки и заметки с их копиями и открытые вкладки останутся."
+
+#: src/ui/gtk.rs
+msgid "Printing"
+msgstr "Печать"
+
+#: src/ui/gtk.rs
+msgid "Link addresses at the end"
+msgstr "Адреса ссылок в конце"
+
+#: src/ui/gtk.rs
+msgid ""
+"On paper there is nothing to click: a link gets a small number, and its address is listed under the article."
+msgstr ""
+"На бумаге не нажмёшь: у ссылки появляется маленький номер, а её адрес печатается под статьёй."
+
+#: src/ui/gtk.rs
+msgid "Your notes and highlights"
+msgstr "Ваши заметки и отметки"
+
+#: src/ui/gtk.rs
+msgid ""
+"Highlights stay where they are, and your notes follow the article in a section of their own."
+msgstr ""
+"Отметки остаются на своих местах, а заметки идут после статьи отдельным разделом."
+
+#: src/ui/gtk.rs
+msgid "Address, date and page numbers"
+msgstr "Адрес, дата и номера страниц"
+
+#: src/ui/gtk.rs
+msgid ""
+"The first page names the address and the day, the others carry the title, and every page is numbered at the bottom."
+msgstr ""
+"На первой странице — адрес и дата, на остальных — заголовок, и внизу каждой — номер."
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid "For developers"
+msgstr "Для разработчиков"
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid "Your own User-Agent"
+msgstr "Своя строка User-Agent"
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid ""
+"Brevier tells every site that it is Brevier. On, it sends the line below instead."
+msgstr ""
+"Brevier говорит каждому сайту, что он Brevier. Если включить, вместо этого он отправит строку ниже."
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid "Type"
+msgstr "Текст"
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid "Your own, fine-tuned below."
+msgstr "Ваш собственный, настроен ниже."
+
+#: src/ui/gtk.rs
+msgid "That would not fit on this screen; a shorter line length makes room"
+msgstr "На этом экране так не поместится; освободит место строка покороче"
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid "Typeface"
+msgstr "Шрифт"
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid ""
+"Noto Sans comes with Brevier and looks the same everywhere. The others are whatever your system calls serif and sans."
+msgstr ""
+"Noto Sans идёт вместе с Brevier и везде выглядит одинаково. Остальные — те, что ваша система называет шрифтами с засечками и без."
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid "Size"
+msgstr "Размер"
+
+#: src/ui/gtk.rs
+msgid ""
+"Everything grows with it: headings, indents, code. Zoom stays on top, for this run only."
+msgstr ""
+"Вместе с ним растёт всё: заголовки, отступы, код. Масштаб действует поверх, до закрытия окна."
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid "Line length"
+msgstr "Длина строки"
+
+#: src/ui/gtk.rs
+msgid "Kept in ems, so a line holds the same number of letters at any size."
+msgstr ""
+"Считается в кеглях, поэтому в строке столько же букв при любом размере."
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid "Line spacing"
+msgstr "Межстрочный интервал"
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid "In parts of the size."
+msgstr "В долях размера шрифта."
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid "Paragraph spacing"
+msgstr "Между абзацами"
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid ""
+"Space between paragraphs, in lines. Or none, the way books do it: each new paragraph starts a little to the right instead."
+msgstr ""
+"Расстояние между абзацами, в строках. Или никакого, как в книгах: тогда каждый новый абзац начинается с отступа."
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid "Justified text"
+msgstr "Выравнивание по ширине"
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid ""
+"Even right edges. Bearable only with hyphenation, which Brevier does when the page names its language."
+msgstr ""
+"Ровный правый край. Хорошо выглядит только с переносами, а их Brevier ставит, когда страница называет свой язык."
+
+#: src/ui/gtk.rs
+msgid "Style"
+msgstr "Вид"
+
+#: src/ui/gtk.rs
+msgid ""
+"Four ready-made looks; the sample below shows the one you pick. Fine-tune any of them further down."
+msgstr ""
+"Четыре готовых вида; образец ниже показывает выбранный. Любой можно подстроить ниже."
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid "Fine-tune"
+msgstr "Тонкая настройка"
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid "The type is yours"
+msgstr "Шрифт выбираете вы"
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid ""
+"Choose the face, the size, the length of the line and the space between lines once, and every page you open is set the same way: a news site, a blog, the documentation of a library."
+msgstr ""
+"Выберите шрифт, размер, длину строки и расстояние между строками один раз — и каждая страница будет набрана так же: новостной сайт, блог, документация к библиотеке."
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid "The site decides what to say; how it reads is up to you."
+msgstr "Что сказать, решает сайт; как это читать — решаете вы."
+
+#: src/ui/gtk.rs
+msgid ""
+"Your own colours, one per line, like “paper #1e1e2e”, under [light] or [dark], in {path}. Each section joins the papers of its theme as “Your colours”; what you leave out comes from the paper and the ink."
+msgstr ""
+"Свои цвета, по одному в строке, например «paper #1e1e2e», в разделе [light] или [dark], в файле {path}. Каждый раздел добавляется к бумаге своей темы как «Свои цвета»; чего нет в файле, берётся из бумаги и цвета текста."
+
+#: src/ui/gtk.rs
+msgid "Create the file"
+msgstr "Создать файл"
+
+#: src/ui/gtk.rs
+msgid "From {path}. Brevier reads it again whenever you save it."
+msgstr ""
+"Из {path}. Brevier перечитывает его каждый раз, когда вы его сохраняете."
+
+#: src/ui/gtk.rs
+msgid "Show the file"
+msgstr "Показать файл"
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Only a web page can be checked"
+msgstr "Проверить можно только веб-страницу"
+
+#: src/ui/gtk.rs
+msgid "Notes are shown beside the text"
+msgstr "Заметки видны рядом с текстом"
+
+#: src/ui/gtk.rs
+msgid "Notes are hidden; the highlights stay"
+msgstr "Заметки скрыты, отметки остались"
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Reload"
+msgstr "Обновить"
+
+#: src/ui/gtk.rs
+msgid "Print…"
+msgstr "Печать…"
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Check this page"
+msgstr "Проверить страницу"
+
+#: src/ui/gtk.rs
+msgid "Show notes beside the text"
+msgstr "Заметки рядом с текстом"
+
+#: src/ui/gtk.rs
+msgid "Export this page's notes…"
+msgstr "Выгрузить заметки страницы…"
+
+#: src/ui/gtk.rs
+msgid "Export all notes…"
+msgstr "Выгрузить все заметки…"
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Search what you've read"
+msgstr "Поиск по прочитанному"
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "No other browser is registered for links"
+msgstr "Другой браузер для ссылок не установлен"
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+#: android/app/src/main/java/io/github/gurov/brevier/Tab.kt
+msgid "New tab"
+msgstr "Новая вкладка"
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/ArticleView.kt
+msgid "Highlight"
+msgstr "Отметить"
+
+#: src/ui/gtk.rs
+msgid "Note…"
+msgstr "Заметка…"
+
+#: src/ui/gtk.rs
+msgid "Print selection…"
+msgstr "Печать выделенного…"
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Loading"
+msgstr "Загрузка"
+
+#: src/ui/gtk.rs
+msgid "Kept — the list is at brevier:bookmarks"
+msgstr "Сохранено — список в brevier:bookmarks"
+
+#: src/ui/gtk.rs
+msgid "Taken off the bookmarks"
+msgstr "Убрано из закладок"
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Forget everything you have read?"
+msgstr "Стереть всё прочитанное?"
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Cancel"
+msgstr "Отмена"
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "The list of pages you have read is empty now"
+msgstr "Список прочитанных страниц теперь пуст"
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Loading…"
+msgstr "Загрузка…"
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/ArticleView.kt
+#: android/app/src/main/java/io/github/gurov/brevier/Core.kt
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "The load fell through"
+msgstr "Загрузка сорвалась"
+
+#: src/ui/gtk.rs
+msgid "Back to the start page (Alt+←)"
+msgstr "На начальную страницу (Alt+←)"
+
+#: src/ui/gtk.rs
+msgid "Back (Alt+←)"
+msgstr "Назад (Alt+←)"
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "{title} — Brevier"
+msgstr "{title} — Brevier"
+
+#: src/ui/gtk.rs
+msgid ""
+"That step would not fit on this screen; a shorter line length in Settings makes room"
+msgstr ""
+"Так на этом экране не поместится; место освободит строка покороче в настройках"
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/ArticleView.kt
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Open in your browser"
+msgstr "Открыть в браузере"
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "In this repository"
+msgstr "В этом репозитории"
+
+#: src/ui/gtk.rs
+msgid "No longer on the page"
+msgstr "Этого больше нет на странице"
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "On this page"
+msgstr "На этой странице"
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "On this site"
+msgstr "На этом сайте"
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "This site has a feed"
+msgstr "У сайта есть лента"
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "This site has feeds"
+msgstr "У сайта есть ленты"
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/ArticleView.kt
+msgid "loading the image…"
+msgstr "картинка загружается…"
+
+#: src/ui/gtk.rs
+msgid "Save image…"
+msgstr "Сохранить картинку…"
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Not saved: {why}"
+msgstr "Не сохранено: {why}"
+
+#: src/ui/gtk.rs
+msgid "Not saved: the load was interrupted"
+msgstr "Не сохранено: загрузка прервалась"
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Save image"
+msgstr "Сохранить картинку"
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Saved as {name}"
+msgstr "Сохранено как {name}"
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Not saved: the write was interrupted"
+msgstr "Не сохранено: запись прервалась"
+
+#: src/ui/gtk.rs
+msgid "Save article"
+msgstr "Сохранить статью"
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Saving…"
+msgstr "Сохраняю…"
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "{n} image"
+msgid_plural "{n} images"
+msgstr[0] "{n} картинка"
+msgstr[1] "{n} картинки"
+msgstr[2] "{n} картинок"
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "{n} image could not be fetched"
+msgid_plural "{n} images could not be fetched"
+msgstr[0] "{n} картинку не удалось загрузить"
+msgstr[1] "{n} картинки не удалось загрузить"
+msgstr[2] "{n} картинок не удалось загрузить"
+
+#: src/ui/gtk.rs
+msgid "Nothing to print yet"
+msgstr "Печатать пока нечего"
+
+#: src/ui/gtk.rs
+msgid "Getting the pictures ready for paper…"
+msgstr "Готовлю картинки к печати…"
+
+#: src/ui/gtk.rs
+msgid "the printer refused"
+msgstr "принтер отказался"
+
+#: src/ui/gtk.rs
+msgid "Not printed: {why}"
+msgstr "Не напечатано: {why}"
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Continue from {share}%"
+msgstr "Продолжить с {share}%"
+
+#: src/ui/gtk.rs
+msgid "You have read part of this page before."
+msgstr "Вы уже читали часть этой страницы."
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Note removed"
+msgstr "Заметка удалена"
+
+#: src/ui/gtk.rs
+msgid "There is no picture to paste"
+msgstr "Нет картинки, чтобы вставить"
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Picture removed"
+msgstr "Картинка удалена"
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Picture added to the note"
+msgstr "Картинка добавлена в заметку"
+
+#: src/ui/gtk.rs
+msgid "Pictures"
+msgstr "Картинки"
+
+#: src/ui/gtk.rs
+msgid "Add a picture to the note"
+msgstr "Добавить картинку в заметку"
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/ArticleView.kt
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Your picture"
+msgstr "Ваша картинка"
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "No notes on this page"
+msgstr "На этой странице заметок нет"
+
+#: src/ui/gtk.rs
+msgid "Export all notes"
+msgstr "Выгрузить все заметки"
+
+#: src/ui/gtk.rs
+msgid "Export the notes"
+msgstr "Выгрузить заметки"
+
+#: src/ui/gtk.rs
+msgid "Exporting…"
+msgstr "Выгружаю…"
+
+#: src/ui/gtk.rs
+msgid "Notes exported as {name}"
+msgstr "Заметки выгружены в {name}"
+
+#: src/ui/gtk.rs
+msgid "{n} picture"
+msgid_plural "{n} pictures"
+msgstr[0] "{n} картинка"
+msgstr[1] "{n} картинки"
+msgstr[2] "{n} картинок"
+
+#: src/ui/gtk.rs
+msgid "Not exported: {why}"
+msgstr "Не выгружено: {why}"
+
+#: src/ui/gtk.rs
+msgid "Not exported: the write was interrupted"
+msgstr "Не выгружено: запись прервалась"
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Highlighted · it is on the shelf"
+msgstr "Отмечено · видно в содержании"
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Note kept · it is on the shelf"
+msgstr "Заметка сохранена · видна в содержании"
+
+#: src/ui/gtk.rs
+#: src/ui/margin.rs
+#: android/app/src/main/java/io/github/gurov/brevier/ArticleView.kt
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Note"
+msgstr "Заметка"
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Keep"
+msgstr "Сохранить"
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "No longer on the page: {note}"
+msgstr "Этого больше нет на странице: {note}"
+
+#: src/ui/gtk.rs
+msgid "Add a note…"
+msgstr "Добавить заметку…"
+
+#: src/ui/gtk.rs
+msgid "Edit the note…"
+msgstr "Изменить заметку…"
+
+#: src/ui/gtk.rs
+#: src/ui/margin.rs
+msgid "Add a picture…"
+msgstr "Добавить картинку…"
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid "Remove"
+msgstr "Удалить"
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Edit the note"
+msgstr "Изменить заметку"
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "no matches"
+msgstr "не найдено"
+
+#: src/ui/gtk.rs
+msgid "{at} of {total}"
+msgstr "{at} из {total}"
+
+#: src/ui/margin.rs
+msgid "Write a few words, or paste a picture"
+msgstr "Напишите пару слов или вставьте картинку"
+
+#: src/ui/margin.rs
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Edit"
+msgstr "Изменить"
+
+#: src/ui/margin.rs
+msgid "Paste a picture"
+msgstr "Вставить картинку"
+
+#: src/ui/margin.rs
+msgid "Remove the note"
+msgstr "Удалить заметку"
+
+#: src/ui/margin.rs
+msgid "Your picture · click to see it larger"
+msgstr "Ваша картинка · щёлкните, чтобы увеличить"
+
+#: src/ui/margin.rs
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "The picture could not be read"
+msgstr "Картинку не удалось прочитать"
+
+#: src/ui/margin.rs
+msgid "Remove the picture"
+msgstr "Удалить картинку"
+
+#: android/app/src/main/java/io/github/gurov/brevier/ArticleView.kt
+msgid "Your note: {note}"
+msgstr "Ваша заметка: {note}"
+
+#: android/app/src/main/java/io/github/gurov/brevier/ArticleView.kt
+msgid "a picture"
+msgstr "картинка"
+
+#: android/app/src/main/java/io/github/gurov/brevier/Core.kt
+msgid "The image did not fit in memory"
+msgstr "Картинка не поместилась в памяти"
+
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Search or type an address"
+msgstr "Поиск или адрес"
+
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Clear"
+msgstr "Очистить"
+
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid "Tabs"
+msgstr "Вкладки"
+
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Back"
+msgstr "Назад"
+
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Previous"
+msgstr "Предыдущее"
+
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Next"
+msgstr "Следующее"
+
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Close search"
+msgstr "Закрыть поиск"
+
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Tab closed · Undo"
+msgstr "Вкладка закрыта · Вернуть"
+
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Tab closed. Tap to undo"
+msgstr "Вкладка закрыта. Коснитесь, чтобы вернуть"
+
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "{copy} Reload, in the menu, loads the page afresh."
+msgstr "{copy} «Обновить» в меню загрузит страницу заново."
+
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Back to the start page"
+msgstr "На начальную страницу"
+
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Not a link we can open"
+msgstr "Такую ссылку не открыть"
+
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Opened in a new tab"
+msgstr "Открыто в новой вкладке"
+
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Open in a new tab"
+msgstr "Открыть в новой вкладке"
+
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Copy link"
+msgstr "Копировать ссылку"
+
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Link copied"
+msgstr "Ссылка скопирована"
+
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Not kept"
+msgstr "Не сохранено"
+
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Add a note"
+msgstr "Добавить заметку"
+
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Add a picture"
+msgstr "Добавить картинку"
+
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "No app offers pictures"
+msgstr "Нет приложения, которое даёт картинки"
+
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Adding the picture…"
+msgstr "Добавляю картинку…"
+
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Close"
+msgstr "Закрыть"
+
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "No app takes files"
+msgstr "Нет приложения, которое принимает файлы"
+
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "A few words next to the passage"
+msgstr "Пара слов рядом с отрывком"
+
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Share image"
+msgstr "Поделиться картинкой"
+
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "No app takes pictures"
+msgstr "Нет приложения, которое принимает картинки"
+
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Saved to {folder} as {name}"
+msgstr "Сохранено в {folder} как {name}"
+
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Not saved: there is no place to save files"
+msgstr "Не сохранено: файлы некуда сохранить"
+
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Open with"
+msgstr "Открыть с помощью"
+
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Zoom {zoom}"
+msgstr "Масштаб {zoom}"
+
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Share"
+msgstr "Поделиться"
+
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Paste and go"
+msgstr "Вставить и перейти"
+
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Nothing to share with"
+msgstr "Поделиться не с кем"
+
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Nothing to paste"
+msgstr "Вставлять нечего"
+
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Forward"
+msgstr "Вперёд"
+
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Keep this page"
+msgstr "В закладки"
+
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Save the article"
+msgstr "Сохранить статью"
+
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Find on page"
+msgstr "Найти на странице"
+
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Nothing to open outside"
+msgstr "Открывать снаружи нечего"
+
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Nothing to share"
+msgstr "Делиться нечем"
+
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Share this page's notes"
+msgstr "Поделиться заметками страницы"
+
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Share all notes"
+msgstr "Поделиться всеми заметками"
+
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Choose the browser in the system settings, under default apps"
+msgstr ""
+"Браузер выбирается в настройках системы, в разделе приложений по умолчанию"
+
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Kept in bookmarks"
+msgstr "Сохранено в закладках"
+
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Removed from bookmarks"
+msgstr "Убрано из закладок"
+
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "The end of the page"
+msgstr "Конец страницы"
+
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Next page: {title}"
+msgstr "Следующая страница: {title}"
+
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "There is no way to choose a file here"
+msgstr "Здесь нечем выбрать файл"
+
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "That file could not be read as colours"
+msgstr "Этот файл не читается как цвета"
+
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Your colours are gone; the paper is Brevier's again"
+msgstr "Свои цвета убраны, бумага снова как у Brevier"
+
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Your colours are in; choose them under Paper"
+msgstr "Свои цвета загружены, выберите их в разделе «Бумага»"
+
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Your colours are in, with {n} remark in the settings"
+msgid_plural "Your colours are in, with {n} remarks in the settings"
+msgstr[0] "Свои цвета загружены, в настройках {n} замечание"
+msgstr[1] "Свои цвета загружены, в настройках {n} замечания"
+msgstr[2] "Свои цвета загружены, в настройках {n} замечаний"
+
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid ""
+"The list of pages goes away, the address bar stops suggesting them, and the copies of what you read are deleted. Bookmarks and notes, with their copies, and open tabs stay."
+msgstr ""
+"Список страниц исчезнет, адресная строка перестанет их подсказывать, а копии прочитанного будут удалены. Закладки и заметки с их копиями и открытые вкладки останутся."
+
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Links from other apps now open in Brevier"
+msgstr "Ссылки из других приложений теперь открываются в Brevier"
+
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid "Close the list"
+msgstr "Закрыть список"
+
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid "Close tab"
+msgstr "Закрыть вкладку"
+
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid "Close settings"
+msgstr "Закрыть настройки"
+
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid ""
+"The dark theme's paper: warm, grey, or black for OLED screens. The light theme keeps its own. High contrast sets its own paper over any of them."
+msgstr ""
+"Бумага тёмной темы: тёплая, серая или чёрная для экранов OLED. У светлой темы своя. Высокий контраст кладёт свою бумагу поверх любой."
+
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid ""
+"Ivory, white, grey or sepia; each comes with its own ink. The dark theme keeps its own. High contrast sets its own paper over any of them."
+msgstr ""
+"Слоновая кость, белая, серая или сепия; у каждой свой цвет текста. У тёмной темы своя. Высокий контраст кладёт свою бумагу поверх любой."
+
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid "Slide the bar away"
+msgstr "Убирать панель"
+
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid ""
+"Reading down, the bar at the top moves out of the text's way as far as your finger goes; reading back up brings it back. Off: it stays put."
+msgstr ""
+"Когда листаете вниз, верхняя панель уходит с пути текста вслед за пальцем; вверх — возвращается. Если выключить, панель стоит на месте."
+
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid "Full screen"
+msgstr "Во весь экран"
+
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid ""
+"While you read, the system's status and navigation bars go away and the bar at the top slides away with them. A swipe from the edge brings them back for a moment."
+msgstr ""
+"Пока вы читаете, строка состояния и кнопки системы скрыты, а верхняя панель уходит вместе с ними. Смахивание от края ненадолго их возвращает."
+
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid "Notes under their paragraphs"
+msgstr "Заметки под абзацами"
+
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid ""
+"Your words and pictures stand right under the passage they belong to, set apart by a green rule. Off: only the highlight stays, and a tap on it shows the note."
+msgstr ""
+"Ваши слова и картинки стоят прямо под своим отрывком, отделённые зелёной чертой. Если выключить, остаётся только отметка, а заметку покажет касание."
+
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid "Turning the page"
+msgstr "Листание"
+
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid "Tap to turn"
+msgstr "Листать касанием"
+
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid ""
+"A tap on the text turns a whole screen forward; on the left third, back. A tap in the middle shows the bar, and the very edges, where you hold the phone, do nothing. Links, pictures and notes work as before."
+msgstr ""
+"Касание текста листает на целый экран вперёд, касание левой трети — назад. Касание посередине показывает панель, а самые края, за которые держат телефон, ничего не делают. Ссылки, картинки и заметки работают как прежде."
+
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid "Left hand"
+msgstr "Левая рука"
+
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid "Taps swap sides: the right third turns back."
+msgstr "Стороны меняются: назад листает правая треть."
+
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid "Swipe sideways"
+msgstr "Смахивание вбок"
+
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid ""
+"Right to left turns forward, left to right back. Tables and code that scroll sideways still scroll."
+msgstr ""
+"Справа налево — вперёд, слева направо — назад. Таблицы и код, которые прокручиваются вбок, по-прежнему прокручиваются."
+
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid "Volume keys"
+msgstr "Кнопки громкости"
+
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid ""
+"Volume down turns forward, up back, while a page is open. Everywhere else they change the volume."
+msgstr ""
+"Когда открыта страница, «тише» листает вперёд, «громче» — назад. Везде ещё они меняют громкость."
+
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid "Default browser"
+msgstr "Браузер по умолчанию"
+
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid ""
+"Brevier is your browser: links from other apps open here, as new tabs. What needs JavaScript or a login goes on to your other browser — Open in your browser, in the menu."
+msgstr ""
+"Brevier — ваш браузер: ссылки из других приложений открываются здесь, в новых вкладках. Что требует JavaScript или входа, отправляется в другой браузер — пункт «Открыть в браузере» в меню."
+
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid ""
+"Links from other apps would open here, as new tabs. What needs JavaScript or a login goes on to your other browser — Open in your browser, in the menu."
+msgstr ""
+"Ссылки из других приложений открывались бы здесь, в новых вкладках. Что требует JavaScript или входа, отправляется в другой браузер — пункт «Открыть в браузере» в меню."
+
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid "Change"
+msgstr "Сменить"
+
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid "Make default"
+msgstr "Сделать основным"
+
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid ""
+"Each article you read is kept as a compressed Markdown file — your copy, next to the page in the history — so you can read it and search it even when the site is gone. Off: new pages are not kept; what is there stays."
+msgstr ""
+"Каждая прочитанная статья хранится сжатым файлом Markdown — ваша копия, рядом со страницей в истории, — её можно читать и искать в ней, даже когда сайта уже нет. Если выключить, новые страницы не хранятся, а прежние остаются."
+
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid ""
+"The list at brevier:history goes away, the address bar stops suggesting those pages, and the copies of what you read are deleted. Bookmarks, with their copies, and open tabs stay."
+msgstr ""
+"Список в brevier:history исчезнет, адресная строка перестанет подсказывать эти страницы, а копии прочитанного будут удалены. Закладки с их копиями и открытые вкладки останутся."
+
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid "{name}: {note}"
+msgstr "{name}: {note}"
+
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid "Four ready-made looks; the sample below shows the one you pick."
+msgstr "Четыре готовых вида; образец ниже показывает выбранный."
+
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid "Hide"
+msgstr "Скрыть"
+
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid "Show"
+msgstr "Показать"
+
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid "Face, size, line length, spacing and justified text, one by one."
+msgstr ""
+"Шрифт, размер, длина строки, интервалы и выравнивание — по отдельности."
+
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid ""
+"Headings and code grow with it; the margins stay narrow, so the text keeps the screen. Zoom stays on top, for this run only."
+msgstr ""
+"Заголовки и код растут вместе с ним; поля остаются узкими, и экран отдан тексту. Масштаб действует поверх, до закрытия приложения."
+
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid ""
+"Kept in ems, so a line holds the same number of letters at any size. On a phone the screen is usually narrower."
+msgstr ""
+"Считается в кеглях, поэтому в строке столько же букв при любом размере. На телефоне экран обычно уже."
+
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid ""
+"A file of your own colours, one per line, like “paper #1e1e2e”, under [light] or [dark]. Each section joins the papers of its theme; what you leave out comes from the paper and the ink."
+msgstr ""
+"Файл своих цветов, по одному в строке, например «paper #1e1e2e», в разделе [light] или [dark]. Каждый раздел добавляется к бумаге своей темы; чего нет в файле, берётся из бумаги и цвета текста."
+
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid "Under Paper, as “Your colours”. Replace takes another file instead."
+msgstr ""
+"В разделе «Бумага», как «Свои цвета». «Заменить» берёт вместо него другой файл."
+
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid "Choose a file"
+msgstr "Выбрать файл"
+
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid "Replace"
+msgstr "Заменить"
+
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid "Zoom"
+msgstr "Масштаб"
+
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid "Zoom out"
+msgstr "Уменьшить"
+
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid "Zoom in"
+msgstr "Увеличить"

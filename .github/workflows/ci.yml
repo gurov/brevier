@@ -68,6 +68,8 @@ jobs:
       # Знак — контур с плоским градиентом; сохранение из Inkscape это ломает.
       - name: The mark is an outline with a flat gradient
         run: python3 packaging/icons.py --check
+      - name: Every interface string is translated, placeholders kept
+        run: python3 po/update.py --check
 
   # Подпись по DCO у каждого коммита чужого PR: откуда пришёл вклад — запись
   # в истории, а не в памяти. Подпись должна быть автора коммита, а не любая.

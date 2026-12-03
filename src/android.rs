@@ -29,6 +29,8 @@
 //! под ним не ходит никогда: иначе одна медленная страница держала бы
 //! и подсказки адресной строки, и соседнюю вкладку.
 
+use crate::lang::tr;
+
 use std::collections::{HashMap, VecDeque};
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex, OnceLock};
@@ -154,9 +156,14 @@ pub extern "system" fn Java_io_github_gurov_brevier_Core_init<'caller>(
     _class: JClass<'caller>,
     context: JObject<'caller>,
     home: JString<'caller>,
+    languages: JString<'caller>,
 ) {
     let outcome = unowned.with_env(|env| -> Result<(), JniError> {
         let home = home.try_to_string(env)?;
+        // Язык интерфейса — по списку языков системы (`LocaleList`, через
+        // запятую), до всего, что пишет слова: свои цвета, начальная страница.
+        let languages = languages.try_to_string(env)?;
+        crate::lang::set(crate::lang::pick(languages.split(',')));
         store::set_home(PathBuf::from(home));
         // Пометка прошлого запуска (#57) — до первой страницы.
         crate::guard::watch();
@@ -177,6 +184,37 @@ pub extern "system" fn Java_io_github_gurov_brevier_Core_init<'caller>(
         Ok(())
     });
     outcome.resolve::<ThrowRuntimeExAndDefault>()
+}
+
+/// Язык интерфейса и его каталог: `{"code":"ru","strings":{"Reload":["Обновить"],…}}`.
+/// Строки Kotlin переводит им сам (`Words.kt`), формы числа — по `code`.
+fn catalog() -> String {
+    let lang = crate::lang::current();
+    let mut out = format!("{{\"code\":\"{}\",\"strings\":{{", lang.code());
+    for (at, (key, forms)) in crate::lang::entries(lang).enumerate() {
+        if at > 0 {
+            out.push(',');
+        }
+        json_string(&mut out, key);
+        out.push_str(":[");
+        for (n, form) in forms.iter().enumerate() {
+            if n > 0 {
+                out.push(',');
+            }
+            json_string(&mut out, form);
+        }
+        out.push(']');
+    }
+    out.push_str("}}");
+    out
+}
+
+/// Отказ без подробностей: `{"ok":false,"headline":…}`.
+fn refused(headline: &str) -> String {
+    let mut out = String::from("{\"ok\":false,\"headline\":");
+    json_string(&mut out, headline);
+    out.push('}');
+    out
 }
 
 /// Действие по имени; ответ — JSON.
@@ -287,6 +325,7 @@ fn call(method: &str, arg: &str) -> String {
     let field = |at: usize| fields.get(at).copied().unwrap_or("");
     match method {
         "typography" => typography(),
+        "catalog" => catalog(),
         "intro" => intro(),
         "parse" => parse(arg),
         "open" => open(field(0).parse().unwrap_or(0), field(1), field(2) == "1"),
@@ -628,7 +667,7 @@ fn intro() -> String {
         served: false,
         site: Vec::new(),
         feeds: Vec::new(),
-        lang: Some(crate::intro::LANG.to_owned()),
+        lang: Some(crate::intro::lang().to_owned()),
         next: None,
         archived: None,
     };
@@ -832,7 +871,7 @@ fn open(offset: i32, typed: &str, fresh: bool) -> String {
     links_json(&mut out, &document.feeds);
     if let Some(directory) = repo::directory_of(&document.address) {
         out.push_str(",\"directory\":");
-        entry_json(&mut out, "Files in this directory", &directory);
+        entry_json(&mut out, tr("Files in this directory"), &directory);
     }
     // Следующая страница (#35): листание (#55) в конце предлагает её, а сам
     // не уходит.
@@ -1110,9 +1149,9 @@ fn settings() -> String {
         .iter()
         .map(|style| {
             let mut out = String::from("{\"name\":");
-            json_string(&mut out, style.name);
+            json_string(&mut out, style.label());
             out.push_str(",\"note\":");
-            json_string(&mut out, style.note);
+            json_string(&mut out, style.description());
             out.push_str(&format!(",\"type\":{}}}", type_json(&style.set)));
             out
         })
@@ -1280,7 +1319,7 @@ fn savename(key: &str) -> String {
 /// и копирует туда Kotlin.
 fn save(key: &str, path: &str) -> String {
     let Some(mut document) = document(key) else {
-        return "{\"ok\":false,\"headline\":\"Nothing to save yet\"}".to_owned();
+        return refused(tr("Nothing to save yet"));
     };
     // Заметки едут в файл вместе со статьёй (#39): в конце, своим разделом,
     // а их картинки (#42) — рядом с картинками статьи.
@@ -1421,7 +1460,7 @@ fn export_notes(address: &str, dir: &str) -> String {
         .filter(|page| !page.is_empty())
         .collect();
     if pages.is_empty() {
-        return "{\"ok\":false,\"headline\":\"No notes yet\"}".to_owned();
+        return refused(tr("No notes yet"));
     }
     let path = std::path::Path::new(dir).join(save::notes_name(&pages));
     match save::notes(&path, &pages, &core.notes) {
@@ -1450,7 +1489,7 @@ fn add_note(offset: i32, address: &str, from: usize, to: usize, text: &str) -> S
         .iter()
         .find(|known| known.progress.address == key)
     else {
-        return "{\"ok\":false,\"headline\":\"Notes are kept for articles\"}".to_owned();
+        return refused(tr("Notes are kept for articles"));
     };
     let (from, to) = (
         page::chars_of_utf16(&reading.text, from),

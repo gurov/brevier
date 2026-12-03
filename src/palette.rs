@@ -34,6 +34,8 @@
 //! он ниже (`Own::notes`): решает читатель, а не мы. Высокий контраст —
 //! по-прежнему над ним.
 
+use crate::lang::{marked, tr};
+
 /// Найденное поиском. Цвета одни на обе темы и оба контраста: подсветка
 /// обязана читаться везде, а жёлтый маркер узнаётся без объяснений.
 pub const FOUND: &str = "#f2d47e";
@@ -118,13 +120,13 @@ impl Paper {
     /// Подпись в настройках.
     pub fn label(self, dark: bool) -> &'static str {
         match self {
-            Paper::Usual if dark => "Warm",
-            Paper::Usual => "Ivory",
-            Paper::White => "White",
-            Paper::Grey => "Grey",
-            Paper::Sepia => "Sepia",
-            Paper::Black => "Black",
-            Paper::Own => "Your colours",
+            Paper::Usual if dark => tr("Warm"),
+            Paper::Usual => tr("Ivory"),
+            Paper::White => tr("White"),
+            Paper::Grey => tr("Grey"),
+            Paper::Sepia => tr("Sepia"),
+            Paper::Black => tr("Black"),
+            Paper::Own => tr("Your colours"),
         }
     }
 }
@@ -247,8 +249,9 @@ impl Own {
                     "dark" => current = Some(1),
                     other => {
                         current = None;
-                        notes.push(format!(
-                            "Line {number}: “[{other}]” — the sections are [light] and [dark]."
+                        notes.push(crate::lang::fill(
+                            tr("Line {number}: “[{other}]” — the sections are [light] and [dark]."),
+                            &[("number", &number.to_string()), ("other", other)],
                         ));
                     }
                 }
@@ -258,28 +261,35 @@ impl Own {
                 continue;
             }
             let Some(at) = current else {
-                notes.push(format!(
-                    "Line {number}: a colour before [light] or [dark] belongs to neither."
+                notes.push(crate::lang::fill(
+                    tr("Line {number}: a colour before [light] or [dark] belongs to neither."),
+                    &[("number", &number.to_string())],
                 ));
                 continue;
             };
             let mut words = line.split_whitespace();
             let (Some(name), Some(value)) = (words.next(), words.next()) else {
-                notes.push(format!(
-                    "Line {number}: a name and a colour, like “paper #1e1e2e”."
+                notes.push(crate::lang::fill(
+                    tr("Line {number}: a name and a colour, like “paper #1e1e2e”."),
+                    &[("number", &number.to_string())],
                 ));
                 continue;
             };
             let Some(field) = field_name(name) else {
-                notes.push(format!(
-                    "Line {number}: “{name}” is not one of Brevier's colours ({}).",
-                    FIELDS.join(", ")
+                notes.push(crate::lang::fill(
+                    tr("Line {number}: “{name}” is not one of Brevier's colours ({names})."),
+                    &[
+                        ("number", &number.to_string()),
+                        ("name", name),
+                        ("names", &FIELDS.join(", ")),
+                    ],
                 ));
                 continue;
             };
             let Some(hex) = hex_colour(value) else {
-                notes.push(format!(
-                    "Line {number}: “{value}” is not a colour; write it as #rrggbb."
+                notes.push(crate::lang::fill(
+                    tr("Line {number}: “{value}” is not a colour; write it as #rrggbb."),
+                    &[("number", &number.to_string()), ("value", value)],
                 ));
                 continue;
             };
@@ -294,8 +304,13 @@ impl Own {
         for (theme, colors) in [("light", &light), ("dark", &dark)] {
             if let Some(colors) = colors {
                 notes.extend(low_contrast(colors).into_iter().map(|(what, ratio)| {
-                    format!(
-                        "In [{theme}], {what} reads at {ratio:.1}:1; 4.5:1 is the least that WCAG asks for."
+                    crate::lang::fill(
+                        tr("In [{theme}], {what} reads at {ratio}:1; 4.5:1 is the least that WCAG asks for."),
+                        &[
+                            ("theme", theme),
+                            ("what", tr(what)),
+                            ("ratio", &format!("{ratio:.1}")),
+                        ],
                     )
                 }));
             }
@@ -402,16 +417,16 @@ fn mix(from: &str, to: &str, share: f64) -> String {
 /// Текст своего набора, что ниже AA, — те же пары, что сверяет тест готовых тонов.
 fn low_contrast(c: &Colors) -> Vec<(&'static str, f64)> {
     let pairs = [
-        ("the text", c.ink, c.paper),
-        ("a link", c.link, c.paper),
-        ("muted text", c.dim, c.paper),
-        ("the text on the shelf", c.ink, c.shelf),
-        ("the text in code", c.ink, c.panel),
-        ("a keyword in code", c.keyword, c.panel),
-        ("a string in code", c.literal, c.panel),
-        ("a number in code", c.number, c.panel),
-        ("a comment in code", c.comment, c.panel),
-        ("the text on a note", c.ink, c.note),
+        (marked("the text"), c.ink, c.paper),
+        (marked("a link"), c.link, c.paper),
+        (marked("muted text"), c.dim, c.paper),
+        (marked("the text on the shelf"), c.ink, c.shelf),
+        (marked("the text in code"), c.ink, c.panel),
+        (marked("a keyword in code"), c.keyword, c.panel),
+        (marked("a string in code"), c.literal, c.panel),
+        (marked("a number in code"), c.number, c.panel),
+        (marked("a comment in code"), c.comment, c.panel),
+        (marked("the text on a note"), c.ink, c.note),
     ];
     pairs
         .into_iter()

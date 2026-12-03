@@ -27,6 +27,8 @@
 //! **Пишет только интерфейс.** cli — инструмент конвейера, и `--check`
 //! с корпусом обязаны видеть сеть, а не вчерашний слепок.
 
+use crate::lang::{fill, tr, trn};
+
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -182,17 +184,20 @@ fn copy_note_at(saved: SystemTime, now: SystemTime) -> String {
     let hours = minutes / 60;
     let days = hours / 24;
     let age = match (days, hours, minutes) {
-        (0, 0, 0) => "a moment ago".to_owned(),
-        (0, 0, 1) => "a minute ago".to_owned(),
-        (0, 0, m) => format!("{m} minutes ago"),
-        (0, 1, _) => "an hour ago".to_owned(),
-        (0, h, _) => format!("{h} hours ago"),
-        (1, _, _) => "yesterday".to_owned(),
-        (d, _, _) => format!("{d} days ago"),
+        (0, 0, 0) => tr("a moment ago").to_owned(),
+        (0, 0, 1) => tr("a minute ago").to_owned(),
+        (0, 0, m) => trn("{n} minute ago", "{n} minutes ago", m),
+        (0, 1, _) => tr("an hour ago").to_owned(),
+        (0, h, _) => trn("{n} hour ago", "{n} hours ago", h),
+        (1, _, _) => tr("yesterday").to_owned(),
+        (d, _, _) => trn("{n} day ago", "{n} days ago", d),
     };
     // Не «your copy»: так читатель зовёт копию в архиве, и два разных
     // хранилища под одним словом путались (13 октября 2026).
-    format!("Opened without downloading, saved {age}.")
+    fill(
+        tr("Opened without downloading, saved {age}."),
+        &[("age", &age)],
+    )
 }
 
 /// Годится ли документ в кэш: статья из сети или из репозитория.

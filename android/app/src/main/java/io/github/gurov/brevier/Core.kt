@@ -21,7 +21,7 @@ object Core {
     /** Разделитель полей аргумента `call`: его не бывает ни в адресах, ни в заголовках. */
     private const val FIELD = '\u001f'
 
-    external fun init(context: Context, home: String)
+    external fun init(context: Context, home: String, languages: String)
     private external fun call(method: String, arg: String): String
     /**
      * Картинка, разобранная ядром. `null` бывает, когда нативная сторона
@@ -43,21 +43,21 @@ object Core {
      * умирал мимо обработчика исключений и мимо сторожа (#57).
      */
     fun raster(bytes: ByteArray?): Raster {
-        if (bytes == null || bytes.isEmpty()) return Raster(null, "The load fell through")
+        if (bytes == null || bytes.isEmpty()) return Raster(null, tr("The load fell through"))
         val size = bytes.size
         if (bytes[size - 1].toInt() != 0) return Raster(null, String(bytes, 0, size - 1))
-        if (size < 13) return Raster(null, "The load fell through")
+        if (size < 13) return Raster(null, tr("The load fell through"))
         val tail = java.nio.ByteBuffer.wrap(bytes, size - 13, 12)
         val w = tail.int
         val h = tail.int
         val depth = tail.int
-        if (w <= 0 || h <= 0 || w.toLong() * h * 4 > size - 13) return Raster(null, "The load fell through")
+        if (w <= 0 || h <= 0 || w.toLong() * h * 4 > size - 13) return Raster(null, tr("The load fell through"))
         return try {
             val bitmap = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
             bitmap.copyPixelsFromBuffer(java.nio.ByteBuffer.wrap(bytes))
             Raster(bitmap, null, depth)
         } catch (failure: Throwable) {
-            Raster(null, "The image did not fit in memory")
+            Raster(null, tr("The image did not fit in memory"))
         }
     }
     private external fun find(text: String, needle: String): IntArray
@@ -93,6 +93,8 @@ object Core {
     private fun list(method: String, arg: String): JSONArray = JSONArray(ask(method, arg, "[]"))
 
     fun typography(): JSONObject = obj("typography")
+    /** Язык интерфейса и его каталог (`Words`). */
+    fun catalog(): JSONObject = obj("catalog")
     fun intro(): JSONObject = obj("intro")
     fun parse(typed: String): JSONObject = obj("parse", typed)
 

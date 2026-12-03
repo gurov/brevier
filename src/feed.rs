@@ -18,6 +18,8 @@
 //! Здесь же — ленты, которые страница объявила в шапке: их показывает полка
 //! («This site has a feed»).
 
+use crate::lang::tr;
+
 use std::collections::HashSet;
 
 use roxmltree::{Document, Node, ParsingOptions};
@@ -660,7 +662,7 @@ fn author_text(text: &str) -> String {
 /// не решает. Дату не по стандарту отдаём как написана — лучше, чем ничего.
 pub fn date_text(raw: &str) -> String {
     match day_of(raw) {
-        Some((year, month, day)) => format!("{day} {} {year}", MONTHS[month as usize - 1]),
+        Some((year, month, day)) => crate::store::date_text(year, month, day),
         None => clip(raw.trim(), 40),
     }
 }
@@ -799,7 +801,8 @@ pub fn to_markdown(feed: &Feed) -> String {
         out.push_str(&format!("*{}*\n\n", about.join(" · ")));
     }
     if feed.entries.is_empty() {
-        out.push_str("No entries in this feed yet.\n");
+        out.push_str(tr("No entries in this feed yet."));
+        out.push('\n');
     }
 
     for entry in &feed.entries {
@@ -808,7 +811,7 @@ pub fn to_markdown(feed: &Feed) -> String {
             .clone()
             .or_else(|| entry.summary.as_deref().map(lead))
             .or_else(|| entry.date.clone())
-            .unwrap_or_else(|| "Untitled".to_owned());
+            .unwrap_or_else(|| tr("Untitled").to_owned());
         match &entry.link {
             Some(link) => out.push_str(&format!(
                 "## [{}]({})\n\n",
@@ -874,21 +877,23 @@ fn thread_markdown(feed: &Feed, thread: &Thread) -> String {
         out.push_str("\n\n");
     }
 
-    out.push_str(&match replies.len() {
-        0 => "## No comments yet\n\n".to_owned(),
-        1 => "## 1 comment\n\n".to_owned(),
-        count => format!("## {count} comments\n\n"),
-    });
+    out.push_str(&crate::hosts::thread::count_heading(
+        replies.len(),
+        "comment",
+    ));
     if replies.len() > 1 {
-        out.push_str("*In the feed's order, flat: the feed does not say who answers whom.*\n\n");
+        out.push_str(&format!(
+            "*{}*\n\n",
+            tr("In the feed's order, flat: the feed does not say who answers whom.")
+        ));
     }
     for reply in replies {
         let who = reply
             .author
             .as_deref()
             .map(inline)
-            .unwrap_or_else(|| "Anonymous".to_owned());
-        let when = reply.date.as_deref().unwrap_or("link");
+            .unwrap_or_else(|| tr("Anonymous").to_owned());
+        let when = reply.date.as_deref().unwrap_or(tr("link"));
         match &reply.link {
             Some(link) => out.push_str(&format!(
                 "**{who}** · [{}]({})\n\n",
@@ -1015,9 +1020,9 @@ pub fn advertised(doc: &dom_query::Document, url: &str) -> Vec<Link> {
         }
         let kind = node.attr("type").unwrap_or_default().to_ascii_lowercase();
         let fallback = match kind.split(';').next().unwrap_or_default().trim() {
-            "application/rss+xml" => "RSS feed",
-            "application/atom+xml" => "Atom feed",
-            "application/feed+json" => "JSON feed",
+            "application/rss+xml" => tr("RSS feed"),
+            "application/atom+xml" => tr("Atom feed"),
+            "application/feed+json" => tr("JSON feed"),
             _ => continue,
         };
         let Some(address) = node

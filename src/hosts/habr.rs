@@ -23,6 +23,8 @@
 //! Оценок нет, как и у других тредов. Удалённое Хабр подписывает своей
 //! фразой («НЛО прилетело…») — она и остаётся, курсивом, без автора.
 
+use crate::lang::{fill, tr};
+
 use std::collections::{HashMap, HashSet};
 
 use dom_query::Document;
@@ -158,10 +160,11 @@ fn elsewhere(count: usize, page: &str) -> String {
         }
         Err(_) => page.to_owned(),
     };
-    out.push_str(&format!(
-        "They did not load with the article: [open the comments page]({}).\n",
-        destination(&target)
+    out.push_str(&fill(
+        tr("They did not load with the article: [open the comments page]({address})."),
+        &[("address", &destination(&target))],
     ));
+    out.push('\n');
     out
 }
 

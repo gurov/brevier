@@ -41,7 +41,7 @@ pub mod hacker_news;
 pub mod lobsters;
 pub mod mastodon;
 pub mod rustdoc;
-mod thread;
+pub(crate) mod thread;
 
 pub use thread::Page;
 
@@ -231,17 +231,26 @@ pub fn book_page(html: &str, url: &str, book: &Book, part: usize, text: Option<&
     }
     let parts = book.parts();
     if parts > 1 {
-        let mut line = format!("Part {} of {parts}", part + 1);
+        use crate::lang::{fill, tr};
+        let mut line = fill(
+            tr("Part {part} of {parts}"),
+            &[
+                ("part", &(part + 1).to_string()),
+                ("parts", &parts.to_string()),
+            ],
+        );
         if part > 0 {
             line += &format!(
-                " · <a href=\"{}\">Previous part</a>",
-                part_address(url, part - 1)
+                " · <a href=\"{}\">{}</a>",
+                part_address(url, part - 1),
+                tr("Previous part")
             );
         }
         if part + 1 < parts {
             line += &format!(
-                " · <a href=\"{}\">Next part</a>",
-                part_address(url, part + 1)
+                " · <a href=\"{}\">{}</a>",
+                part_address(url, part + 1),
+                tr("Next part")
             );
         }
         content.append_html(format!("<p>{line}</p>"));
@@ -473,10 +482,12 @@ pub fn wayback_snapshot(url: &str) -> Option<crate::Archived> {
     let year = &digits[..4];
     let month: usize = digits[4..6].parse().ok()?;
     let day: u32 = digits[6..8].parse().ok()?;
-    let month = crate::store::MONTHS.get(month.checked_sub(1)?)?;
+    if !(1..=12).contains(&month) {
+        return None;
+    }
     Some(crate::Archived {
         source: original.split('#').next().unwrap_or_default().to_owned(),
-        read: format!("{day} {month} {year}"),
+        read: crate::store::date_text(year.parse().ok()?, month as u32, day),
         wayback: true,
     })
 }
@@ -622,10 +633,14 @@ pub fn search_markdown(query: &str, hits: &[Hit]) -> String {
 
     let mut out = format!("# {}\n\n", heading(query));
     if hits.is_empty() {
-        out.push_str("Nothing found. Try other words.\n");
+        out.push_str(crate::lang::tr("Nothing found. Try other words."));
+        out.push('\n');
         return out;
     }
-    out.push_str("*Results from DuckDuckGo*\n\n");
+    out.push_str(&format!(
+        "*{}*\n\n",
+        crate::lang::tr("Results from DuckDuckGo")
+    ));
     for hit in hits {
         out.push_str(&format!(
             "## [{}]({})\n\n",
