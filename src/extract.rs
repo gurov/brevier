@@ -162,13 +162,16 @@ struct Listing {
     cards: usize,
 }
 
-/// Чем скрипт отправляет браузер дальше: перезагрузка, переход, замена адреса.
-const GATE_MOVES: [&str; 5] = [
+/// Чем скрипт отправляет браузер дальше: перезагрузка, переход, замена адреса,
+/// отправка формы.
+const GATE_MOVES: [&str; 6] = [
     "location.replace(",
     "location.reload(",
     "location.assign(",
     "location.href",
     "location =",
+    // Скрипт решает задачку и отправляет форму (reddit с ноября 2026).
+    "requestSubmit(",
 ];
 
 /// Видимого текста у заслона нет или почти нет: «проверяем браузер…».
@@ -3829,6 +3832,23 @@ mod tests {
             "<html><body><nav>{words}</nav><script>var here = location.href;</script></body></html>"
         );
         assert!(!matches!(empty(&busy), Error::ScriptGate));
+    }
+
+    /// Заслон reddit на месте треда (декабрь 2026), 200: скрипт решает задачку
+    /// и отправляет спрятанную форму. Сокращён: значок SVG и стили сняты.
+    const REDDIT: &str = "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"UTF-8\" />\
+        <title>Reddit</title><script nonce=\"b8\">\
+        document.addEventListener(\"DOMContentLoaded\",async function(){var e=document.forms[0],\
+        n=(e.onsubmit=function(t){return!0},await(async e=>e+e)(\"bf27\"));\
+        e.elements.namedItem(\"solution\").value=n,e.requestSubmit()},{once:!0});</script>\
+        </head><body><main><div class='logo'><svg viewBox=\"0 0 216 216\"></svg></div></main>\
+        <form hidden method=\"GET\" action=\"/r/linuxquestions/comments/iatxbx/\">\
+        <input type=\"hidden\" name=\"solution\" /></form></body></html>";
+
+    #[test]
+    fn a_script_that_submits_a_form_is_a_gate() {
+        let url = "https://www.reddit.com/r/linuxquestions/comments/iatxbx/";
+        assert!(matches!(extract(REDDIT, url), Err(Error::ScriptGate)));
     }
 
     /// Заслон Cloudflare с garnstudio.com (#51), 403, без длинных токенов.

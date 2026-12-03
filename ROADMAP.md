@@ -185,8 +185,9 @@ link-density rule (7 of 91) — a threshold the corpus has pinned for articles.
   `Accept: text/markdown` with Markdown that carries every post's author and date, and
   are read as they come; older ones serve a page for clients without JavaScript, and
   the rule reads that. Discourse threads are flat, and so is this.
-- **reddit**, through the `.rss` of a thread or a subreddit: the pages are empty
-  without JavaScript. Flat as well — the feed carries no nesting, and the page says so.
+- **reddit** was read through the `.rss` of a thread or a subreddit until November 2026,
+  when reddit closed its feeds. Its pages now open only in a browser that runs
+  JavaScript, and Brevier says so.
 - **Documentation.** Read the Docs, GitBook and Mintlify sites serve Markdown
   themselves (#2). MDN and Wikipedia read through the general path, after fixes every
   page gets: a table whose rows are labelled keeps its labels, a fragment written with

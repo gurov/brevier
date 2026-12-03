@@ -372,8 +372,8 @@ where it goes. Settings, history and bookmarks are in the menu at the top right.
 - **Pages that never say what encoding they are in**, common on the older web, still read
   right: Brevier guesses the encoding from the text, as Firefox does.
 - **Feeds** open as lists of entries with date, author and a short summary — from an
-  address, a `feed://` link or a file. A feed of comments on one page (a reddit thread,
-  WordPress comments) reads as a thread.
+  address, a `feed://` link or a file. A feed of comments on one page (WordPress comments,
+  for one) reads as a thread.
 - **Hacker News, Lobsters and Discourse forums read as threads.** The story, then every
   comment with its author and day, replies indented; a reply too deep to indent says whom
   it answers. The front page and the other lists of stories are lists of links, with
@@ -576,14 +576,14 @@ command line keeps no history.
   documentation. It never walks a site.
 - **Markdown first.** Every request asks for `text/markdown` before HTML, and
   `<link rel="alternate" type="text/markdown">` is followed when a page has one.
-- **Very few per-site rules.** reddit is read through its `.rss` feeds (its pages are empty
-  without JavaScript); Hacker News, Lobsters and Discourse forums are read from their own
+- **Very few per-site rules.** Hacker News, Lobsters and Discourse forums are read from their own
   markup, since the general extractor drops the author of every comment, or every comment
   but one; Habr's comments are asked for at the address its own script uses, one more
   request to habr.com for an article that has any; a Mastodon post and its replies are asked
   for from its own server, two requests; rustdoc pages are read from their main
   column; royallib's books open part by part; DuckDuckGo Lite results are unwrapped from its
-  click tracker. Your search queries go to DuckDuckGo.
+  click tracker. Your search queries go to DuckDuckGo. reddit is no longer read: it closed
+  its feeds in November 2026, and its pages open only in a browser that runs JavaScript.
 - **The Wayback Machine is asked only when you press the button.** A page that is gone
   does not send its address to archive.org by itself.
 - **An honest User-Agent:** `Brevier/0.1`. On our test set, pretending to be a browser lost

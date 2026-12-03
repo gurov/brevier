@@ -915,7 +915,7 @@ fn thread_markdown(feed: &Feed, thread: &Thread) -> String {
 /// Текст реплики markdown-ом: целиком, со ссылками, развёрнутыми от страницы.
 fn body_markdown(entry: &Entry, page: &str) -> Option<String> {
     let html = match &entry.content {
-        Some(html) => crate::hosts::reply_html(html),
+        Some(html) => html.clone(),
         None => format!("<p>{}</p>", escape_html(entry.summary.as_deref()?)),
     };
     reply_markdown(&html, page)
@@ -1305,7 +1305,7 @@ mod tests {
           <entry><title>The post</title><author><name>/u/op</name></author>
             <link href="https://www.reddit.com/r/x/comments/abc/the_post/"/>
             <published>2026-09-19T13:59:48+00:00</published>
-            <content type="html">&lt;div class="md"&gt;&lt;p&gt;Body with &lt;a href="/r/x"&gt;a link&lt;/a&gt;.&lt;/p&gt;&lt;/div&gt; submitted by &lt;a href="/u/op"&gt;/u/op&lt;/a&gt;</content></entry>
+            <content type="html">&lt;div class="md"&gt;&lt;p&gt;Body with &lt;a href="/r/x"&gt;a link&lt;/a&gt;.&lt;/p&gt;&lt;/div&gt;</content></entry>
           <entry><title>/u/a on The post</title><author><name>/u/a</name></author>
             <link href="https://www.reddit.com/r/x/comments/abc/the_post/c1/"/>
             <updated>2026-09-19T14:00:00+00:00</updated>
@@ -1330,7 +1330,6 @@ mod tests {
         assert!(markdown.contains(
             "**/u/a** · [19 September 2026](https://www.reddit.com/r/x/comments/abc/the_post/c1/)\n\nFirst \\*reply\\*."
         ), "{markdown}");
-        assert!(!markdown.contains("submitted by"));
 
         // WordPress: одни реплики, все на странице поста под решёткой.
         let wordpress = r#"<rss><channel><title>Comments on: A post</title>

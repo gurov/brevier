@@ -33,8 +33,7 @@ mostly in Russian; write yours in whatever language you are most exact in.
 - **`src/ui/`** — `brevier-ui`, the window, on GTK 4 (the `ui` feature).
 - **`android/`** — the Android app: Kotlin over the core, through one JNI entry point
   (`src/android.rs`) that answers in JSON. No androidx.
-- **`src/hosts.rs`** — the per-host rules, in one small table: reddit read through its
-  feed, Hacker News, Lobsters and Discourse threads and lists read from their own markup
+- **`src/hosts.rs`** — the per-host rules, in one small table: Hacker News, Lobsters and Discourse threads and lists read from their own markup
   (`src/hosts/hacker_news.rs`, `lobsters.rs`, `discourse.rs` — Discourse by its generator
   tag rather than its host; what a thread looks like is in `src/hosts/thread.rs`), Habr's
   comments, fetched the way its page's script fetches them and set under the article

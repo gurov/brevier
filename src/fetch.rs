@@ -219,24 +219,6 @@ pub fn readable(url: &str, ua: UserAgent) -> Result<Page, Error> {
     if let Some(part) = crate::hosts::book_part(url) {
         return book(url, part, ua);
     }
-    // Хост из таблицы (`hosts`): страницу читаем её лентой. Адрес остаётся
-    // тем, что открывали, — как и у markdown-двойника.
-    if let Some(feed) = crate::hosts::feed_for(url) {
-        match fetch(&feed, ua) {
-            Ok(page) if page.kind == ContentKind::Feed => {
-                return Ok(Page {
-                    url: url.to_owned(),
-                    ..page
-                });
-            }
-            // Лимит — ответ про сайт целиком: страница ответила бы тем же
-            // или пустой заглушкой, а читателю честнее «подождите».
-            Err(Error::HttpStatus(429)) => return Err(Error::HttpStatus(429)),
-            // Ленты у страницы нет (тред удалён, адрес не тот) — идём
-            // за самой страницей, как шли без таблицы.
-            _ => {}
-        }
-    }
     let page = fetch(url, ua)?;
     let Some(alternate) = alternate_markdown(&page) else {
         return Ok(page);
