@@ -93,8 +93,11 @@ object Core {
     private fun list(method: String, arg: String): JSONArray = JSONArray(ask(method, arg, "[]"))
 
     fun typography(): JSONObject = obj("typography")
-    /** Язык интерфейса и его каталог (`Words`). */
-    fun catalog(): JSONObject = obj("catalog")
+    /**
+     * Язык интерфейса по языкам системы (теги через запятую, по порядку
+     * предпочтения) и его каталог (`Words`).
+     */
+    fun catalog(languages: String): JSONObject = obj("catalog", languages)
     fun intro(): JSONObject = obj("intro")
     fun parse(typed: String): JSONObject = obj("parse", typed)
 

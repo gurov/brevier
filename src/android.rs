@@ -188,7 +188,12 @@ pub extern "system" fn Java_io_github_gurov_brevier_Core_init<'caller>(
 
 /// Язык интерфейса и его каталог: `{"code":"ru","strings":{"Reload":["Обновить"],…}}`.
 /// Строки Kotlin переводит им сам (`Words.kt`), формы числа — по `code`.
-fn catalog() -> String {
+/// Язык по языкам системы (`ru-RU,en-US`) и его каталог. Зовётся и при
+/// смене языка на ходу: дальше ядро пишет свои страницы уже на новом.
+fn catalog(languages: &str) -> String {
+    if !languages.is_empty() {
+        crate::lang::set(crate::lang::pick(languages.split(',')));
+    }
     let lang = crate::lang::current();
     let mut out = format!("{{\"code\":\"{}\",\"strings\":{{", lang.code());
     for (at, (key, forms)) in crate::lang::entries(lang).enumerate() {
@@ -325,7 +330,7 @@ fn call(method: &str, arg: &str) -> String {
     let field = |at: usize| fields.get(at).copied().unwrap_or("");
     match method {
         "typography" => typography(),
-        "catalog" => catalog(),
+        "catalog" => catalog(arg),
         "intro" => intro(),
         "parse" => parse(arg),
         "open" => open(field(0).parse().unwrap_or(0), field(1), field(2) == "1"),

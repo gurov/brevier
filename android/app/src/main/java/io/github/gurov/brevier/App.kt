@@ -13,8 +13,9 @@ class App : Application() {
     override fun onCreate() {
         super.onCreate()
         // Языки системы по порядку предпочтения: ядро возьмёт первый, что знает.
-        Core.init(this, filesDir.path, android.os.LocaleList.getDefault().toLanguageTags())
-        Words.load(Core.catalog())
+        val languages = android.os.LocaleList.getDefault().toLanguageTags()
+        Core.init(this, filesDir.path, languages)
+        Words.load(Core.catalog(languages))
         // Необработанное исключение закрывает приложение, и ядро о нём
         // не знает: его пометки (#57) снимаются, как только кончилась работа
         // ядра, а падает потом Kotlin — на картинке, на раскладке. Перед тем

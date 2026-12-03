@@ -300,6 +300,12 @@ def main():
             '"Content-Transfer-Encoding: 8bit\\n"',
         ]
         write_po(pot, header, entries, {}, 2)
+    # Android 13+ предлагает язык приложения только из своего списка.
+    android = (ROOT / "android/app/src/main/res/xml/locales_config.xml").read_text()
+    for path in sorted((ROOT / "po").glob("*.po")):
+        if f'android:name="{path.stem}"' not in android:
+            print(f"{path.name}: языка нет в locales_config.xml телефона", file=sys.stderr)
+            bad = True
     for path in sorted((ROOT / "po").glob("*.po")):
         catalog, header = read_po(path)
         text = path.read_text()

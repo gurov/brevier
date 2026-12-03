@@ -207,6 +207,16 @@ class MainActivity : Activity(), ArticleHost {
      * прокрутки означают уже другое место. Держим смещение в тексте.
      */
     override fun onConfigurationChanged(config: android.content.res.Configuration) {
+        // Язык сменили, пока Brevier открыт (в системе или только для него,
+        // Android 13+): `locale` в configChanges, и активность сама
+        // не пересоздаётся — подписи остались бы прежними до перезапуска.
+        val before = Words.language
+        Words.load(Core.catalog(config.locales.toLanguageTags()))
+        if (Words.language != before) {
+            super.onConfigurationChanged(config)
+            recreate()
+            return
+        }
         val view = currentTab()?.view
         val place = view?.takeIf { currentTab()?.shown != null }?.place()
         super.onConfigurationChanged(config)
