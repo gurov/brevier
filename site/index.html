@@ -92,6 +92,9 @@
     background: var(--panel);
     padding: 0.05em 0.3em;
     border-radius: 3px;
+    /* Длинный адрес в команде — переносом на экране телефона, а не за край;
+       копируется он всё равно целиком. В <pre> не переносится: там white-space. */
+    overflow-wrap: anywhere;
   }
   pre {
     background: var(--panel);
