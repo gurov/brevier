@@ -459,7 +459,7 @@ text, but that has not been tested yet.
 
 ### macOS and Windows
 
-Windows has a build since 0.8.0, an installer and a zip; macOS not yet. GTK 4 runs on
+Windows has a build since 0.8.0, an installer and a zip, and a Scoop bucket since 0.29.0; macOS not yet. GTK 4 runs on
 both and the fonts ship inside the binary, so the typography holds. What does not hold is accessibility: GTK
 speaks AT-SPI, and VoiceOver and NVDA do not listen. The builds ship with that stated
 in the README, the way the Linux-only note is stated today. Whether the gap is later
