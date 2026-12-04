@@ -4,7 +4,8 @@ name: Release
 # для Linux, пакет Flatpak, APK для Android, установщик и zip для Windows,
 # cli одним файлом для Linux, macOS и Windows —
 # и выложить релизом на GitHub, а исходники — крейтом на crates.io; затем
-# пересобрать сайт — с ним репозиторий flatpak, откуда приходят обновления.
+# пересобрать сайт — с ним репозиторий flatpak, откуда приходят обновления, —
+# и записать выпуск в бакет Scoop.
 # Ручной запуск (Run workflow) собирает всё то же без выкладки: так проверяют,
 # что выпуск соберётся, до того как поставлен тег. Старый тег не трогаем:
 # свежее — это новая версия, а не перезапись выпущенного.
@@ -396,6 +397,33 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main
+
+  # Бакет Scoop (`bucket/`): манифест нового выпуска — с суммой zip из
+  # SHA256SUMS релиза — коммитом в `main`, затем проверка установкой
+  # на Windows (`scoop.yml`; пуш токеном задачи её сам не будит).
+  scoop:
+    name: the Scoop bucket
+    needs: [version, publish]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          gh release download "$GITHUB_REF_NAME" -p SHA256SUMS -D "$RUNNER_TEMP"
+          packaging/scoop.py "$VERSION" "$RUNNER_TEMP/SHA256SUMS"
+          if git diff --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Scoop: Brevier $VERSION"
+          git push origin HEAD:main
+          gh workflow run scoop.yml --repo "$GITHUB_REPOSITORY" --ref main
 
   # crates.io: тот же тег — крейтом `brevier`, для `cargo install`. Токена
   # в секретах нет — Trusted Publishing: crates.io верит OIDC-токену GitHub

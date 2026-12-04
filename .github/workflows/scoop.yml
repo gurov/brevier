@@ -1,0 +1,61 @@
+name: Scoop
+
+# Бакет Scoop — этот репозиторий (`bucket/brevier.json`). Проверка на живой
+# Windows: поставить Brevier из бакета так, как поставит читатель, спросить
+# cli, найти ярлык окна; потом — что `checkver` самого Scoop видит выпуск.
+# Запускается правкой бакета и задачей `scoop` в `release.yml`, которая пишет
+# манифест нового выпуска (пуш токеном задачи других задач не будит).
+
+on:
+  push:
+    branches: [main]
+    paths: ["bucket/**", ".github/workflows/scoop.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    name: install Brevier from the bucket
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install Scoop
+        shell: pwsh
+        run: |
+          Invoke-RestMethod https://get.scoop.sh -OutFile install.ps1
+          .\install.ps1 -RunAsAdmin
+          Remove-Item install.ps1
+          "$env:USERPROFILE\scoop\shims" | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
+      - name: Add the bucket and install
+        shell: pwsh
+        run: |
+          scoop bucket add brevier "$env:GITHUB_WORKSPACE"
+          scoop install brevier/brevier
+          if ($LASTEXITCODE) { exit 1 }
+      - name: The cli answers and reads a file
+        shell: pwsh
+        run: |
+          $version = (Get-Content bucket/brevier.json | ConvertFrom-Json).version
+          $said = brevier --version
+          $said
+          if ("$said" -notmatch [regex]::Escape($version)) { throw "expected $version" }
+          $page = brevier "$env:GITHUB_WORKSPACE\README.md"
+          if ($LASTEXITCODE) { exit 1 }
+          $page | Select-Object -First 3
+      - name: The window has its shortcut
+        shell: pwsh
+        run: |
+          $link = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Scoop Apps\Brevier.lnk"
+          if (-not (Test-Path $link)) { throw "no shortcut: $link" }
+          $target = (New-Object -ComObject WScript.Shell).CreateShortcut($link).TargetPath
+          $target
+          if (-not (Test-Path $target)) { throw "the shortcut leads nowhere" }
+      - name: Scoop's checkver sees the latest release
+        shell: pwsh
+        run: |
+          & "$env:USERPROFILE\scoop\apps\scoop\current\bin\checkver.ps1" -App brevier -Dir bucket
+          if ($LASTEXITCODE) { exit 1 }
