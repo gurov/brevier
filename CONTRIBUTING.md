@@ -258,6 +258,11 @@ list in `Cargo.toml` keeps the corpus, the Android app, the site and the packagi
 the crate; `cargo package --list` shows what goes in. A published version can be yanked
 but never replaced.
 
+It also writes the new version into the Scoop bucket, `bucket/brevier.json`
+(`packaging/scoop.py`, with the zip's sum from `SHA256SUMS`), commits it to `main` and starts
+`scoop.yml`, which installs Brevier from the bucket on Windows and runs Scoop's `checkver`.
+Pull before your next commit: `main` has moved.
+
 Then it sends the same version to Google Play (`packaging/play.sh`): an app bundle signed
 with the upload key (Play signs the APKs for phones with its copy of the release key), on
 the track named by the `PLAY_TRACK` variable of the `play` environment, with the store

@@ -100,6 +100,10 @@ shows "Windows protected your PC" first: choose **More info**, then **Run anyway
 Brevier without installing it, unpack
 [`brevier-0.29.0-windows-x86_64.zip`](https://github.com/gurov/brevier/releases/download/v0.29.0/brevier-0.29.0-windows-x86_64.zip)
 anywhere and start `bin\brevier-ui.exe`; `bin\brevier.exe` is the command line.
+With [Scoop](https://scoop.sh): `scoop bucket add brevier https://github.com/gurov/brevier`,
+then `scoop install brevier` (`scoop update brevier` for a new version). It puts the window in
+the Start menu and `brevier` on the PATH, but unlike the installer it does not offer Brevier
+as a browser or for opening files.
 On some older laptops the graphics driver brings the window down before it appears; the
 next start then draws without the graphics card and says so at the bottom of the window.
 To try the graphics card again, delete `drawing.txt` in `%LOCALAPPDATA%\Brevier`.
