@@ -33,7 +33,8 @@ jobs:
       - name: Add the bucket and install
         shell: pwsh
         run: |
-          scoop bucket add brevier "$env:GITHUB_WORKSPACE"
+          # Путь с буквой диска Scoop за адрес git не считает — file:///.
+          scoop bucket add brevier ("file:///" + ($env:GITHUB_WORKSPACE -replace '\\', '/'))
           scoop install brevier/brevier
           if ($LASTEXITCODE) { exit 1 }
       - name: The cli answers and reads a file
