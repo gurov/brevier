@@ -1306,6 +1306,26 @@ msgid "The site decides what to say; how it reads is up to you."
 msgstr ""
 
 #: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid "Like the system ({language})"
+msgstr ""
+
+#: src/ui/gtk.rs
+msgid "Brevier will speak it from its next start"
+msgstr ""
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid "Language"
+msgstr ""
+
+#: src/ui/gtk.rs
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid ""
+"Menus, buttons and Brevier's own pages. Web pages keep their own language."
+msgstr ""
+
+#: src/ui/gtk.rs
 msgid ""
 "Your own colours, one per line, like “paper #1e1e2e”, under [light] or [dark], in {path}. Each section joins the papers of its theme as “Your colours”; what you leave out comes from the paper and the ink."
 msgstr ""

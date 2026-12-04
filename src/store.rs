@@ -698,6 +698,9 @@ pub struct Settings {
     /// не печатает и строку не трогает. Всё включено; в файл — только
     /// отличие: `print` и перечень включённого.
     pub print: Printing,
+    /// Язык интерфейса, выбранный читателем. `None` — как в системе. Телефон
+    /// на Android 13+ строку не пишет: там выбор хранит система.
+    pub language: Option<crate::lang::Lang>,
 }
 
 impl Settings {
@@ -829,6 +832,7 @@ impl Default for Settings {
             user_agent: String::new(),
             own_user_agent: false,
             print: Printing::default(),
+            language: None,
         }
     }
 }
@@ -888,6 +892,7 @@ impl Settings {
                 "turn" => settings.turn = Turning::from_words(value),
                 "own-user-agent" => settings.own_user_agent = value == "on",
                 "print" => settings.print = Printing::from_words(value),
+                "language" => settings.language = crate::lang::Lang::from_code(value),
                 "face" => {
                     if let Some(face) = Face::from_name(value) {
                         settings.typography.face = face;
@@ -982,6 +987,9 @@ impl Settings {
         }
         if self.own_user_agent {
             text.push_str("own-user-agent\ton\n");
+        }
+        if let Some(language) = self.language {
+            text.push_str(&format!("language\t{}\n", language.code()));
         }
         if self.print != Printing::default() {
             text.push_str(&format!("print\t{}\n", self.print.words()));
@@ -2042,6 +2050,7 @@ mod tests {
                 notes: true,
                 running: false,
             },
+            language: Some(crate::lang::Lang::Ru),
         };
         chosen.save_at(&path);
         assert_eq!(Settings::at(&path), chosen);

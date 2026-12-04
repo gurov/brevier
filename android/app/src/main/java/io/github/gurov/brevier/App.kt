@@ -13,9 +13,9 @@ class App : Application() {
     override fun onCreate() {
         super.onCreate()
         // Языки системы по порядку предпочтения: ядро возьмёт первый, что знает.
-        val languages = android.os.LocaleList.getDefault().toLanguageTags()
-        Core.init(this, filesDir.path, languages)
-        Words.load(Core.catalog(languages))
+        val system = android.os.LocaleList.getDefault().toLanguageTags()
+        Core.init(this, filesDir.path, system)
+        Words.load(Core.catalog(languages(system)))
         // Необработанное исключение закрывает приложение, и ядро о нём
         // не знает: его пометки (#57) снимаются, как только кончилась работа
         // ядра, а падает потом Kotlin — на картинке, на раскладке. Перед тем
@@ -29,6 +29,17 @@ class App : Application() {
     }
 
     companion object {
+        /**
+         * Языки, из которых ядро выбирает свой: выбранный читателем, иначе
+         * системы. С Android 13 выбор читателя — «язык приложения» у самой
+         * системы, и он уже первым в `LocaleList`; раньше — строка `language`
+         * в `settings.tsv`.
+         */
+        fun languages(system: String): String {
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) return system
+            return Core.settings().optString("language").ifEmpty { system }
+        }
+
         /** Страницы и всё, что читатель попросил сам: сохранить, поделиться. */
         val work: ExecutorService = Executors.newFixedThreadPool(4)
 

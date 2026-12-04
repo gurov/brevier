@@ -275,8 +275,8 @@ where it goes. Settings, history and bookmarks are in the menu at the top right.
   tables included: find goes through their cells, and a copied table pastes as rows of
   tab-separated cells.
 - **The interface speaks your system's language**: English and Russian for now, English
-  for any other. On Android 13 and later Brevier can have a language of its own (the
-  system's settings, under the app's language). The command line stays in English.
+  for any other; Settings can give Brevier a language of its own (on the phone at once,
+  in the window from the next start). The command line stays in English.
 - **Justified text** as a setting: paragraphs get a straight right edge; headings, lists
   and code stay ragged.
 - **Ivory paper** instead of glaring white, and a warm dark theme. Or pick another paper:

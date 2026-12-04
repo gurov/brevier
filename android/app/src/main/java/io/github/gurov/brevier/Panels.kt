@@ -646,6 +646,7 @@ class SettingsPage(
     private val changed: (dark: Boolean, images: Boolean) -> Unit,
     private val contrasted: (high: Boolean) -> Unit,
     private val papered: (name: String) -> Unit,
+    private val languageChosen: (code: String) -> Unit,
     private val colorsChosen: () -> Unit,
     private val colorsForgotten: () -> Unit,
     private val slid: (on: Boolean) -> Unit,
@@ -691,13 +692,14 @@ class SettingsPage(
         head.addView(context.iconButton(R.drawable.ic_close, tr("Close settings"), palette) { visibility = GONE })
         column.addView(head)
 
+        val stored = Core.settings()
         column.addView(section(tr("Reading"), palette))
+        language(palette, stored)
         column.addView(row(
             tr("Dark theme"), tr("Warm dark, in the same row as the ivory paper."),
             switch(palette, dark) { on -> this.dark = on; changed(this.dark, this.images) }, palette,
         ))
         // Бумага той темы, что сейчас (#53); у другой темы — своя.
-        val stored = Core.settings()
         val tones = stored.getJSONArray(if (dark) "darkPapers" else "papers")
         val toneNames = (0 until tones.length()).map { tones.getJSONObject(it).getString("name") }
         val toneLabels = (0 until tones.length()).map { tones.getJSONObject(it).getString("label") }
@@ -1014,6 +1016,40 @@ class SettingsPage(
                 .show()
         }
 
+    /**
+     * Язык интерфейса: как в системе или свой. С Android 13 выбор хранит
+     * система — он же в её «Язык приложения», — и читается у неё.
+     */
+    private fun language(palette: Palette, stored: JSONObject) {
+        val list = stored.getJSONArray("languages")
+        val codes = (0 until list.length()).map { list.getJSONObject(it).getString("code") }
+        val names = (0 until list.length()).map { list.getJSONObject(it).getString("name") }
+        val locales = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            context.getSystemService(android.app.LocaleManager::class.java)
+        } else {
+            null
+        }
+        val chosen = if (locales != null) {
+            val own = locales.applicationLocales
+            if (own.isEmpty) "" else own[0].language
+        } else {
+            stored.optString("language")
+        }
+        // Язык системы — тот, что ядро взяло бы без выбора читателя. С Android 13
+        // `Resources.getSystem()` уже отдаёт язык приложения — только `systemLocales`.
+        val system = locales?.systemLocales ?: android.content.res.Resources.getSystem().configuration.locales
+        val systemCode = (0 until system.size()).map { system[it].language }.firstOrNull { it in codes } ?: "en"
+        val labels = listOf(fillIn(tr("Like the system ({language})"), "language" to names[codes.indexOf(systemCode).coerceAtLeast(0)])) + names
+        column.addView(row(
+            tr("Language"),
+            tr("Menus, buttons and Brevier's own pages. Web pages keep their own language."),
+            choice(palette, tr("Language"), labels, codes.indexOf(chosen) + 1) { at ->
+                languageChosen(if (at == 0) "" else codes[at - 1])
+            },
+            palette,
+        ))
+    }
+
     private fun numbers(palette: Palette, title: String, items: JSONArray, current: Float, picked: (Float) -> Unit): View {
         val values = (0 until items.length()).map { items.getJSONObject(it).getDouble("value").toFloat() }
         val labels = (0 until items.length()).map { items.getJSONObject(it).getString("label") }
@@ -1108,15 +1144,24 @@ class Menu(
     private val column = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val icons = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL }
 
+    /**
+     * Меню прокручивается: выше экрана оно бывает на невысоком телефоне,
+     * крупным шрифтом и по-русски — длинные пункты в две строки, и последний,
+     * «Настройки», уходил за низ экрана (Android 9, 1920 точек).
+     */
+    private val scroller = ScrollView(context)
+
     init {
-        column.background = GradientDrawable().apply {
+        scroller.background = GradientDrawable().apply {
             setColor(palette.shelf)
             setStroke(context.dp(1f), palette.rule)
             cornerRadius = context.dp(8f).toFloat()
         }
+        scroller.clipToOutline = true
         column.setPadding(context.dp(4f), context.dp(4f), context.dp(4f), context.dp(6f))
         column.addView(icons)
-        popup.contentView = column
+        scroller.addView(column)
+        popup.contentView = scroller
         popup.isFocusable = true
         popup.isOutsideTouchable = true
         popup.setBackgroundDrawable(null)
@@ -1182,9 +1227,9 @@ class Menu(
         val screen = context.resources.displayMetrics
         column.measure(
             View.MeasureSpec.makeMeasureSpec(popup.width, View.MeasureSpec.EXACTLY),
-            View.MeasureSpec.makeMeasureSpec(screen.heightPixels, View.MeasureSpec.AT_MOST),
+            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
         )
-        val height = column.measuredHeight
+        val height = minOf(column.measuredHeight, screen.heightPixels - context.dp(48f))
         val left = x.coerceIn(context.dp(8f), maxOf(context.dp(8f), screen.widthPixels - popup.width - context.dp(8f)))
         val top = if (y + height + context.dp(16f) > screen.heightPixels) maxOf(context.dp(24f), y - height) else y
         popup.showAtLocation(root, Gravity.NO_GRAVITY, left, top)

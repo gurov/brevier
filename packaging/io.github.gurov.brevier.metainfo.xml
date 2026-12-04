@@ -99,11 +99,12 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
-    <release version="0.29.0" date="2026-12-03" type="development">
+    <release version="0.29.0" date="2026-12-04" type="development">
       <description>
         <p>The interface speaks the system's language: English and, first of
           the translations, Russian, with English for any other. The pages
-          Brevier writes itself follow it, with Russian hyphenation. reddit
+          Brevier writes itself follow it, with Russian hyphenation; Settings
+          can give Brevier a language of its own. reddit
           closed its feeds in November 2026 and its pages need JavaScript, so
           a reddit link now says so and offers the browser.</p>
       </description>

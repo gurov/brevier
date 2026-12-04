@@ -195,6 +195,10 @@ class MainActivity : Activity(), ArticleHost {
         // На старте клавиатуру не поднимаем: программу открыли читать, а не печатать.
         if (!restoreSession()) newTab(null, ask = false)
         handle(intent)
+        if (reopenSettings) {
+            reopenSettings = false
+            showSettings()
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -211,9 +215,11 @@ class MainActivity : Activity(), ArticleHost {
         // Android 13+): `locale` в configChanges, и активность сама
         // не пересоздаётся — подписи остались бы прежними до перезапуска.
         val before = Words.language
-        Words.load(Core.catalog(config.locales.toLanguageTags()))
+        Words.load(Core.catalog(App.languages(config.locales.toLanguageTags())))
         if (Words.language != before) {
             super.onConfigurationChanged(config)
+            // Язык выбрали в наших настройках — после пересоздания они на месте.
+            if (settings.visibility == View.VISIBLE) reopenSettings = true
             recreate()
             return
         }
@@ -385,6 +391,7 @@ class MainActivity : Activity(), ArticleHost {
             changed = { dark, images -> changeSettings(dark, images) },
             contrasted = { on -> changeContrast(on) },
             papered = { name -> changePaper(name) },
+            languageChosen = { code -> changeLanguage(code) },
             colorsChosen = { askForColors() },
             colorsForgotten = { forgetColors() },
             slid = { on -> changeSlideBar(on) },
@@ -2038,6 +2045,30 @@ class MainActivity : Activity(), ArticleHost {
         settings.show(palette, theme, images, archive, isBrowser(), reader, slideBar, notesShown, fullScreen, turning, ownAgent, agent)
     }
 
+    /**
+     * Язык интерфейса: код или пусто — как в системе. С Android 13 выбор
+     * хранит система (тот же «язык приложения», что в её настройках), и она
+     * сама присылает `onConfigurationChanged`; раньше — `settings.tsv`
+     * и пересоздание здесь.
+     */
+    private fun changeLanguage(code: String) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            getSystemService(android.app.LocaleManager::class.java).applicationLocales =
+                if (code.isEmpty()) android.os.LocaleList.getEmptyLocaleList() else android.os.LocaleList.forLanguageTags(code)
+            showSettings()
+            return
+        }
+        Core.saveLanguage(code)
+        val before = Words.language
+        Words.load(Core.catalog(App.languages(android.os.LocaleList.getDefault().toLanguageTags())))
+        if (Words.language == before) {
+            showSettings()
+            return
+        }
+        reopenSettings = true
+        recreate()
+    }
+
     /** Шапке — уезжать или стоять (#45). */
     private fun changeSlideBar(on: Boolean) {
         slideBar = on
@@ -2898,6 +2929,9 @@ class MainActivity : Activity(), ArticleHost {
          */
         @Volatile
         var showing: String? = null
+
+        /** Открыть настройки после пересоздания: в них сменили язык. */
+        private var reopenSettings = false
 
         /** Как `failure::TRIPPED` в ядре: страница, которую не удалось нарисовать. */
         const val TRIPPED = "Brevier tripped over this page"

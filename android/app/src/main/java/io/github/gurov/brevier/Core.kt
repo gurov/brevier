@@ -98,6 +98,8 @@ object Core {
      * предпочтения) и его каталог (`Words`).
      */
     fun catalog(languages: String): JSONObject = obj("catalog", languages)
+    /** Язык, выбранный читателем, до Android 13 (дальше его хранит система); пусто — как в системе. */
+    fun saveLanguage(code: String) { ask("language.save", code) }
     fun intro(): JSONObject = obj("intro")
     fun parse(typed: String): JSONObject = obj("parse", typed)
 

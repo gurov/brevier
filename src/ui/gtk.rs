@@ -196,13 +196,11 @@ fn main() -> glib::ExitCode {
         drawing::choose();
     }
 
-    // Язык интерфейса — первый из языков системы, который у нас есть
-    // (`LANGUAGE`, `LC_ALL`, `LC_MESSAGES`, `LANG`; на Windows — язык
-    // пользователя), иначе английский. До всего, что пишет слова: свои
-    // цвета, сессия, начальная страница.
-    lang::set(lang::pick(
-        glib::language_names().iter().map(|name| name.as_str()),
-    ));
+    // Язык интерфейса — выбранный в настройках, иначе по системе. До всего,
+    // что пишет слова: свои цвета, сессия, начальная страница.
+    let chosen = Settings::load().language;
+    CHOSEN_LANGUAGE.set(chosen);
+    lang::set(chosen.unwrap_or_else(system_language));
     brevier::init_crypto();
     // fontconfig читает свой конфиг при первой отрисовке, поэтому до GTK;
     // на Windows шрифты отдаются Pango, а её карта шрифтов есть только после.
@@ -769,6 +767,19 @@ enum Row {
     Note(u64, Option<i32>),
     /// Подпись над группой, а не строка: нажать её нельзя.
     Header,
+}
+
+thread_local! {
+    /// Язык, выбранный в настройках (`None` — как в системе). Один на все
+    /// окна процесса: каждое пишет `settings.tsv` из своего состояния,
+    /// и выбор, сделанный в одном, другое затёрло бы.
+    static CHOSEN_LANGUAGE: Cell<Option<lang::Lang>> = const { Cell::new(None) };
+}
+
+/// Первый из языков системы, который у нас есть (`LANGUAGE`, `LC_ALL`,
+/// `LC_MESSAGES`, `LANG`; на Windows — язык пользователя), иначе английский.
+fn system_language() -> lang::Lang {
+    lang::pick(glib::language_names().iter().map(|name| name.as_str()))
 }
 
 fn build(app: &Application, start: Vec<String>) {
@@ -1833,6 +1844,7 @@ fn settings_page(ui: &Ui, state: &Rc<RefCell<State>>) -> gtk::Box {
         .selection_mode(gtk::SelectionMode::None)
         .build();
     rows.add_css_class("rich-list");
+    rows.append(&language_row(ui, state));
     rows.append(&setting_row(
         tr("Dark theme"),
         tr("Warm dark, in the same row as the ivory paper."),
@@ -2413,6 +2425,48 @@ const SAMPLE: [&str; 2] = [
 ];
 
 /// Выбор из чисел с подписями.
+/// Язык интерфейса: как в системе или свой. Окно его на ходу не меняет —
+/// подписи шапки, меню и полки собраны при запуске, — новый язык приходит
+/// со следующим запуском, и об этом сказано сразу.
+fn language_row(ui: &Ui, state: &Rc<RefCell<State>>) -> gtk::ListBoxRow {
+    let system = lang::fill(
+        tr("Like the system ({language})"),
+        &[("language", system_language().name())],
+    );
+    let mut labels = vec![system.as_str()];
+    labels.extend(lang::Lang::ALL.iter().map(|language| language.name()));
+    let control = gtk::DropDown::from_strings(&labels);
+    control.set_valign(gtk::Align::Center);
+    let at = CHOSEN_LANGUAGE
+        .get()
+        .and_then(|chosen| lang::Lang::ALL.iter().position(|&one| one == chosen))
+        .map_or(0, |at| at + 1);
+    control.set_selected(at as u32);
+    {
+        let ui = ui.clone();
+        let state = state.clone();
+        control.connect_selected_notify(move |control| {
+            let chosen = (control.selected() as usize)
+                .checked_sub(1)
+                .and_then(|at| lang::Lang::ALL.get(at).copied());
+            if chosen == CHOSEN_LANGUAGE.get() {
+                return;
+            }
+            CHOSEN_LANGUAGE.set(chosen);
+            remember_settings(&ui, &state);
+            let now = chosen.unwrap_or_else(system_language);
+            if now != lang::current() {
+                notice(&ui, tr("Brevier will speak it from its next start"));
+            }
+        });
+    }
+    setting_row(
+        tr("Language"),
+        tr("Menus, buttons and Brevier's own pages. Web pages keep their own language."),
+        &control,
+    )
+}
+
 fn number_choice(values: &[f32], current: f32, label: fn(f32) -> String) -> gtk::DropDown {
     let labels: Vec<String> = values.iter().map(|value| label(*value)).collect();
     let labels: Vec<&str> = labels.iter().map(String::as_str).collect();
@@ -3774,6 +3828,7 @@ fn remember_settings(ui: &Ui, state: &Rc<RefCell<State>>) {
         paper: borrowed.paper,
         dark_paper: borrowed.dark_paper,
         print: borrowed.print,
+        language: CHOSEN_LANGUAGE.get(),
     }
     .save();
 }

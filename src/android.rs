@@ -346,6 +346,14 @@ fn call(method: &str, arg: &str) -> String {
             store::save_own_colors(arg);
             own_colors_json()
         }
+        // Язык интерфейса, выбранный читателем, до Android 13 (дальше его
+        // хранит система): код или пусто — как в системе.
+        "language.save" => {
+            let mut settings = Settings::load();
+            settings.language = crate::lang::Lang::from_code(arg);
+            settings.save();
+            "{}".to_owned()
+        }
         "colors.forget" => {
             store::forget_own_colors();
             own_colors_json()
@@ -1174,11 +1182,23 @@ fn settings() -> String {
             .collect();
         format!("[{}]", items.join(","))
     };
+    // Языки интерфейса — именами на них самих — и выбранный (пусто — как в системе).
+    let languages: Vec<String> = crate::lang::Lang::ALL
+        .iter()
+        .map(|language| {
+            let mut out = format!("{{\"code\":\"{}\",\"name\":", language.code());
+            json_string(&mut out, language.name());
+            out.push('}');
+            out
+        })
+        .collect();
     format!(
-        "{{\"dark\":{},\"contrast\":\"{}\",\"images\":{},\"archive\":{},\"slideBar\":{},\"fullScreen\":{},\"notes\":{},\"turn\":\"{}\",\"ownUserAgent\":{},\"userAgent\":{},\
+        "{{\"language\":\"{}\",\"languages\":[{}],\"dark\":{},\"contrast\":\"{}\",\"images\":{},\"archive\":{},\"slideBar\":{},\"fullScreen\":{},\"notes\":{},\"turn\":\"{}\",\"ownUserAgent\":{},\"userAgent\":{},\
          \"paper\":\"{}\",\"darkPaper\":\"{}\",\"papers\":{},\"darkPapers\":{},\"ownColors\":{},\"type\":{},\
          \"styles\":[{}],\"style\":{},\
          \"faces\":[{}],\"sizes\":{},\"measures\":{},\"leadings\":{},\"paragraphs\":{}}}",
+        settings.language.map_or("", |language| language.code()),
+        languages.join(","),
         settings.dark,
         match settings.high_contrast {
             Some(true) => "high",
