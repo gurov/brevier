@@ -32,6 +32,10 @@ use crate::feed::{date_text, destination, heading, inline, reply_markdown};
 
 const HOST: &str = "news.ycombinator.com";
 
+/// Ссылка на автора — по адресу профиля, не по классу: в декабре 2026 HN снял
+/// `class="hnuser"`, и треды остались без имён (у старой разметки адрес тот же).
+const AUTHOR: &str = "a[href^='user?id=']";
+
 /// Шаг распорки отступа — на случай, если у ячейки нет `indent`.
 const SPACER_STEP: usize = 40;
 
@@ -141,7 +145,7 @@ impl Story {
                 .and_then(|href| absolute(base, &href)),
             site: first(row, ".sitestr").map(|node| squeeze(&node.text())),
             points: text_of(".score"),
-            author: text_of("a.hnuser"),
+            author: text_of(AUTHOR),
             date: sub.as_ref().and_then(age),
             comments,
         })
@@ -209,7 +213,7 @@ fn stories(root: &NodeRef, base: &Url) -> Option<Page> {
 fn reply(row: &NodeRef, base: &Url) -> Reply {
     Reply {
         depth: depth(row),
-        author: first(row, ".comhead a.hnuser").map(|node| squeeze(&node.text())),
+        author: first(row, &format!(".comhead {AUTHOR}")).map(|node| squeeze(&node.text())),
         date: first(row, ".comhead").as_ref().and_then(age),
         link: row.attr("id").map(|id| item_url(&id)),
         on: on_story(row, base),
@@ -326,7 +330,7 @@ fn story_head(
 /// Шапка страницы одной реплики: кто и о чём, ссылки на родителя и на весь
 /// тред, сама реплика.
 fn comment_head(item: &NodeRef, base: &Url) -> (String, String, &'static str) {
-    let author = first(item, ".comhead a.hnuser").map(|node| squeeze(&node.text()));
+    let author = first(item, &format!(".comhead {AUTHOR}")).map(|node| squeeze(&node.text()));
     let story = on_story(item, base);
     let title = match (&author, &story) {
         (Some(author), Some((story, _))) => fill(
@@ -443,7 +447,7 @@ mod tests {
              <td class=\"title\"><span class=\"titleline\"><a href=\"{href}\">{title}</a>{site}</span></td></tr>\
              <tr><td colspan=\"2\"></td><td class=\"subtext\"><span class=\"subline\">\
              <span class=\"score\" id=\"score_{id}\">302 points</span> by \
-             <a href=\"user?id=ada\" class=\"hnuser\">ada</a> \
+             <a href=\"user?id=ada\">ada</a> \
              <span class=\"age\" title=\"2026-08-19T10:15:00 1755598500\"><a href=\"item?id={id}\">55 days ago</a></span> | \
              <a href=\"hide?id={id}\">hide</a> | <a href=\"item?id={id}\">{comments}</a></span></td></tr>"
         )
@@ -460,7 +464,7 @@ mod tests {
             "<tr class=\"athing comtr\" id=\"{id}\"><td><table border=\"0\"><tr>\
              <td class=\"ind\" indent=\"{indent}\"><img src=\"s.gif\" height=\"1\" width=\"{}\"></td>\
              <td class=\"default\"><div><span class=\"comhead\">\
-             <a href=\"user?id={who}\" class=\"hnuser\">{who}</a> \
+             <a href=\"user?id={who}\">{who}</a> \
              <span class=\"age\" title=\"2026-08-20T08:00:00\"><a href=\"item?id={id}\">54 days ago</a></span>\
              <span class=\"navs\"> | <a href=\"#1\" class=\"clicky\">parent</a> | <a href=\"#2\" class=\"clicky\">next</a></span>\
              <span class=\"onstory\"></span></span></div><br>\
@@ -526,6 +530,14 @@ mod tests {
         assert!(md.ends_with(
             "<a id=\"6\"></a>**fay** · [20 August 2026](https://news.ycombinator.com/item?id=6)\n\n*\\[flagged\\]*\n"
         ));
+    }
+
+    #[test]
+    fn the_author_is_found_with_the_old_class_too() {
+        // До декабря 2026 у ссылки на автора был `class="hnuser"`.
+        let old = thread_html().replace("\">ada</a>", "\" class=\"hnuser\">ada</a>");
+        let md = read_page(&old, THREAD).unwrap().markdown;
+        assert!(md.contains("*example.com · 302 points · ada · 19 August 2026*"));
     }
 
     #[test]
@@ -604,7 +616,7 @@ mod tests {
             "Comment | Hacker News",
             &format!(
                 "<table class=\"fatitem\" border=\"0\"><tr class=\"athing\" id=\"50\"><td class=\"ind\"></td>\
-                 <td class=\"default\"><div><span class=\"comhead\"><a href=\"user?id=mia\" class=\"hnuser\">mia</a> \
+                 <td class=\"default\"><div><span class=\"comhead\"><a href=\"user?id=mia\">mia</a> \
                  <span class=\"age\" title=\"2026-10-13T10:16:31\"><a href=\"item?id=50\">7 hours ago</a></span>\
                  <span class=\"navs\"> | <a href=\"item?id=40\">parent</a> | <a href=\"item?id=100#50\">context</a>\
                  <span class=\"onstory\"> |  on: <a href=\"item?id=100\" title=\"Fridges defrost across Europe\">Fridges defrost acr...</a>\
@@ -631,7 +643,7 @@ mod tests {
         let html = page(
             "New Comments | Hacker News",
             "<table><tr class=\"athing\" id=\"70\"><td class=\"ind\"></td><td class=\"default\"><div>\
-             <span class=\"comhead\"><a href=\"user?id=lin\" class=\"hnuser\">lin</a> \
+             <span class=\"comhead\"><a href=\"user?id=lin\">lin</a> \
              <span class=\"age\" title=\"2026-10-13T17:50:40\"><a href=\"item?id=70\">0 minutes ago</a></span>\
              <span class=\"navs\"> | <a href=\"item?id=65\">parent</a><span class=\"onstory\"> |  on: \
              <a href=\"item?id=60\" title=\"Firefox Enterprise\">Firefox Enterprise</a></span></span></span></div><br>\
@@ -654,7 +666,7 @@ mod tests {
         // Профиль — не тред и не список: его читает общий тракт.
         let profile = page(
             "Profile: ada | Hacker News",
-            "<table><tr><td>user:</td><td><a href=\"user?id=ada\" class=\"hnuser\">ada</a></td></tr></table>",
+            "<table><tr><td>user:</td><td><a href=\"user?id=ada\">ada</a></td></tr></table>",
         );
         assert!(read_page(&profile, "https://news.ycombinator.com/user?id=ada").is_none());
         assert!(is_hacker_news("https://NEWS.ycombinator.com/item?id=1"));
