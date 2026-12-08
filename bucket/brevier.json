@@ -1,13 +1,13 @@
 {
-    "version": "0.29.0",
+    "version": "0.29.1",
     "description": "A browser for reading: web pages without JavaScript, in typography you choose",
     "homepage": "https://brevier.bizibah.com/",
     "license": "MIT|Apache-2.0",
     "notes": "Brevier from Scoop is not registered as a browser or for opening files; the installer from the release page does that.",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/gurov/brevier/releases/download/v0.29.0/brevier-0.29.0-windows-x86_64.zip",
-            "hash": "9f092bc12bfa52371dc4aab78b0e8a1bc61af402caa6909ca1760af0d2b9b19f"
+            "url": "https://github.com/gurov/brevier/releases/download/v0.29.1/brevier-0.29.1-windows-x86_64.zip",
+            "hash": "3864440b0acd193ad885880badc3705fb1dc7871232563d5afd295626c29bd95"
         }
     },
     "extract_dir": "Brevier",
