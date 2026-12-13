@@ -1,1 +1,1 @@
-A reading browser: the web without JavaScript, set in your own type
+A browser for reading: web pages as clean text and pictures

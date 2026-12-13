@@ -22,8 +22,7 @@ MANIFEST = Path(__file__).resolve().parent.parent / "bucket" / "brevier.json"
 def manifest(version: str, digest: str) -> dict:
     return {
         "version": version,
-        "description": "A browser for reading: web pages without JavaScript, "
-        "in typography you choose",
+        "description": "A browser for reading: web pages as clean text and pictures",
         "homepage": "https://brevier.bizibah.com/",
         "license": "MIT|Apache-2.0",
         "notes": "Brevier from Scoop is not registered as a browser or for opening "

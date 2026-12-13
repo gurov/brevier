@@ -174,7 +174,7 @@ Section
     WriteRegStr HKCU "${CLIENT_KEY}\shell\open\command" "" '"${EXE}"'
     WriteRegStr HKCU "${CLIENT_KEY}\Capabilities" "ApplicationName" "Brevier"
     WriteRegStr HKCU "${CLIENT_KEY}\Capabilities" "ApplicationDescription" \
-        "Reading without JavaScript, in the typography you chose."
+        "A browser for reading: web pages as clean text and pictures."
     WriteRegStr HKCU "${CLIENT_KEY}\Capabilities" "ApplicationIcon" "${EXE},0"
     WriteRegStr HKCU "${CLIENT_KEY}\Capabilities\StartMenu" "StartMenuInternet" "Brevier"
     WriteRegStr HKCU "${CLIENT_KEY}\Capabilities\URLAssociations" "http" "${URL_CLASS}"

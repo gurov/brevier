@@ -6,7 +6,7 @@
   <id>io.github.gurov.brevier</id>
 
   <name>Brevier</name>
-  <summary>Read the web without JavaScript</summary>
+  <summary>A browser for reading: web pages as clean text and pictures</summary>
 
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>MIT OR Apache-2.0</project_license>
