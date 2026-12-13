@@ -452,10 +452,21 @@ class TabList(
     private val choose: (Int) -> Unit,
     private val close: (Int) -> Unit,
     private val fresh: () -> Unit,
+    private val closeAll: () -> Unit,
 ) : LinearLayout(context) {
     private val head = LinearLayout(context)
     private val list = ListView(context)
     private val caption: TextView
+    /**
+     * «Close all N tabs» (#70) — внизу листа, словами и с числом: найти просто,
+     * а случайно задеть трудно. Она далеко от крестиков строк, от «New tab»
+     * и от крестика, закрывающего сам лист, и отделена чертой; промах всё равно
+     * возвращается одним «Undo» (как одна вкладка в #52), без вопроса: на вопрос
+     * отвечают «да» по привычке, не читая.
+     */
+    private val rule = View(context)
+    private val foot = LinearLayout(context)
+    private val everything: android.widget.Button
     private var items: List<Pair<String, String>> = emptyList()
     private var current = 0
     private lateinit var palette: Palette
@@ -479,6 +490,24 @@ class TabList(
         list.adapter = Adapter()
         list.setOnItemClickListener { _, _, position, _ -> choose(position) }
         addView(list, LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
+        // Черта над низом: кнопка — не последняя строка списка.
+        addView(rule, LayoutParams(LayoutParams.MATCH_PARENT, maxOf(1, context.dp(1f))))
+        foot.gravity = Gravity.CENTER
+        foot.setPadding(context.dp(16f), context.dp(12f), context.dp(16f), context.dp(12f))
+        // Кнопка, а не подпись: TalkBack так её и называет.
+        everything = android.widget.Button(context).apply {
+            isAllCaps = false
+            typeface = fonts.medium
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+            stateListAnimator = null
+            minHeight = context.dp(48f)
+            minimumHeight = context.dp(48f)
+            val side = context.dp(20f)
+            setPadding(side, context.dp(10f), side, context.dp(10f))
+            setOnClickListener { closeAll() }
+        }
+        foot.addView(everything, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
+        addView(foot, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
     }
 
     fun paint(palette: Palette) {
@@ -489,6 +518,15 @@ class TabList(
         hide?.let { head.removeView(it) }
         add = context.iconButton(R.drawable.ic_add, tr("New tab"), palette) { fresh() }.also { head.addView(it) }
         hide = context.iconButton(R.drawable.ic_close, tr("Close the list"), palette) { visibility = GONE }.also { head.addView(it) }
+        rule.setBackgroundColor(palette.rule)
+        everything.setTextColor(palette.ink)
+        everything.background = android.graphics.drawable.LayerDrawable(arrayOf(
+            GradientDrawable().apply {
+                setStroke(context.dp(1f), palette.rule)
+                cornerRadius = context.dp(6f).toFloat()
+            },
+            pressable(palette.touched, context.dp(6f).toFloat()),
+        ))
         (list.adapter as Adapter).notifyDataSetChanged()
     }
 
@@ -497,6 +535,10 @@ class TabList(
         this.current = current
         (list.adapter as Adapter).notifyDataSetChanged()
         list.setSelection(maxOf(0, current - 2))
+        // Одна вкладка закрывается своим крестиком; «все» — это две и больше.
+        foot.visibility = if (items.size >= 2) VISIBLE else GONE
+        rule.visibility = foot.visibility
+        if (items.size >= 2) everything.text = trn("Close all {n} tab", "Close all {n} tabs", items.size)
     }
 
     private inner class Adapter : BaseAdapter() {

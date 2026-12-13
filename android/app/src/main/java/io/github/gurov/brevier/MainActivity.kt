@@ -385,6 +385,7 @@ class MainActivity : Activity(), ArticleHost {
             choose = { index -> tabList.visibility = View.GONE; switchTo(index) },
             close = { index -> closeTab(index, undoable = true); fillTabList() },
             fresh = { tabList.visibility = View.GONE; newTab(null) },
+            closeAll = { tabList.visibility = View.GONE; closeAllTabs() },
         )
         root.addView(tabList, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
         settings = SettingsPage(this, fonts,
@@ -700,7 +701,7 @@ class MainActivity : Activity(), ArticleHost {
         // запомнить: вернувшаяся вкладка встаёт туда же.
         tab.generation += 1
         release(tab)
-        if (undoable) offerUndo(tab, index, wasCurrent)
+        if (undoable) offerUndo(Closed(listOf(index to tab), tab.takeIf { wasCurrent }))
         if (tabs.isEmpty()) {
             current = 0
             // Закрыли, что можно вернуть, — адрес не фокусируем: карточка под
@@ -714,21 +715,51 @@ class MainActivity : Activity(), ArticleHost {
         rememberSession()
     }
 
-    /** Закрытая вкладка, которую ещё можно вернуть: она, её место в ряду, была ли впереди. */
-    private var closed: Triple<Tab, Int, Boolean>? = null
+    /**
+     * Закрыть все вкладки разом (#70), из списка вкладок. Без вопроса, как одна
+     * вкладка (#52): закрыть сразу и дать вернуть все одним «Undo». Остаётся
+     * пустая вкладка с начальной страницей — как после закрытия последней.
+     */
+    private fun closeAllTabs() {
+        if (tabs.size < 2) return
+        val front = currentTab()
+        val gone = tabs.mapIndexed { index, tab -> index to tab }
+        for (tab in tabs) {
+            leaveReading(tab)
+            tab.generation += 1
+            release(tab)
+        }
+        tabs.clear()
+        current = 0
+        offerUndo(Closed(gone, front))
+        // Адрес не фокусируем: клавиатура закрыла бы «Undo».
+        newTab(null, ask = false)
+    }
+
+    /**
+     * Закрытые вкладки, которые ещё можно вернуть: каждая со своим местом
+     * в ряду, и та, что была впереди (если была среди них).
+     */
+    private class Closed(val tabs: List<Pair<Int, Tab>>, val front: Tab?)
+
+    private var closed: Closed? = null
 
     /**
      * «Tab closed · Undo» внизу экрана (#52), как у Chrome, Firefox и Safari:
      * закрыть сразу и дать вернуть, а не спрашивать. Над списком вкладок тоже —
-     * закрывают чаще всего оттуда.
+     * закрывают чаще всего оттуда. Закрытых разом (#70) ждём дольше: промах
+     * стоит дороже.
      */
-    private fun offerUndo(tab: Tab, index: Int, wasCurrent: Boolean) {
-        closed = Triple(tab, index, wasCurrent)
-        val said = tr("Tab closed · Undo")
+    private fun offerUndo(gone: Closed) {
+        closed = gone
+        val count = gone.tabs.size
+        val said = if (count == 1) tr("Tab closed · Undo") else trn("{n} tab closed · Undo", "{n} tabs closed · Undo", count)
+        // Подчёркнуто действие — то, что после «·», на любом языке.
+        val action = said.substringAfterLast('·').trimStart()
         notice.text = android.text.SpannableString(said).apply {
-            setSpan(android.text.style.UnderlineSpan(), said.length - 4, said.length, 0)
+            setSpan(android.text.style.UnderlineSpan(), said.length - action.length, said.length, 0)
         }
-        notice.contentDescription = tr("Tab closed. Tap to undo")
+        notice.contentDescription = if (count == 1) tr("Tab closed. Tap to undo") else trn("{n} tab closed. Tap to undo", "{n} tabs closed. Tap to undo", count)
         notice.visibility = View.VISIBLE
         notice.bringToFront()
         notice.setOnClickListener {
@@ -738,34 +769,42 @@ class MainActivity : Activity(), ArticleHost {
         }
         main.removeCallbacksAndMessages(NOTICE)
         main.postAtTime({
-            if (closed?.first === tab) closed = null
+            if (closed === gone) closed = null
             if (notice.text.toString() == said) {
                 notice.visibility = View.GONE
                 notice.setOnClickListener(null)
             }
-        }, NOTICE, android.os.SystemClock.uptimeMillis() + UNDO_MS)
+        }, NOTICE, android.os.SystemClock.uptimeMillis() + if (count == 1) UNDO_MS else UNDO_ALL_MS)
     }
 
-    /** Вернуть закрытую вкладку на её место в ряду, с её историей и местом в тексте. */
+    /** Вернуть закрытые вкладки на их места в ряду, с их историей и местом в тексте. */
     private fun reopenClosed() {
-        val (tab, index, wasCurrent) = closed ?: return
+        val gone = closed ?: return
         closed = null
-        // Закрыли последнюю, и на её месте встала пустая: вернувшаяся её заменяет.
+        // Закрыли последнюю (или все), и на её месте встала пустая: вернувшиеся её заменяют.
         val blank = tabs.singleOrNull()?.takeIf { it.current() == null && !it.loading && it.shown == null }
         if (blank != null) {
             release(blank)
             tabs.clear()
             current = 0
         }
-        // Загрузку закрытие бросило — вкладка догрузится, когда её покажут.
-        if (tab.loading) {
-            tab.loading = false
-            tab.pending = tab.current() != null
+        for ((index, tab) in gone.tabs.sortedBy { it.first }) {
+            // Загрузку закрытие бросило — вкладка догрузится, когда её покажут.
+            if (tab.loading) {
+                tab.loading = false
+                tab.pending = tab.current() != null
+            }
+            val at = index.coerceIn(0, tabs.size)
+            tabs.add(at, tab)
+            if (tabs.size > 1 && at <= current) current += 1
         }
-        val at = index.coerceIn(0, tabs.size)
-        tabs.add(at, tab)
-        if (tabs.size > 1 && at <= current) current += 1
-        if (wasCurrent || tabs.size == 1) switchTo(at) else rememberSession()
+        val front = gone.front?.let { tabs.indexOf(it) } ?: -1
+        // Пустая ушла со сцены — на сцену нужна вернувшаяся.
+        when {
+            front >= 0 -> switchTo(front)
+            blank != null -> switchTo(current)
+            else -> rememberSession()
+        }
         if (tabList.visibility == View.VISIBLE) fillTabList()
         sync()
     }
@@ -2916,6 +2955,7 @@ class MainActivity : Activity(), ArticleHost {
         private val NOTICE = Any()
         /** Сколько закрытую вкладку можно вернуть (#52): как у Chrome — несколько секунд. */
         private const val UNDO_MS = 6_000L
+        private const val UNDO_ALL_MS = 10_000L
         /** Докуда растёт «Loading…», прежде чем начать сначала. */
         private const val LOADING_DOTS = 10
         /** Куда по высоте окна ставить заголовок, к которому прыгнули. */

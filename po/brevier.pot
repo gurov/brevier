@@ -1789,8 +1789,20 @@ msgid "Tab closed · Undo"
 msgstr ""
 
 #: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "{n} tab closed · Undo"
+msgid_plural "{n} tabs closed · Undo"
+msgstr[0] ""
+msgstr[1] ""
+
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
 msgid "Tab closed. Tap to undo"
 msgstr ""
+
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "{n} tab closed. Tap to undo"
+msgid_plural "{n} tabs closed. Tap to undo"
+msgstr[0] ""
+msgstr[1] ""
 
 #: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
 msgid "{copy} Reload, in the menu, loads the page afresh."
@@ -1978,6 +1990,12 @@ msgstr ""
 #: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
 msgid "Close the list"
 msgstr ""
+
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid "Close all {n} tab"
+msgid_plural "Close all {n} tabs"
+msgstr[0] ""
+msgstr[1] ""
 
 #: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
 msgid "Close tab"

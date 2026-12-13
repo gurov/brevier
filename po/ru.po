@@ -1917,8 +1917,22 @@ msgid "Tab closed · Undo"
 msgstr "Вкладка закрыта · Вернуть"
 
 #: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "{n} tab closed · Undo"
+msgid_plural "{n} tabs closed · Undo"
+msgstr[0] "Закрыта {n} вкладка · Вернуть"
+msgstr[1] "Закрыты {n} вкладки · Вернуть"
+msgstr[2] "Закрыто {n} вкладок · Вернуть"
+
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
 msgid "Tab closed. Tap to undo"
 msgstr "Вкладка закрыта. Коснитесь, чтобы вернуть"
+
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "{n} tab closed. Tap to undo"
+msgid_plural "{n} tabs closed. Tap to undo"
+msgstr[0] "Закрыта {n} вкладка. Коснитесь, чтобы вернуть"
+msgstr[1] "Закрыты {n} вкладки. Коснитесь, чтобы вернуть"
+msgstr[2] "Закрыто {n} вкладок. Коснитесь, чтобы вернуть"
 
 #: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
 msgid "{copy} Reload, in the menu, loads the page afresh."
@@ -2109,6 +2123,13 @@ msgstr "Ссылки из других приложений теперь отк�
 #: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
 msgid "Close the list"
 msgstr "Закрыть список"
+
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid "Close all {n} tab"
+msgid_plural "Close all {n} tabs"
+msgstr[0] "Закрыть все {n} вкладку"
+msgstr[1] "Закрыть все {n} вкладки"
+msgstr[2] "Закрыть все {n} вкладок"
 
 #: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
 msgid "Close tab"
