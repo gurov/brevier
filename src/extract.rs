@@ -240,6 +240,7 @@ pub fn extract(html: &str, url: &str) -> Result<Article, Error> {
     unprint(&doc);
     unbutton(&doc);
     unpermalink(&doc);
+    ingredients_as_text(&doc);
     drop_caps(&doc);
     skipped_blocks(&doc);
     crate::hosts::without_wiki_edits(&doc);
@@ -2087,6 +2088,37 @@ fn unpermalink(doc: &Document) {
             link.remove_from_parent();
         } else {
             link.remove_attr("href");
+        }
+    }
+}
+
+/// Ингредиент рецепта — текст рецепта, даже когда он ссылка (#69).
+///
+/// Сайты рецептов ведут ингредиент на страницу продукта: у gastronom.ru
+/// `<div itemprop="recipeIngredient"><a href="/product/…">сахар 4 ст. л.</a></div>`.
+/// Блок, весь текст которого — ссылка, Readability считает обвязкой и выбрасывает:
+/// из семи ингредиентов оставались два, те, что без ссылки. Что это часть
+/// рецепта, говорит разметка schema.org (`recipeIngredient`, прежде
+/// `ingredients`) — по ней и решаем, а не по сайту. Ссылка становится текстом:
+/// без неё Readability ингредиент оставляет, а страница продукта читателю
+/// рецепта ни к чему. Только когда ссылка — весь ингредиент: у povarenok.ru
+/// ссылка — одно название («Молоко (цельное) — 250 мл»), такой ингредиент
+/// Readability и так оставляет, и ссылка остаётся при нём.
+fn ingredients_as_text(doc: &Document) {
+    for item in doc
+        .select("[itemprop~='recipeIngredient'], [itemprop~='ingredients']")
+        .nodes()
+    {
+        let links = dom_query::Selection::from(*item).select("a");
+        let whole = squeeze(&item.text());
+        if whole.is_empty() || squeeze(&links.text()) != whole {
+            continue;
+        }
+        for link in links.nodes() {
+            for attr in ["href", "target", "rel"] {
+                link.remove_attr(attr);
+            }
+            link.rename("span");
         }
     }
 }
@@ -3957,6 +3989,67 @@ mod tests {
             !article
                 .content_html
                 .contains(r#"src="https://example.org/wiki/File:Portrait.jpg""#)
+        );
+    }
+
+    /// Ингредиенты-ссылки (#69, gastronom.ru): каждый в своём блоке, и весь
+    /// текст блока — ссылка на страницу продукта. Остаются все, текстом.
+    #[test]
+    fn recipe_ingredients_stay_when_they_are_links() {
+        let item = |name: &str, link: bool| {
+            if link {
+                format!(
+                    r#"<div itemprop="recipeIngredient"><a href="/product/{}" target="_blank">{name}</a></div>"#,
+                    name.len()
+                )
+            } else {
+                format!(r#"<div itemprop="recipeIngredient"><span>{name}</span></div>"#)
+            }
+        };
+        let ingredients: String = [
+            ("дрожжи свежие 25 г", false),
+            ("сахар 4 ст. л.", true),
+            ("тёплая вода 6 ст. л.", true),
+            ("яйца куриные 4 шт.", true),
+            ("мука 600 г", true),
+            ("масло сливочное 200 г", true),
+            ("шоколадная крошка 200 г", false),
+        ]
+        .iter()
+        .map(|(name, link)| item(name, *link))
+        .chain([
+            // Ссылка — только название (povarenok.ru): остаётся ссылкой.
+            r#"<div itemprop="recipeIngredient"><a href="/ingredient/1125/">молоко</a> (цельное) — 250 мл</div>"#.to_owned(),
+        ])
+        .collect();
+        let page = format!(
+            "<html><body><article itemscope itemtype=\"https://schema.org/Recipe\">\
+             <h1>Бриошь с шоколадом</h1><p>{TEXT}</p>\
+             <div><div><span>Ингредиенты на 6 порций</span></div>\
+             <div>{ingredients}</div></div>\
+             <p>{TEXT}</p><p>{TEXT}</p></article></body></html>"
+        );
+        let article = extract(&page, "https://www.example.ru/recipe/50036/briosh").unwrap();
+        for name in [
+            "дрожжи свежие",
+            "сахар 4",
+            "тёплая вода",
+            "яйца куриные",
+            "мука 600",
+            "масло сливочное",
+            "шоколадная крошка",
+        ] {
+            assert!(
+                article.content_html.contains(name),
+                "{name}: {}",
+                article.content_html
+            );
+        }
+        assert!(!article.content_html.contains("/product/"));
+        assert!(
+            article.content_html.contains("/ingredient/1125/"),
+            "{}",
+            article.content_html
         );
     }
 
