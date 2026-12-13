@@ -1,0 +1,2 @@
+• Close all tabs at once: the button is at the foot of the tab list, and one Undo brings them all back.
+• Recipes keep every ingredient: on some sites the ones that link to a product page went missing.
