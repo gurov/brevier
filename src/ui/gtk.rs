@@ -2584,7 +2584,7 @@ fn own_colors_row(
                 if let Some(dir) = path.parent() {
                     let _ = std::fs::create_dir_all(dir);
                 }
-                if std::fs::write(&path, palette::starter()).is_err() {
+                if std::fs::write(&path, palette::starter(palette::Starter::Watched)).is_err() {
                     return;
                 }
                 // Слежка за папкой заметит и сама, но не сразу.

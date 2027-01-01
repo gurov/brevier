@@ -354,6 +354,12 @@ fn call(method: &str, arg: &str) -> String {
             settings.save();
             "{}".to_owned()
         }
+        "colors.starter" => {
+            let mut out = String::from("{\"text\":");
+            json_string(&mut out, &palette::starter(palette::Starter::Chosen));
+            out.push('}');
+            out
+        }
         "colors.forget" => {
             store::forget_own_colors();
             own_colors_json()

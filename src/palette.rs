@@ -182,17 +182,36 @@ pub fn colors(theme: Theme) -> Colors {
 /// Имя файла своих цветов рядом с `settings.tsv`.
 pub const OWN_FILE: &str = "colors.tsv";
 
+/// Как файл своих цветов доходит до Brevier: об этом говорит его шапка.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Starter {
+    /// Окно: файл лежит на своём месте, и Brevier следит за ним.
+    Watched,
+    /// Телефон: файл у читателя, и Brevier берёт копию, когда его выбрали.
+    Chosen,
+}
+
 /// С чего начать свой файл: оба раздела с нашими цветами целиком — правь
 /// то, что хочешь, остальное можно и стереть: оно выведется.
-pub fn starter() -> String {
+pub fn starter(taken: Starter) -> String {
     let mut out = String::from(
         "# Brevier's colours, yours to change. One colour per line: a name, then\n\
          # #rrggbb. [light] is a paper of the light theme, [dark] of the dark one;\n\
          # delete a section you do not want. A line you delete is worked out from\n\
          # the paper and the ink (shelf, panel, rule, chosen, touched, dim, comment)\n\
-         # or taken from Brevier's own paper (the rest). Brevier reads the file\n\
-         # again whenever you save it; choose \"Your colours\" under Paper.\n",
+         # or taken from Brevier's own paper (the rest). ",
     );
+    out.push_str(match taken {
+        Starter::Watched => {
+            "Brevier reads the file\n\
+             # again whenever you save it; choose \"Your colours\" under Paper.\n"
+        }
+        Starter::Chosen => {
+            "When it is\n\
+             # ready, choose this file in Brevier: Settings, Your colours. After\n\
+             # another change, choose it again.\n"
+        }
+    });
     for (name, c) in [("light", IVORY), ("dark", WARM)] {
         out.push_str(&format!("\n[{name}]\n"));
         let values = [
@@ -843,10 +862,12 @@ mod tests {
     /// Заготовка читается без замечаний и даёт ровно наши тона.
     #[test]
     fn the_starter_file_is_our_own_paper() {
-        let own = Own::parse(&starter());
-        assert!(own.notes.is_empty(), "{:?}", own.notes);
-        assert_eq!(own.light, Some(IVORY));
-        assert_eq!(own.dark, Some(WARM));
+        for taken in [Starter::Watched, Starter::Chosen] {
+            let own = Own::parse(&starter(taken));
+            assert!(own.notes.is_empty(), "{:?}", own.notes);
+            assert_eq!(own.light, Some(IVORY));
+            assert_eq!(own.dark, Some(WARM));
+        }
     }
 
     /// Свои цвета — общие на процесс: тесты, что их ставят, — по одному.

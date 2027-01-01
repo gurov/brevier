@@ -155,6 +155,8 @@ object Core {
     fun settings(): JSONObject = obj("settings")
     /** Свои цвета (#67): текст файла, выбранного читателем; ответ — `{"own":{"notes":[…]}}`. */
     fun saveColors(text: String): JSONObject = JSONObject(ask("colors.save", text))
+    /** Заготовка файла своих цветов: наши цвета целиком, с пояснением. */
+    fun starterColors(): String? = obj("colors.starter").text("text")
     fun forgetColors(): JSONObject = JSONObject(ask("colors.forget", ""))
     /**
      * `contrast` — выбор читателя (#44); `null` — не выбирал, решает система.

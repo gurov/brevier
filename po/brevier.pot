@@ -1961,6 +1961,10 @@ msgid "There is no way to choose a file here"
 msgstr ""
 
 #: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "Saved as {name}. Change it in any text editor, then choose it here"
+msgstr ""
+
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
 msgid "That file could not be read as colours"
 msgstr ""
 
@@ -2162,6 +2166,10 @@ msgstr ""
 
 #: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
 msgid "Replace"
+msgstr ""
+
+#: android/app/src/main/java/io/github/gurov/brevier/Panels.kt
+msgid "Get a starter file"
 msgstr ""
 
 #: android/app/src/main/java/io/github/gurov/brevier/Panels.kt

@@ -691,6 +691,7 @@ class SettingsPage(
     private val languageChosen: (code: String) -> Unit,
     private val colorsChosen: () -> Unit,
     private val colorsForgotten: () -> Unit,
+    private val colorsStarted: () -> Unit,
     private val slid: (on: Boolean) -> Unit,
     private val fullScreened: (on: Boolean) -> Unit,
     private val turned: (Turning) -> Unit,
@@ -1116,11 +1117,14 @@ class SettingsPage(
         }
         val buttons = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.END }
         buttons.addView(button(if (own == null) tr("Choose a file") else tr("Replace"), palette.ink, palette) { colorsChosen() })
-        if (own != null) {
-            buttons.addView(button(tr("Remove"), palette.ink, palette) { colorsForgotten() }, LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT,
-            ).apply { topMargin = context.dp(6f) })
+        val second = if (own == null) {
+            button(tr("Get a starter file"), palette.ink, palette) { colorsStarted() }
+        } else {
+            button(tr("Remove"), palette.ink, palette) { colorsForgotten() }
         }
+        buttons.addView(second, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT,
+        ).apply { topMargin = context.dp(6f) })
         column.addView(row(tr("Your colours"), why, buttons, palette))
     }
 

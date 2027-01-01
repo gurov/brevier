@@ -395,6 +395,7 @@ class MainActivity : Activity(), ArticleHost {
             languageChosen = { code -> changeLanguage(code) },
             colorsChosen = { askForColors() },
             colorsForgotten = { forgetColors() },
+            colorsStarted = { askWhereToPutStarter() },
             slid = { on -> changeSlideBar(on) },
             fullScreened = { on -> changeFullScreen(on) },
             turned = { chosen -> changeTurning(chosen) },
@@ -2357,6 +2358,38 @@ class MainActivity : Activity(), ArticleHost {
         }
     }
 
+    /**
+     * Заготовка своих цветов: наши цвета файлом туда, куда укажет читатель.
+     * Правит он её чем хочет, а потом выбирает здесь же — «Choose a file».
+     * `.txt`, а не `.tsv`: такой файл открывает любой редактор на телефоне.
+     */
+    private fun askWhereToPutStarter() {
+        val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TITLE, "brevier-colours.txt")
+        }
+        try {
+            @Suppress("DEPRECATION")
+            startActivityForResult(intent, STARTER)
+        } catch (failure: ActivityNotFoundException) {
+            notice(tr("Not saved: there is no place to save files"))
+        }
+    }
+
+    private fun putStarter(uri: Uri) {
+        App.work.execute {
+            val said = try {
+                val text = Core.starterColors() ?: error("no starter")
+                contentResolver.openOutputStream(uri)!!.use { it.write(text.toByteArray()) }
+                fillIn(tr("Saved as {name}. Change it in any text editor, then choose it here"), "name" to (displayName(uri) ?: "brevier-colours.txt"))
+            } catch (failure: Exception) {
+                tr("Not saved: the write was interrupted")
+            }
+            main.post { notice(said) }
+        }
+    }
+
     private fun takeColors(uri: Uri) {
         App.work.execute {
             val text = try {
@@ -2750,6 +2783,11 @@ class MainActivity : Activity(), ArticleHost {
             return
         }
         if (requestCode == HANDED) return
+        if (requestCode == STARTER) {
+            val uri = data?.data
+            if (resultCode == RESULT_OK && uri != null) putStarter(uri)
+            return
+        }
         if (requestCode == COLORS) {
             val uri = data?.data
             if (resultCode == RESULT_OK && uri != null) takeColors(uri)
@@ -2852,8 +2890,12 @@ class MainActivity : Activity(), ArticleHost {
         // Обычная строка не нажимается: предложение «Continue» (#19)
         // и «Undo» (#52) ушли.
         notice.setOnClickListener(null)
+        notice.isClickable = false
         notice.contentDescription = null
         notice.text = said
+        // Настройки и список вкладок лежат выше: без этого сказанное из них
+        // (файл цветов не прочитан, сохранено) оставалось под панелью.
+        notice.bringToFront()
         notice.visibility = View.VISIBLE
         main.removeCallbacksAndMessages(NOTICE)
         main.postAtTime({ if (notice.text == said) notice.visibility = View.GONE }, NOTICE, android.os.SystemClock.uptimeMillis() + 8000)
@@ -2960,6 +3002,7 @@ class MainActivity : Activity(), ArticleHost {
         private const val PICTURE = 3
         private const val NOTE_PICTURE = 4
         private const val COLORS = 5
+        private const val STARTER = 6
         private const val HANDED = 7
         /** Файл своих цветов больше этого — не файл цветов. */
         private const val MAX_COLORS = 64 * 1024
