@@ -1,13 +1,13 @@
 {
-    "version": "0.30.0",
+    "version": "0.31.0",
     "description": "A browser for reading: web pages as clean text and pictures",
     "homepage": "https://brevier.bizibah.com/",
     "license": "MIT|Apache-2.0",
     "notes": "Brevier from Scoop is not registered as a browser or for opening files; the installer from the release page does that.",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/gurov/brevier/releases/download/v0.30.0/brevier-0.30.0-windows-x86_64.zip",
-            "hash": "fc50d78ace2f017dd947e69c67f3f8a0277ee77a5ddc399217df75f5ffe5f5a2"
+            "url": "https://github.com/gurov/brevier/releases/download/v0.31.0/brevier-0.31.0-windows-x86_64.zip",
+            "hash": "f7715a55f841423a32b07a0386921a8b6968794739cd6b272a273a26f89b8fdb"
         }
     },
     "extract_dir": "Brevier",
