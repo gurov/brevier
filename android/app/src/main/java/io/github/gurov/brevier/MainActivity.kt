@@ -2514,6 +2514,18 @@ class MainActivity : Activity(), ArticleHost {
         if (on) showBar()
     }
 
+    override fun process(intent: Intent) {
+        try {
+            // «За ответом», как делает сам Android: иные программы без этого
+            // не узнают, кто просит. Ответ не нужен — страница не правится.
+            @Suppress("DEPRECATION")
+            startActivityForResult(intent, HANDED)
+        } catch (failure: RuntimeException) {
+            // Программу удалили или закрыли, пока меню было на экране.
+            notice(tr("That app did not open"))
+        }
+    }
+
     /**
      * Поставить шапку: уехала на `to` пикселей, но не дальше, чем прокручена
      * страница, — наверху статьи её начало под шапкой не прячется.
@@ -2737,6 +2749,7 @@ class MainActivity : Activity(), ArticleHost {
             if (resultCode == RESULT_OK && uri != null) attachNotePicture(id, uri)
             return
         }
+        if (requestCode == HANDED) return
         if (requestCode == COLORS) {
             val uri = data?.data
             if (resultCode == RESULT_OK && uri != null) takeColors(uri)
@@ -2947,6 +2960,7 @@ class MainActivity : Activity(), ArticleHost {
         private const val PICTURE = 3
         private const val NOTE_PICTURE = 4
         private const val COLORS = 5
+        private const val HANDED = 7
         /** Файл своих цветов больше этого — не файл цветов. */
         private const val MAX_COLORS = 64 * 1024
 

@@ -2117,6 +2117,10 @@ msgstr ""
 "Список страниц исчезнет, адресная строка перестанет их подсказывать, а копии прочитанного будут удалены. Закладки и заметки с их копиями и открытые вкладки останутся."
 
 #: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "That app did not open"
+msgstr "Это приложение не открылось"
+
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
 msgid "Links from other apps now open in Brevier"
 msgstr "Ссылки из других приложений теперь открываются в Brevier"
 

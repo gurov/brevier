@@ -1984,6 +1984,10 @@ msgid ""
 msgstr ""
 
 #: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
+msgid "That app did not open"
+msgstr ""
+
+#: android/app/src/main/java/io/github/gurov/brevier/MainActivity.kt
 msgid "Links from other apps now open in Brevier"
 msgstr ""
 

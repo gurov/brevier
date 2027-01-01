@@ -3,7 +3,10 @@ package io.github.gurov.brevier
 import android.annotation.SuppressLint
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -86,6 +89,9 @@ interface ArticleHost {
 
     /** Читатель выделяет текст — или кончил (#45): шапка на месте, пока выделяет. */
     fun selecting(on: Boolean)
+
+    /** Выделенное — чужой программе: переводчику, чтению вслух (#30). */
+    fun process(intent: Intent)
 
     /** Щипок: ступень масштаба вверх или вниз. */
     fun zoom(step: Int)
@@ -1501,6 +1507,11 @@ class ArticleView(context: Context, private val host: ArticleHost) : ScrollView(
                 override fun onCreateActionMode(mode: ActionMode, menu: android.view.Menu): Boolean {
                     menu.add(android.view.Menu.NONE, MARK, 0, tr("Highlight"))
                     menu.add(android.view.Menu.NONE, NOTE, 1, tr("Note"))
+                    helpers = programs()
+                    helpers.forEachIndexed { index, helper ->
+                        menu.add(android.view.Menu.NONE, HELPER + index, HELPER_ORDER + index, helper.first)
+                            .setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
+                    }
                     choosing = true
                     host.selecting(true)
                     return true
@@ -1509,6 +1520,10 @@ class ArticleView(context: Context, private val host: ArticleHost) : ScrollView(
                 override fun onPrepareActionMode(mode: ActionMode, menu: android.view.Menu) = false
 
                 override fun onActionItemClicked(mode: ActionMode, item: MenuItem): Boolean {
+                    helpers.getOrNull(item.itemId - HELPER)?.let { (_, program) ->
+                        hand(program)
+                        return true
+                    }
                     val write = when (item.itemId) {
                         MARK -> false
                         NOTE -> true
@@ -1599,28 +1614,74 @@ class ArticleView(context: Context, private val host: ArticleHost) : ScrollView(
          */
         override fun onTextContextMenuItem(id: Int): Boolean {
             if (id == android.R.id.copy || id == android.R.id.cut) {
-                val from = selectionStart
-                val to = selectionEnd
-                if (from in 0 until to) {
-                    val spanned = text as Spanned
-                    val clean = plain(buildString {
-                        for (index in from until to) {
-                            val sign = spanned[index]
-                            if (sign != '\uFFFC') {
-                                append(sign)
-                                continue
-                            }
-                            val formula = spanned.getSpans(index, index + 1, FormulaSpan::class.java).firstOrNull()
-                            formula?.source?.let { append('$').append(it).append('$') }
-                        }
-                    })
+                chosenText()?.let { clean ->
                     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                     clipboard.setPrimaryClip(ClipData.newPlainText(null, clean))
-                    Selection.setSelection(text as Spannable, to)
+                    Selection.setSelection(text as Spannable, selectionEnd)
+                    return true
+                }
+            }
+            // Системное «Поделиться» берёт текст с экрана сам — с мягкими
+            // переносами внутри слов, и такого слова не найти ни в поиске,
+            // ни в словаре.
+            if (id == android.R.id.shareText) {
+                chosenText()?.let { clean ->
+                    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, clean.take(MOST_HANDED))
+                    context.startActivity(Intent.createChooser(send, null))
+                    Selection.setSelection(text as Spannable, selectionEnd)
                     return true
                 }
             }
             return super.onTextContextMenuItem(id)
+        }
+
+        /** Выделенное чистым текстом: без мягких переносов, формула — исходником. */
+        private fun chosenText(): String? {
+            val from = selectionStart
+            val to = selectionEnd
+            if (from !in 0 until to) return null
+            val spanned = text as Spanned
+            return plain(buildString {
+                for (index in from until to) {
+                    val sign = spanned[index]
+                    if (sign != '\uFFFC') {
+                        append(sign)
+                        continue
+                    }
+                    val formula = spanned.getSpans(index, index + 1, FormulaSpan::class.java).firstOrNull()
+                    formula?.source?.let { append('$').append(it).append('$') }
+                }
+            })
+        }
+
+        private var helpers: List<Pair<CharSequence, ComponentName>> = emptyList()
+
+        /**
+         * Программы, которые берут выделенный текст: переводчик, чтение вслух,
+         * словарь (#30). Сам `TextView` показывает их, только если у него есть
+         * `id`, и отдаёт текст как есть — с нашими мягкими переносами внутри
+         * слов; поэтому `id` куску не даём, а пункты ставим свои.
+         */
+        private fun programs(): List<Pair<CharSequence, ComponentName>> {
+            val packages = context.packageManager
+            val ask = Intent(Intent.ACTION_PROCESS_TEXT).setType("text/plain")
+            return packages.queryIntentActivities(ask, 0).mapNotNull { found ->
+                val program = found.activityInfo
+                val open = program.exported &&
+                    (program.permission == null || context.checkSelfPermission(program.permission) == PackageManager.PERMISSION_GRANTED)
+                if (open) found.loadLabel(packages) to ComponentName(program.packageName, program.name) else null
+            }
+        }
+
+        private fun hand(program: ComponentName) {
+            val chosen = chosenText() ?: return
+            host.process(
+                Intent(Intent.ACTION_PROCESS_TEXT)
+                    .setType("text/plain")
+                    .setComponent(program)
+                    .putExtra(Intent.EXTRA_PROCESS_TEXT, chosen.take(MOST_HANDED))
+                    .putExtra(Intent.EXTRA_PROCESS_TEXT_READONLY, true),
+            )
         }
 
         private val noted = mutableListOf<Any>()
@@ -1687,6 +1748,15 @@ class ArticleView(context: Context, private val host: ArticleHost) : ScrollView(
         /** Пункты меню выделения (#39): отметить и приписать. */
         private const val MARK = 0x4e01
         private const val NOTE = 0x4e02
+
+        /** Первый из пунктов чужих программ; дальше — по порядку. */
+        private const val HELPER = 0x4f00
+
+        /** Место чужих пунктов: после системных «Копировать» и «Поделиться», как у самого Android. */
+        private const val HELPER_ORDER = 100
+
+        /** Сколько знаков отдаём чужой программе: интент больше мегабайта не проходит. */
+        private const val MOST_HANDED = 100_000
 
         /**
          * Фильтр, оставляющий от рисунка «краска на бумаге» одну краску: доля
