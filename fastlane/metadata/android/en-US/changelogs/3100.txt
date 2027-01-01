@@ -1,0 +1,4 @@
+• Translate a selected word or have it read aloud: the selection menu now lists the apps on your phone that take text.
+• Share on a selected passage no longer leaves invisible hyphens inside words.
+• Your own colours: Settings gives you a starter file to change.
+• Messages in Settings are no longer hidden underneath it.

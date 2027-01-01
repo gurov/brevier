@@ -99,6 +99,14 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="0.31.0" date="2027-01-01" type="development">
+      <description>
+        <p>On the phone, the selection menu lists the apps that take text, so a
+          word can be translated or a passage read aloud; Share on a passage
+          no longer leaves invisible hyphens inside words; and Settings gives a
+          starter file for your own colours. The window does not change.</p>
+      </description>
+    </release>
     <release version="0.30.0" date="2026-12-13" type="development">
       <description>
         <p>Recipes keep every ingredient: on some sites an ingredient that
